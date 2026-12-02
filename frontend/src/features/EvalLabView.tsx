@@ -1,41 +1,102 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { AlertTriangle, Play } from "lucide-react";
 import { BboxOverlayImage } from "@/components/BboxOverlayImage";
+import {
+  EmptyState,
+  ErrorBanner,
+  LabCard,
+  LoadingSkeleton,
+  StatusBadge,
+  useToast,
+} from "@/components/ui";
 import { api } from "@/services/api";
 import { DatasetSummary, EvalRunSummary, PredictionRecord } from "@/types/siteguard";
+
+const ALL_CATEGORIES = [
+  "object_counting",
+  "attribute_recognition",
+  "spatial_reasoning",
+  "safety_violation_detection",
+  "object_relationships",
+  "scene_understanding",
+  "occlusion_and_visibility",
+  "multi_step_reasoning",
+];
 
 export function EvalLabView({
   datasets,
   runs,
+  initialRunId,
   onRefresh,
 }: {
   datasets: DatasetSummary[];
   runs: EvalRunSummary[];
+  initialRunId?: string | null;
   onRefresh: () => void;
 }) {
+  const { notify } = useToast();
   const [datasetId, setDatasetId] = useState(datasets[0]?.dataset_id || "");
   const [provider, setProvider] = useState("gemini");
   const [modelName, setModelName] = useState("gemini-3.5-flash-lite");
   const [maxTasks, setMaxTasks] = useState(24);
+  const [filterCategory, setFilterCategory] = useState<string>("");
+  const [filterDifficulty, setFilterDifficulty] = useState<string>("");
+
   const [running, setRunning] = useState(false);
+  const [elapsedSec, setElapsedSec] = useState(0);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const [selectedRunId, setSelectedRunId] = useState<string>(runs[0]?.config.run_id || "");
+  const [selectedRunId, setSelectedRunId] = useState<string>(initialRunId || runs[0]?.config.run_id || "");
   const [predictions, setPredictions] = useState<PredictionRecord[]>([]);
-  const [onlyErrors, setOnlyErrors] = useState(false);
+  const [loadingPreds, setLoadingPreds] = useState(false);
+  const [predsError, setPredsError] = useState<string | null>(null);
+  const [statusFilter, setStatusFilter] = useState<"all" | "failed" | "passed">("all");
+  const [errorCatFilter, setErrorCatFilter] = useState<string>("");
 
   useEffect(() => {
     if (!datasetId && datasets[0]?.dataset_id) setDatasetId(datasets[0].dataset_id);
   }, [datasets, datasetId]);
 
   useEffect(() => {
-    if (!selectedRunId && runs[0]?.config.run_id) setSelectedRunId(runs[0].config.run_id);
-  }, [runs, selectedRunId]);
+    if (initialRunId) {
+      setSelectedRunId(initialRunId);
+    } else if (!selectedRunId && runs[0]?.config.run_id) {
+      setSelectedRunId(runs[0].config.run_id);
+    }
+  }, [initialRunId, runs, selectedRunId]);
+
+  useEffect(() => {
+    if (!running) {
+      setElapsedSec(0);
+      return;
+    }
+    const timer = setInterval(() => {
+      setElapsedSec((s) => s + 1);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [running]);
 
   useEffect(() => {
     if (!selectedRunId) return;
-    api.evaluationDetail(selectedRunId).then((res) => setPredictions(res.predictions)).catch(() => {});
+    let cancelled = false;
+    setLoadingPreds(true);
+    setPredsError(null);
+    api
+      .evaluationDetail(selectedRunId)
+      .then((res) => {
+        if (!cancelled) setPredictions(res.predictions);
+      })
+      .catch((err) => {
+        if (!cancelled) setPredsError(String(err));
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingPreds(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [selectedRunId]);
 
   function handleProviderChange(val: string) {
@@ -47,6 +108,7 @@ export function EvalLabView({
   }
 
   async function handleRun() {
+    if (running || !datasetId) return;
     setRunning(true);
     setErrorMsg(null);
     try {
@@ -55,113 +117,362 @@ export function EvalLabView({
         provider,
         model_name: modelName,
         max_tasks: maxTasks,
+        categories: filterCategory ? [filterCategory] : null,
+        difficulties: filterDifficulty ? [filterDifficulty] : null,
       });
       setSelectedRunId(summary.config.run_id);
+      notify(
+        `Completed ${summary.config.run_id}: ${(summary.overall_accuracy * 100).toFixed(1)}% (${summary.evaluated_tasks}/${summary.total_tasks})`,
+        "success"
+      );
       onRefresh();
     } catch (err) {
-      setErrorMsg(String(err));
+      const msg = String(err);
+      setErrorMsg(msg);
+      notify("Evaluation run failed", "error");
     } finally {
       setRunning(false);
     }
   }
 
-  const visiblePreds = onlyErrors ? predictions.filter((p) => !p.is_correct) : predictions;
+  const activeRun = runs.find((r) => r.config.run_id === selectedRunId) || null;
+  const passCount = predictions.filter((p) => p.is_correct).length;
+  const failCount = predictions.filter((p) => !p.is_correct).length;
+  const errorTypes = Array.from(new Set(predictions.filter((p) => !p.is_correct).map((p) => p.error_category)));
+
+  const visiblePreds = predictions.filter((p) => {
+    if (statusFilter === "failed" && p.is_correct) return false;
+    if (statusFilter === "passed" && !p.is_correct) return false;
+    if (errorCatFilter && p.error_category !== errorCatFilter) return false;
+    return true;
+  });
+
+  const formatTimer = (sec: number) => {
+    const mm = String(Math.floor(sec / 60)).padStart(2, "0");
+    const ss = String(sec % 60).padStart(2, "0");
+    return `${mm}:${ss}`;
+  };
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-xl border border-slate-800 bg-[#0f1623] p-5">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-300 mb-4">Launch Blinded Evaluation Experiment</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
-          <select value={datasetId} onChange={(e) => setDatasetId(e.target.value)} className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2">
-            {datasets.map((d) => (
-              <option key={d.dataset_id} value={d.dataset_id}>{d.dataset_id}</option>
-            ))}
-          </select>
-          <select value={provider} onChange={(e) => handleProviderChange(e.target.value)} className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2">
-            <option value="gemini">Google Gemini (AI Studio)</option>
-            <option value="openai">OpenAI Vision</option>
-            <option value="anthropic">Anthropic Claude Vision</option>
-            <option value="mock_demo">Demo Mode (Mock Baseline)</option>
-          </select>
-          <input
-            value={modelName}
-            onChange={(e) => setModelName(e.target.value)}
-            placeholder="Model identifier"
-            className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 font-mono"
-          />
-          <input
-            type="number"
-            min={1}
-            max={300}
-            value={maxTasks}
-            onChange={(e) => setMaxTasks(Number(e.target.value))}
-            className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 font-mono"
-          />
+    <div className="flex flex-col gap-6">
+      {/* 1. Experiment Configuration Strip */}
+      <LabCard className="rounded-md flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#a1a1aa]">
+              Launch Blinded Evaluation Experiment
+            </h2>
+            <p className="text-xs text-[#8b8b96] mt-0.5">
+              Models inspect only the PNG image & standardized JSON prompt. Runs execute synchronously on the backend.
+            </p>
+          </div>
+          {provider === "mock_demo" && (
+            <StatusBadge variant="warning">ISOLATED DEMO MOCK MODE</StatusBadge>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end text-xs">
+          <label className="flex flex-col gap-1.5">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#a1a1aa]">Dataset</span>
+            <select
+              value={datasetId}
+              onChange={(e) => setDatasetId(e.target.value)}
+              className="lab-select px-3 py-2 font-mono text-xs"
+            >
+              {datasets.map((d) => (
+                <option key={d.dataset_id} value={d.dataset_id}>
+                  {d.dataset_id}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="flex flex-col gap-1.5">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#a1a1aa]">Provider</span>
+            <select
+              value={provider}
+              onChange={(e) => handleProviderChange(e.target.value)}
+              className="lab-select px-3 py-2 text-xs"
+            >
+              <option value="gemini">Google Gemini (AI Studio)</option>
+              <option value="openai">OpenAI Vision</option>
+              <option value="anthropic">Anthropic Claude Vision</option>
+              <option value="mock_demo">Demo Mode (Mock Baseline)</option>
+            </select>
+          </label>
+
+          <label className="flex flex-col gap-1.5">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#a1a1aa]">Model ID</span>
+            <input
+              value={modelName}
+              onChange={(e) => setModelName(e.target.value)}
+              placeholder="gemini-3.5-flash-lite"
+              className="lab-input px-3 py-2 font-mono text-xs"
+            />
+          </label>
+
+          <label className="flex flex-col gap-1.5">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#a1a1aa]">Category Filter</span>
+            <select
+              value={filterCategory}
+              onChange={(e) => setFilterCategory(e.target.value)}
+              className="lab-select px-3 py-2 text-xs"
+            >
+              <option value="">All Categories</option>
+              {ALL_CATEGORIES.map((c) => (
+                <option key={c} value={c}>
+                  {c.replaceAll("_", " ")}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <div className="grid grid-cols-2 gap-2">
+            <label className="flex flex-col gap-1.5">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#a1a1aa]">Diff</span>
+              <select
+                value={filterDifficulty}
+                onChange={(e) => setFilterDifficulty(e.target.value)}
+                className="lab-select px-2 py-2 text-xs"
+              >
+                <option value="">All</option>
+                <option value="easy">Easy</option>
+                <option value="medium">Med</option>
+                <option value="hard">Hard</option>
+              </select>
+            </label>
+
+            <label className="flex flex-col gap-1.5">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#a1a1aa]">Tasks</span>
+              <input
+                type="number"
+                min={1}
+                max={300}
+                value={maxTasks}
+                onChange={(e) => setMaxTasks(Number(e.target.value))}
+                className="lab-input px-2.5 py-2 font-mono text-xs tabular-nums"
+              />
+            </label>
+          </div>
+
           <button
+            type="button"
             onClick={handleRun}
             disabled={running || !datasetId}
-            className="rounded-lg bg-sky-500 hover:bg-sky-400 disabled:opacity-50 px-4 py-2 font-semibold text-slate-950 transition"
+            className="inline-flex items-center justify-center gap-2 rounded bg-[#38bdf8] hover:opacity-90 disabled:opacity-50 px-4 py-2 text-[13px] font-semibold text-[#09090b] transition-opacity duration-120"
           >
-            {running ? "Running Blinded Eval..." : "Run Evaluation"}
+            <Play className="h-3.5 w-3.5 fill-current" />
+            <span>{running ? `Running ${formatTimer(elapsedSec)}` : "Run Evaluation"}</span>
           </button>
         </div>
-        {provider === "mock_demo" && (
-          <p className="mt-2 text-[11px] font-mono text-amber-300">
-            Demonstration mode selected: deterministic simulated outputs are tagged is_mock=true and excluded from real research findings.
-          </p>
-        )}
-        {errorMsg && <p className="mt-2 text-xs font-mono text-rose-400">{errorMsg}</p>}
-      </div>
 
-      <div className="rounded-xl border border-slate-800 bg-[#0f1623] p-5 space-y-4">
+        {provider === "mock_demo" && (
+          <div className="flex items-center gap-2 rounded border border-amber-500/30 bg-amber-950/20 px-3 py-2 text-[11px] font-mono text-amber-200">
+            <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#fbbf24]" />
+            Deterministic mock outputs are tagged is_mock=true and never mixed into real empirical research findings.
+          </div>
+        )}
+
+        {running && (
+          <div className="lab-well rounded p-3 space-y-2">
+            <div className="flex items-center justify-between font-mono text-[11px]">
+              <span className="text-[#38bdf8]">
+                Executing synchronous blinded evaluation ({provider}/{modelName}, up to {maxTasks} tasks)...
+              </span>
+              <span className="text-zinc-300 tabular-nums">Elapsed: {formatTimer(elapsedSec)}</span>
+            </div>
+            <div className="w-full h-1.5 bg-[#12151c] rounded-full overflow-hidden">
+              <div className="h-full w-2/3 bg-[#38bdf8] rounded-full animate-pulse" />
+            </div>
+          </div>
+        )}
+
+        {errorMsg && <ErrorBanner message={errorMsg} onRetry={handleRun} />}
+      </LabCard>
+
+      {/* 2. Active Run Summary Telemetry Banner */}
+      {activeRun && (
+        <LabCard padding="sm" className="rounded-md flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <StatusBadge variant={activeRun.config.is_mock ? "warning" : "info"}>
+                {activeRun.config.run_id}
+              </StatusBadge>
+              <span className="font-mono text-xs text-zinc-100 tabular-nums">
+                {activeRun.evaluated_tasks} / {activeRun.total_tasks} Tasks Evaluated (
+                {(activeRun.overall_accuracy * 100).toFixed(1)}%)
+              </span>
+              {activeRun.failed_api_calls > 0 && (
+                <StatusBadge variant="danger">{activeRun.failed_api_calls} API ERRORS</StatusBadge>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4 font-mono text-xs tabular-nums">
+              <span className="text-[#34d399]">{passCount} PASS</span>
+              <span className="text-[#fb7185]">{failCount} FAIL</span>
+              <span className="text-[#a1a1aa]">
+                {activeRun.avg_latency_ms.toLocaleString(undefined, { maximumFractionDigits: 0 })} ms avg
+              </span>
+              <span className="text-[#a1a1aa]">
+                {activeRun.total_cost_usd != null ? `$${activeRun.total_cost_usd.toFixed(4)} USD` : "Cost N/A"}
+              </span>
+            </div>
+          </div>
+          <div className="w-full h-1.5 bg-[#0d0f14] rounded-full overflow-hidden">
+            <div
+              className="h-full bg-[#38bdf8] rounded-full transition-all duration-200"
+              style={{ width: `${Math.round(activeRun.overall_accuracy * 100)}%` }}
+            />
+          </div>
+        </LabCard>
+      )}
+
+      {/* 3. Prediction Inspector */}
+      <LabCard className="rounded-md flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-300">Prediction Inspector</h3>
+          <div className="flex flex-wrap items-center gap-3">
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#a1a1aa]">
+              Prediction & Evidence Inspector
+            </h3>
             <select
               value={selectedRunId}
-              onChange={(e) => setSelectedRunId(e.target.value)}
-              className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-mono"
+              onChange={(e) => {
+                setSelectedRunId(e.target.value);
+                setErrorCatFilter("");
+              }}
+              aria-label="Select evaluation run"
+              className="lab-select px-3 py-1.5 font-mono text-xs"
             >
+              {runs.length === 0 && <option value="">No evaluation runs yet</option>}
               {runs.map((r) => (
                 <option key={r.config.run_id} value={r.config.run_id}>
-                  {r.config.run_id} ({r.config.provider}/{r.config.model_name} • {(r.overall_accuracy * 100).toFixed(1)}%{r.config.is_mock ? " • MOCK" : ""})
+                  {r.config.run_id} • {r.config.provider}/{r.config.model_name} •{" "}
+                  {(r.overall_accuracy * 100).toFixed(1)}%{r.config.is_mock ? " • MOCK" : ""}
                 </option>
               ))}
             </select>
           </div>
-          <label className="flex items-center gap-2 text-xs text-slate-300">
-            <input type="checkbox" checked={onlyErrors} onChange={(e) => setOnlyErrors(e.target.checked)} />
-            Show Failed Predictions Only
-          </label>
+
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <div className="inline-flex rounded bg-[#0d0f14] border border-white/[0.08] p-0.5 font-mono text-[11px]">
+              <button
+                type="button"
+                onClick={() => setStatusFilter("all")}
+                className={`px-2.5 py-1 rounded-sm transition ${
+                  statusFilter === "all" ? "bg-[#181c26] text-zinc-100" : "text-[#a1a1aa] hover:text-zinc-200"
+                }`}
+              >
+                All ({predictions.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setStatusFilter("failed")}
+                className={`px-2.5 py-1 rounded-sm transition ${
+                  statusFilter === "failed" ? "bg-rose-500/20 text-[#fb7185]" : "text-[#a1a1aa] hover:text-zinc-200"
+                }`}
+              >
+                Failed Only ({failCount})
+              </button>
+              <button
+                type="button"
+                onClick={() => setStatusFilter("passed")}
+                className={`px-2.5 py-1 rounded-sm transition ${
+                  statusFilter === "passed" ? "bg-emerald-500/20 text-[#34d399]" : "text-[#a1a1aa] hover:text-zinc-200"
+                }`}
+              >
+                Passed ({passCount})
+              </button>
+            </div>
+
+            {errorTypes.length > 0 && (
+              <select
+                value={errorCatFilter}
+                onChange={(e) => setErrorCatFilter(e.target.value)}
+                aria-label="Filter by error category"
+                className="lab-select px-2.5 py-1.5 font-mono text-[11px]"
+              >
+                <option value="">All Error Types</option>
+                {errorTypes.map((et) => (
+                  <option key={et} value={et}>
+                    {et}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[600px] overflow-y-auto pr-1">
-          {visiblePreds.map((p) => (
-            <div key={p.task_id} className="rounded-xl border border-slate-800 bg-slate-950/70 p-4 space-y-3">
-              <div className="flex items-center justify-between text-[11px] font-mono">
-                <span className="text-slate-400">{p.category.replaceAll("_", " ")} • {p.difficulty}</span>
-                <span className={p.is_correct ? "text-emerald-400" : "text-rose-400"}>
-                  {p.is_correct ? "PASS" : p.error_category}
-                </span>
-              </div>
-              <BboxOverlayImage src={p.image_url} alt={p.task_id} bboxes={p.evidence_bboxes || []} showBoxes={!p.is_correct} />
-              <p className="text-xs text-slate-200">{p.question}</p>
-              <div className="grid grid-cols-2 gap-2 text-xs font-mono">
-                <div className="rounded bg-slate-900 p-2 border border-slate-800">
-                  <span className="text-slate-500 block text-[10px]">REFERENCE</span>
-                  <span className="text-emerald-400">{String(p.reference_answer)}</span>
+        {predsError && <ErrorBanner message={predsError} />}
+
+        {loadingPreds ? (
+          <LoadingSkeleton rows={4} />
+        ) : visiblePreds.length === 0 ? (
+          <EmptyState
+            title="No predictions to display"
+            description={
+              runs.length === 0
+                ? "Run an evaluation above to inspect blinded model predictions alongside ground truth."
+                : "No predictions match your current pass/fail filter."
+            }
+          />
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {visiblePreds.map((p) => (
+              <article
+                key={p.task_id}
+                className="rounded-md border border-white/[0.08] bg-[#0d0f14] p-4 flex flex-col gap-3"
+              >
+                <header className="flex items-center justify-between gap-2 font-mono text-[11px]">
+                  <span className="text-[#a1a1aa] truncate">
+                    {p.category.replaceAll("_", " ")} • {p.difficulty.toUpperCase()}
+                  </span>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="text-[#8b8b96] tabular-nums">{p.latency_ms.toFixed(0)}ms</span>
+                    <StatusBadge variant={p.is_correct ? "success" : "danger"}>
+                      {p.is_correct ? "PASS" : p.error_category}
+                    </StatusBadge>
+                  </div>
+                </header>
+
+                <BboxOverlayImage
+                  src={p.image_url}
+                  alt={p.task_id}
+                  bboxes={p.evidence_bboxes || []}
+                  showBoxes={!p.is_correct}
+                  lightboxTitle={`${p.task_id} — ${p.is_correct ? "PASS" : p.error_category}`}
+                />
+
+                <p className="text-xs text-zinc-100 leading-relaxed">{p.question}</p>
+
+                <div className="grid grid-cols-2 gap-2.5 font-mono text-xs">
+                  <div className="rounded border border-white/[0.06] bg-[#12151c] p-2.5">
+                    <span className="block text-[10px] text-[#8b8b96]">REFERENCE</span>
+                    <span className="text-[#34d399] font-semibold">{String(p.reference_answer)}</span>
+                  </div>
+                  <div className="rounded border border-white/[0.06] bg-[#12151c] p-2.5">
+                    <span className="block text-[10px] text-[#8b8b96]">MODEL PREDICTION</span>
+                    <span className={p.is_correct ? "text-[#38bdf8] font-semibold" : "text-[#fb7185] font-semibold"}>
+                      {String(p.parsed_answer ?? "N/A")}
+                    </span>
+                  </div>
                 </div>
-                <div className="rounded bg-slate-900 p-2 border border-slate-800">
-                  <span className="text-slate-500 block text-[10px]">MODEL PREDICTION</span>
-                  <span className={p.is_correct ? "text-sky-300" : "text-rose-400"}>{String(p.parsed_answer ?? "N/A")}</span>
-                </div>
-              </div>
-              {p.reasoning_summary && <p className="text-[11px] text-slate-400 italic">"{p.reasoning_summary}"</p>}
-            </div>
-          ))}
-          {visiblePreds.length === 0 && <p className="text-xs text-slate-500">No predictions to display.</p>}
-        </div>
-      </div>
+
+                {p.api_error && (
+                  <p className="rounded border border-rose-500/30 bg-rose-950/30 p-2 font-mono text-[10px] text-rose-200 line-clamp-2">
+                    {p.api_error}
+                  </p>
+                )}
+
+                {p.reasoning_summary && (
+                  <p className="text-[11px] text-[#a1a1aa] italic leading-relaxed">
+                    "{p.reasoning_summary}"
+                  </p>
+                )}
+              </article>
+            ))}
+          </div>
+        )}
+      </LabCard>
     </div>
   );
 }

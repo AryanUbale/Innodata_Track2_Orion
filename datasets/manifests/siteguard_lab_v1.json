@@ -1,0 +1,18 @@
+{
+  "dataset_id": "siteguard_lab_v1",
+  "name": "SiteGuard siteguard_lab_v1",
+  "created_at": "2026-12-02T14:35:19.837501+00:00",
+  "base_seed": 42,
+  "scenes_per_difficulty": 6,
+  "counterfactual_groups": 3,
+  "total_scenes": 27,
+  "accepted_tasks": 205,
+  "rejected_tasks": 38,
+  "acceptance_rate": 0.8436,
+  "paths": {
+    "images_dir": "C:\\Users\\Aryan\\OneDrive\\Desktop\\SiteGuard\\datasets\\generated\\siteguard_lab_v1\\images",
+    "scenes_dir": "C:\\Users\\Aryan\\OneDrive\\Desktop\\SiteGuard\\datasets\\generated\\siteguard_lab_v1\\scenes",
+    "tasks_jsonl": "C:\\Users\\Aryan\\OneDrive\\Desktop\\SiteGuard\\datasets\\generated\\siteguard_lab_v1\\tasks.jsonl",
+    "quality_report": "C:\\Users\\Aryan\\OneDrive\\Desktop\\SiteGuard\\datasets\\generated\\siteguard_lab_v1\\quality_report.json"
+  }
+}
