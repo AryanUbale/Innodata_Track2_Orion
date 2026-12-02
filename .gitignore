@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# Environment & Secrets
+.env
+*.local
+
+# Database & Local Artifacts
+*.db
+*.sqlite
+*.zip
+datasets/generated/*
+!datasets/generated/.gitkeep
+experiments/*
+!experiments/.gitkeep
+
+# Node / Next.js
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+
+# OS
+.DS_Store
+Thumbs.db

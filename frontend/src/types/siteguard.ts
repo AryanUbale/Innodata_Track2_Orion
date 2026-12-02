@@ -1,0 +1,133 @@
+export interface OverviewData {
+  total_datasets: number;
+  total_scenes: number;
+  total_valid_tasks: number;
+  evaluated_models_real: number;
+  completed_experiments_real: number;
+  completed_experiments_mock: number;
+  category_distribution: Record<string, number>;
+  difficulty_distribution: Record<string, number>;
+  recent_experiments: EvalRunSummary[];
+  datasets: DatasetSummary[];
+}
+
+export interface DatasetSummary {
+  dataset_id: string;
+  name: string;
+  total_scenes: number;
+  accepted_tasks: number;
+  rejected_tasks: number;
+  acceptance_rate: number;
+  created_at: string;
+  quality_report?: QualityReport;
+}
+
+export interface QualityReport {
+  dataset_id: string;
+  total_scenes: number;
+  total_generated_tasks: number;
+  accepted_tasks: number;
+  rejected_tasks: number;
+  acceptance_rate: number;
+  rejection_reasons: Record<string, number>;
+  category_distribution: Record<string, number>;
+  difficulty_distribution: Record<string, number>;
+}
+
+export interface BenchmarkTask {
+  task_id: string;
+  dataset_id?: string;
+  scene_id: string;
+  image_filename: string;
+  image_url?: string;
+  category: string;
+  difficulty: string;
+  question: string;
+  answer_type: string;
+  choices?: string[] | null;
+  reference_answer: string | number;
+  evidence_object_ids: string[];
+  evidence_bboxes: number[][];
+  is_counterfactual: boolean;
+  counterfactual_variant?: string | null;
+  validation: {
+    status: string;
+    checks_passed: string[];
+    rejection_reasons: string[];
+    independent_answer: unknown;
+  };
+}
+
+export interface EvalRunSummary {
+  config: {
+    run_id: string;
+    dataset_id: string;
+    provider: string;
+    model_name: string;
+    is_mock: boolean;
+    created_at: string;
+  };
+  status: string;
+  total_tasks: number;
+  evaluated_tasks: number;
+  failed_api_calls: number;
+  overall_accuracy: number;
+  ci_95_low?: number | null;
+  ci_95_high?: number | null;
+  category_accuracy: Record<string, number>;
+  difficulty_accuracy: Record<string, number>;
+  accuracy_by_occlusion: Record<string, number>;
+  accuracy_by_object_count: Record<string, number>;
+  error_distribution: Record<string, number>;
+  avg_latency_ms: number;
+  total_cost_usd?: number | null;
+  precision_binary?: number | null;
+  recall_binary?: number | null;
+  f1_binary?: number | null;
+}
+
+export interface PredictionRecord {
+  run_id: string;
+  task_id: string;
+  scene_id: string;
+  category: string;
+  difficulty: string;
+  question: string;
+  reference_answer: string | number;
+  raw_response: string;
+  parsed_answer: string | number | null;
+  reasoning_summary?: string | null;
+  is_correct: boolean;
+  error_category: string;
+  latency_ms: number;
+  api_error?: string | null;
+  min_evidence_visibility: number;
+  image_url?: string;
+  evidence_bboxes?: number[][];
+}
+
+export interface InsightsData {
+  dataset_statistics: QualityReport[];
+  evaluated_runs: EvalRunSummary[];
+  counterfactual_sensitivity: Record<string, Record<string, number>>;
+  observed_findings: string[];
+  limitations: string[];
+  markdown_report: string;
+}
+
+export interface SettingsStatus {
+  providers: Record<
+    string,
+    {
+      configured: boolean;
+      default_model: string;
+      env_var?: string;
+      note?: string;
+    }
+  >;
+  storage: {
+    data_dir: string;
+    experiments_dir: string;
+    db_path: string;
+  };
+}
