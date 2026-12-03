@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { ErrorBanner, ToastProvider, useToast } from "@/components/ui";
-import { api } from "@/services/api";
+import { api, getApiBaseUrl } from "@/services/api";
 import { BenchmarkExplorerView } from "@/features/BenchmarkExplorerView";
 import { EvalLabView } from "@/features/EvalLabView";
 import { ModelComparisonView } from "@/features/ModelComparisonView";
@@ -116,7 +116,7 @@ function DashboardWorkspace() {
       {!apiOnline && (
         <div className="mb-6">
           <ErrorBanner
-            message="Cannot reach FastAPI backend at http://127.0.0.1:8000. Start it with: uvicorn app.main:app --reload"
+            message={`Cannot reach the FastAPI backend at ${getApiBaseUrl()}. Start it with: uvicorn app.main:app --reload`}
             onRetry={() => refreshAll(true)}
           />
         </div>

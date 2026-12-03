@@ -199,12 +199,15 @@ docker compose ps
 - Datasets and experiments are bind-mounted; the SQLite database lives in the `backend-data` volume.
 - The frontend receives `NEXT_PUBLIC_API_URL` as a **build argument** (Next.js inlines public env at build time).
 
-For a remote host, rebuild with the public API URL:
+For a remote host, rebuild with the public API URL and allow the dashboard origin:
 
 ```powershell
 $env:NEXT_PUBLIC_API_URL="https://api.example.com"
+$env:SITEGUARD_CORS_ORIGINS="https://lab.example.com"
 docker compose up --build -d
 ```
+
+If write protection is enabled, also pass `NEXT_PUBLIC_API_KEY` as a build arg so the dashboard can authenticate its `POST` requests.
 
 Backend and frontend images run as non-root users.
 
