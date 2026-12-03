@@ -103,6 +103,6 @@ The `datasets/` directory is also mounted at `/static/datasets` for image delive
 ## 7. Deployment Posture
 
 - **Backend image**: `python:3.12-slim`, non-root `appuser`, health check against `/api/health`, single uvicorn worker (job state is in-process; scale out with a shared queue before adding workers).
-- **Frontend image**: multi-stage `node:22-alpine`, Next.js `standalone` output, non-root `nextjs`, health check on `/`.
-- **Compose**: backend waits for its health probe before the frontend starts; `datasets/` and `experiments/` are bind-mounted; the SQLite file lives in a named volume.
-- **Configuration**: secrets come from `.env` / `env_file`; `NEXT_PUBLIC_API_URL` is a build arg because Next.js inlines public env at build time.
+- **Frontend image**: multi-stage `node:22-alpine`, Next.js `standalone` output, non-root `nextjs`, health check on `/`. `/api/*` and `/static/*` are proxied to `API_PROXY_TARGET` (set to the Compose backend service at build time), so a single public port serves the whole app.
+- **Compose**: backend waits for its health probe before the frontend starts; `datasets/`, `experiments/`, and `data/` (SQLite) are bind-mounted for durable, inspectable state.
+- **Configuration**: secrets come from `.env` / `env_file`; `NEXT_PUBLIC_API_URL` is a build arg when the API lives on a separate origin, otherwise the dashboard uses the same-origin proxy.

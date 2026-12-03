@@ -385,7 +385,7 @@ export function EvalLabView({
                 onSelectRun?.(e.target.value);
               }}
               aria-label="Select evaluation run"
-              className="lab-select px-3 py-1.5 font-mono text-xs"
+              className="lab-select w-full min-w-0 max-w-full sm:w-auto sm:max-w-xs px-3 py-1.5 font-mono text-xs"
             >
               {runs.length === 0 && <option value="">No evaluation runs yet</option>}
               {runs.map((r) => (

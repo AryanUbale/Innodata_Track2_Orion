@@ -17,6 +17,8 @@ venv/
 *.db-shm
 *.sqlite
 *.zip
+data/*
+!data/.gitkeep
 datasets/generated/*
 !datasets/generated/.gitkeep
 experiments/*

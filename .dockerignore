@@ -17,6 +17,7 @@ frontend/tsconfig.tsbuildinfo
 *.db
 *.db-wal
 *.db-shm
+data
 datasets/generated
 experiments
 

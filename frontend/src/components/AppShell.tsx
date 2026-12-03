@@ -217,18 +217,20 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
-            {typeof totalTasks === "number" && (
-              <StatusBadge variant="success" className="hidden sm:inline-flex tabular-nums">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#34d399]" />
-                {totalTasks} VERIFIED TASKS
-              </StatusBadge>
-            )}
-            {typeof realRunsCount === "number" && (
-              <StatusBadge variant="info" className="hidden sm:inline-flex tabular-nums">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8]" />
-                {realRunsCount} LIVE RUNS
-              </StatusBadge>
-            )}
+            <div className="hidden sm:flex items-center gap-2.5">
+              {typeof totalTasks === "number" && (
+                <StatusBadge variant="success" className="tabular-nums">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#34d399]" />
+                  {totalTasks} VERIFIED TASKS
+                </StatusBadge>
+              )}
+              {typeof realRunsCount === "number" && (
+                <StatusBadge variant="info" className="tabular-nums">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8]" />
+                  {realRunsCount} LIVE RUNS
+                </StatusBadge>
+              )}
+            </div>
             <button
               type="button"
               onClick={onRefresh}

@@ -13,12 +13,16 @@ services:
       SITEGUARD_EXPERIMENTS_DIR: /app/experiments
       SITEGUARD_DB_PATH: /app/data/siteguard.db
       MAX_CONCURRENT_JOBS: ${MAX_CONCURRENT_JOBS:-2}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-30}
+      # Empty string disables write protection; set SITEGUARD_API_KEY to enable it.
+      SITEGUARD_API_KEY: ${SITEGUARD_API_KEY:-}
     ports:
       - "8000:8000"
     volumes:
       - ./datasets:/app/datasets
       - ./experiments:/app/experiments
-      - backend-data:/app/data
+      # Bind-mounted so existing lab history survives container rebuilds and is easy to back up.
+      - ./data:/app/data
     healthcheck:
       test:
         [
@@ -37,7 +41,10 @@ services:
       context: .
       dockerfile: frontend/Dockerfile
       args:
-        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+        # Leave empty for same-origin proxying through Next.js (recommended).
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-}
+        NEXT_PUBLIC_API_KEY: ${NEXT_PUBLIC_API_KEY:-}
+        API_PROXY_TARGET: http://backend:8000
     restart: unless-stopped
     ports:
       - "3000:3000"
@@ -51,5 +58,4 @@ services:
       retries: 3
       start_period: 15s
 
-volumes:
-  backend-data:
+volumes: {}

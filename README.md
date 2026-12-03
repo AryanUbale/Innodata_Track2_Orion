@@ -108,7 +108,7 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:3000`. The dashboard discovers the API via `NEXT_PUBLIC_API_URL` (defaults to `http://127.0.0.1:8000`).
+Open `http://localhost:3000`. The dashboard calls same-origin `/api` and `/static` routes, which Next.js proxies to `http://127.0.0.1:8000` during development. Set `NEXT_PUBLIC_API_URL` only when hosting the API on a separate origin.
 
 ### 4.3 CLI
 
@@ -194,12 +194,12 @@ docker compose ps
 ```
 
 - Frontend: `http://localhost:3000`
-- Backend: `http://localhost:8000`
+- Backend: `http://localhost:8000` (API docs at `/docs`)
 - Both services expose health checks; the frontend waits for a healthy backend.
-- Datasets and experiments are bind-mounted; the SQLite database lives in the `backend-data` volume.
-- The frontend receives `NEXT_PUBLIC_API_URL` as a **build argument** (Next.js inlines public env at build time).
+- The dashboard proxies `/api` and `/static` through Next.js to the backend service, so **only port 3000 needs to be public** behind a tunnel or reverse proxy.
+- Datasets, experiments, and the SQLite database (`data/siteguard.db`) are bind-mounted so existing lab history survives rebuilds and is easy to back up. To carry over a local database, copy it to `data/` before starting the stack.
 
-For a remote host, rebuild with the public API URL and allow the dashboard origin:
+For a split-origin deployment (API on its own domain), rebuild with the public API URL and allow the dashboard origin:
 
 ```powershell
 $env:NEXT_PUBLIC_API_URL="https://api.example.com"
@@ -208,6 +208,16 @@ docker compose up --build -d
 ```
 
 If write protection is enabled, also pass `NEXT_PUBLIC_API_KEY` as a build arg so the dashboard can authenticate its `POST` requests.
+
+### Public demo URL
+
+Only the frontend port needs to be public. For a quick demo without opening inbound ports, expose the Compose stack with a Cloudflare Tunnel:
+
+```powershell
+cloudflared tunnel --url http://localhost:3000
+```
+
+Use the generated `https://*.trycloudflare.com` URL. Same-origin `/api` and `/static` requests are proxied by Next.js, so the single URL serves the dashboard, API, and dataset images. Quick tunnels are ephemeral; use a named Cloudflare Tunnel, a reverse proxy, or a managed host for a durable deployment.
 
 Backend and frontend images run as non-root users.
 

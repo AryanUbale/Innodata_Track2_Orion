@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Maximize2 } from "lucide-react";
 import { LightboxModal } from "@/components/ui";
 import { assetUrl } from "@/services/api";
@@ -32,6 +32,11 @@ export function BboxOverlayImage({
 }: Props) {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [modalBoxesVisible, setModalBoxesVisible] = useState(true);
+  const [imageLoaded, setImageLoaded] = useState(false);
+
+  useEffect(() => {
+    setImageLoaded(false);
+  }, [src]);
 
   if (!src) {
     return (
@@ -107,7 +112,17 @@ export function BboxOverlayImage({
   return (
     <>
       <div className="relative w-full aspect-video overflow-hidden rounded-md border border-white/[0.08] bg-[#09090b] group">
-        <img src={assetUrl(src)} alt={alt} className="w-full h-full object-contain block" />
+        <img
+          src={assetUrl(src)}
+          alt={alt}
+          onLoad={() => setImageLoaded(true)}
+          className="w-full h-full object-contain block"
+        />
+        {!imageLoaded && (
+          <div className="absolute inset-0 flex items-center justify-center bg-[#0d0f14]">
+            <span className="text-[11px] font-mono text-zinc-500 animate-pulse">Loading image…</span>
+          </div>
+        )}
         {renderOverlaySvg(showBoxes, Boolean(onHoverBox))}
 
         {expandable && (

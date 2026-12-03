@@ -11,11 +11,13 @@ import type {
   SettingsStatus,
 } from "@/types/siteguard";
 
-const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
+const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
 const API_KEY = process.env.NEXT_PUBLIC_API_KEY || "";
 
 export function getApiBaseUrl(): string {
-  return API_BASE;
+  if (API_BASE) return API_BASE;
+  if (typeof window !== "undefined") return window.location.origin;
+  return "http://127.0.0.1:8000";
 }
 
 export function assetUrl(path?: string): string {
