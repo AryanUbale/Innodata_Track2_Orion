@@ -20,7 +20,13 @@ DEFAULT_GEMINI_MODEL=gemini-3.5-flash-lite
 
 # Optional additional multimodal providers
 OPENAI_API_KEY=
-ANTHROPIC_API_KEY=`;
+ANTHROPIC_API_KEY=
+
+# Optional hardening / deployment
+SITEGUARD_ENVIRONMENT=development
+CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+# SITEGUARD_API_KEY=change_me_to_protect_write_endpoints
+MAX_CONCURRENT_JOBS=2`;
 
 export function SettingsView() {
   const { notify } = useToast();
@@ -40,7 +46,7 @@ export function SettingsView() {
       setHealthLatencyMs(Math.round(performance.now() - t0));
       setSettings(s);
     } catch (err) {
-      setError(String(err));
+      setError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);
     }
@@ -59,7 +65,7 @@ export function SettingsView() {
       setHealthLatencyMs(ms);
       notify(`FastAPI backend healthy (${ms}ms)`, "success");
     } catch (err) {
-      notify(`Health check failed: ${String(err)}`, "error");
+      notify(`Health check failed: ${err instanceof Error ? err.message : String(err)}`, "error");
     } finally {
       setTestingHealth(false);
     }
@@ -126,6 +132,20 @@ export function SettingsView() {
             <span className="block font-mono text-[10px] uppercase text-[#8b8b96]">Credential Policy</span>
             <span className="mt-1 inline-flex items-center gap-1.5 font-mono text-[#34d399]">
               <Lock className="h-3 w-3" /> Read-only server .env (keys never sent to browser)
+            </span>
+          </div>
+          <div className="lab-well rounded px-3.5 py-2.5">
+            <span className="block font-mono text-[10px] uppercase text-[#8b8b96]">Runtime</span>
+            <span className="mt-1 block font-mono text-zinc-100">
+              v{settings.version ?? "1.0.0"} • {settings.environment ?? "development"}
+            </span>
+          </div>
+          <div className="lab-well rounded px-3.5 py-2.5">
+            <span className="block font-mono text-[10px] uppercase text-[#8b8b96]">Hardening & Workers</span>
+            <span className="mt-1 block font-mono text-zinc-100">
+              {settings.security?.write_protection_enabled ? "Write API key ON" : "Write API key OFF"} •{" "}
+              {settings.security?.rate_limit_per_minute ?? 30}/min •{" "}
+              {settings.jobs?.max_concurrent_jobs ?? 2} job slots
             </span>
           </div>
         </div>

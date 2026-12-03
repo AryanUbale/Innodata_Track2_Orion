@@ -26,6 +26,8 @@ experiments/*
 frontend/node_modules/
 frontend/.next/
 frontend/out/
+frontend/tsconfig.tsbuildinfo
+*.tsbuildinfo
 
 # OS
 .DS_Store

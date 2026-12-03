@@ -13,6 +13,24 @@ import { SceneFactoryView } from "@/features/SceneFactoryView";
 import { SettingsView } from "@/features/SettingsView";
 import { DatasetSummary, EvalRunSummary, OverviewData } from "@/types/siteguard";
 
+const VALID_TABS = new Set([
+  "overview",
+  "factory",
+  "explorer",
+  "eval_lab",
+  "comparison",
+  "insights",
+  "settings",
+]);
+
+function parseHash(): { tab: string; runId: string | null } {
+  const raw = window.location.hash.replace(/^#\/?/, "");
+  const [tabPart, queryPart] = raw.split("?");
+  const tab = VALID_TABS.has(tabPart) ? tabPart : "overview";
+  const params = new URLSearchParams(queryPart || "");
+  return { tab, runId: params.get("run") };
+}
+
 function DashboardWorkspace() {
   const { notify } = useToast();
   const [activeTab, setActiveTab] = useState<string>("overview");
@@ -44,7 +62,7 @@ function DashboardWorkspace() {
     } catch {
       setApiOnline(false);
       if (showToast) {
-        notify("Failed to reach FastAPI backend at http://127.0.0.1:8000", "error");
+        notify("Failed to reach the FastAPI backend. Check that it is running on port 8000.", "error");
       }
     } finally {
       setRefreshing(false);
@@ -55,15 +73,39 @@ function DashboardWorkspace() {
     refreshAll(false);
   }, [refreshAll]);
 
+  // Keep the active view in the URL so links are shareable and refresh-safe.
+  useEffect(() => {
+    function applyHash() {
+      const { tab, runId } = parseHash();
+      setActiveTab(tab);
+      if (runId) setSelectedRunIdForLab(runId);
+    }
+    if (!window.location.hash) {
+      window.history.replaceState(null, "", "#/overview");
+    }
+    applyHash();
+    window.addEventListener("hashchange", applyHash);
+    return () => window.removeEventListener("hashchange", applyHash);
+  }, []);
+
+  function navigate(tab: string, runId?: string | null) {
+    setActiveTab(tab);
+    if (runId) setSelectedRunIdForLab(runId);
+    const query = runId ? `?run=${encodeURIComponent(runId)}` : "";
+    const target = `#/${tab}${query}`;
+    if (window.location.hash !== target) {
+      window.location.hash = target;
+    }
+  }
+
   function handleInspectRun(runId: string) {
-    setSelectedRunIdForLab(runId);
-    setActiveTab("eval_lab");
+    navigate("eval_lab", runId);
   }
 
   return (
     <AppShell
       activeTab={activeTab}
-      onSelectTab={setActiveTab}
+      onSelectTab={(tab) => navigate(tab)}
       apiOnline={apiOnline}
       refreshing={refreshing}
       lastSyncedAt={lastSyncedAt}
@@ -81,13 +123,13 @@ function DashboardWorkspace() {
       )}
 
       {activeTab === "overview" && (
-        <OverviewView data={overview} onNavigate={setActiveTab} onInspectRun={handleInspectRun} />
+        <OverviewView data={overview} onNavigate={(tab) => navigate(tab)} onInspectRun={handleInspectRun} />
       )}
       {activeTab === "factory" && (
         <SceneFactoryView datasets={datasets} onRefresh={() => refreshAll(false)} />
       )}
       {activeTab === "explorer" && (
-        <BenchmarkExplorerView datasets={datasets} onNavigate={setActiveTab} />
+        <BenchmarkExplorerView datasets={datasets} onNavigate={(tab) => navigate(tab)} />
       )}
       {activeTab === "eval_lab" && (
         <EvalLabView
@@ -95,6 +137,7 @@ function DashboardWorkspace() {
           runs={runs}
           initialRunId={selectedRunIdForLab}
           onRefresh={() => refreshAll(false)}
+          onSelectRun={(runId) => navigate("eval_lab", runId)}
         />
       )}
       {activeTab === "comparison" && (

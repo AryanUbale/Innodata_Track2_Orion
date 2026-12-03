@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Play } from "lucide-react";
 import { BboxOverlayImage } from "@/components/BboxOverlayImage";
 import {
@@ -11,8 +11,8 @@ import {
   StatusBadge,
   useToast,
 } from "@/components/ui";
-import { api } from "@/services/api";
-import { DatasetSummary, EvalRunSummary, PredictionRecord } from "@/types/siteguard";
+import { api, waitForJob } from "@/services/api";
+import { DatasetSummary, EvalRunSummary, Job, PredictionRecord } from "@/types/siteguard";
 
 const ALL_CATEGORIES = [
   "object_counting",
@@ -30,11 +30,13 @@ export function EvalLabView({
   runs,
   initialRunId,
   onRefresh,
+  onSelectRun,
 }: {
   datasets: DatasetSummary[];
   runs: EvalRunSummary[];
   initialRunId?: string | null;
   onRefresh: () => void;
+  onSelectRun?: (runId: string) => void;
 }) {
   const { notify } = useToast();
   const [datasetId, setDatasetId] = useState(datasets[0]?.dataset_id || "");
@@ -46,7 +48,15 @@ export function EvalLabView({
 
   const [running, setRunning] = useState(false);
   const [elapsedSec, setElapsedSec] = useState(0);
+  const [activeJob, setActiveJob] = useState<Job | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const pollRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      pollRef.current?.abort();
+    };
+  }, []);
 
   const [selectedRunId, setSelectedRunId] = useState<string>(initialRunId || runs[0]?.config.run_id || "");
   const [predictions, setPredictions] = useState<PredictionRecord[]>([]);
@@ -62,10 +72,14 @@ export function EvalLabView({
   useEffect(() => {
     if (initialRunId) {
       setSelectedRunId(initialRunId);
-    } else if (!selectedRunId && runs[0]?.config.run_id) {
+    }
+  }, [initialRunId]);
+
+  useEffect(() => {
+    if (!selectedRunId && runs[0]?.config.run_id) {
       setSelectedRunId(runs[0].config.run_id);
     }
-  }, [initialRunId, runs, selectedRunId]);
+  }, [runs, selectedRunId]);
 
   useEffect(() => {
     if (!running) {
@@ -89,7 +103,7 @@ export function EvalLabView({
         if (!cancelled) setPredictions(res.predictions);
       })
       .catch((err) => {
-        if (!cancelled) setPredsError(String(err));
+        if (!cancelled) setPredsError(err instanceof Error ? err.message : String(err));
       })
       .finally(() => {
         if (!cancelled) setLoadingPreds(false);
@@ -109,10 +123,15 @@ export function EvalLabView({
 
   async function handleRun() {
     if (running || !datasetId) return;
+    pollRef.current?.abort();
+    const controller = new AbortController();
+    pollRef.current = controller;
+
     setRunning(true);
     setErrorMsg(null);
+    setActiveJob(null);
     try {
-      const summary = await api.runEvaluation({
+      const queued = await api.runEvaluation({
         dataset_id: datasetId,
         provider,
         model_name: modelName,
@@ -120,17 +139,32 @@ export function EvalLabView({
         categories: filterCategory ? [filterCategory] : null,
         difficulties: filterDifficulty ? [filterDifficulty] : null,
       });
+      setActiveJob(queued);
+      const finished = await waitForJob(queued.job_id, {
+        signal: controller.signal,
+        onUpdate: setActiveJob,
+      });
+      if (finished.status === "failed") {
+        throw new Error(finished.error || "The evaluation worker failed.");
+      }
+      const summary = finished.result?.summary;
+      if (!summary) {
+        throw new Error("Evaluation completed without a result summary.");
+      }
       setSelectedRunId(summary.config.run_id);
+      onSelectRun?.(summary.config.run_id);
       notify(
         `Completed ${summary.config.run_id}: ${(summary.overall_accuracy * 100).toFixed(1)}% (${summary.evaluated_tasks}/${summary.total_tasks})`,
         "success"
       );
       onRefresh();
     } catch (err) {
-      const msg = String(err);
+      if (err instanceof DOMException && err.name === "AbortError") return;
+      const msg = err instanceof Error ? err.message : String(err);
       setErrorMsg(msg);
       notify("Evaluation run failed", "error");
     } finally {
+      if (pollRef.current === controller) pollRef.current = null;
       setRunning(false);
     }
   }
@@ -163,7 +197,7 @@ export function EvalLabView({
               Launch Blinded Evaluation Experiment
             </h2>
             <p className="text-xs text-[#8b8b96] mt-0.5">
-              Models inspect only the PNG image & standardized JSON prompt. Runs execute synchronously on the backend.
+              Models inspect only the PNG image & standardized JSON prompt. Runs are queued as durable background jobs.
             </p>
           </div>
           {provider === "mock_demo" && (
@@ -275,15 +309,24 @@ export function EvalLabView({
 
         {running && (
           <div className="lab-well rounded p-3 space-y-2">
-            <div className="flex items-center justify-between font-mono text-[11px]">
+            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
               <span className="text-[#38bdf8]">
-                Executing synchronous blinded evaluation ({provider}/{modelName}, up to {maxTasks} tasks)...
+                {activeJob?.message ||
+                  `Queuing blinded evaluation (${provider}/${modelName}, up to ${maxTasks} tasks)…`}
               </span>
-              <span className="text-zinc-300 tabular-nums">Elapsed: {formatTimer(elapsedSec)}</span>
+              <span className="text-zinc-300 tabular-nums">
+                {Math.round((activeJob?.progress ?? 0) * 100)}% • {formatTimer(elapsedSec)}
+              </span>
             </div>
             <div className="w-full h-1.5 bg-[#12151c] rounded-full overflow-hidden">
-              <div className="h-full w-2/3 bg-[#38bdf8] rounded-full animate-pulse" />
+              <div
+                className="h-full bg-[#38bdf8] rounded-full transition-all duration-300"
+                style={{ width: `${Math.max(4, (activeJob?.progress ?? 0) * 100)}%` }}
+              />
             </div>
+            <p className="font-mono text-[10px] text-[#8b8b96]">
+              Job {activeJob?.job_id ?? "pending"} • survives page refreshes; polling automatically reconnects.
+            </p>
           </div>
         )}
 
@@ -339,6 +382,7 @@ export function EvalLabView({
               onChange={(e) => {
                 setSelectedRunId(e.target.value);
                 setErrorCatFilter("");
+                onSelectRun?.(e.target.value);
               }}
               aria-label="Select evaluation run"
               className="lab-select px-3 py-1.5 font-mono text-xs"

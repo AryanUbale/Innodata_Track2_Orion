@@ -161,6 +161,12 @@ export function AppShell({
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-[#09090b] text-[#f4f4f5]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded focus:bg-[#38bdf8] focus:px-3 focus:py-2 focus:text-xs focus:font-semibold focus:text-[#09090b]"
+      >
+        Skip to main content
+      </a>
       {/* Mobile Sticky Top Bar */}
       <div className="md:hidden sticky top-0 z-30 flex items-center justify-between border-b border-white/[0.08] bg-[#0d0f14]/95 backdrop-blur px-4 py-3">
         <div className="flex items-center gap-2.5">
@@ -235,7 +241,7 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="flex-1 w-full max-w-[1280px] mx-auto px-5 md:px-8 py-6">
+        <main id="main-content" className="flex-1 w-full max-w-[1280px] mx-auto px-5 md:px-8 py-6">
           <div key={activeTab} className="animate-lab-enter">
             {children}
           </div>

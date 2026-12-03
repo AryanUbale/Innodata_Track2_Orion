@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Check, Copy, Download, Layers, Sparkles } from "lucide-react";
 import { BboxOverlayImage } from "@/components/BboxOverlayImage";
 import {
@@ -11,8 +11,8 @@ import {
   StatusBadge,
   useToast,
 } from "@/components/ui";
-import { api, assetUrl } from "@/services/api";
-import { DatasetSummary } from "@/types/siteguard";
+import { api, assetUrl, waitForJob } from "@/services/api";
+import { DatasetSummary, Job } from "@/types/siteguard";
 
 interface SceneObjectSummary {
   object_id: string;
@@ -49,9 +49,17 @@ export function SceneFactoryView({
   const [scenesPerDiff, setScenesPerDiff] = useState(6);
   const [cfGroups, setCfGroups] = useState(3);
   const [building, setBuilding] = useState(false);
+  const [buildJob, setBuildJob] = useState<Job | null>(null);
   const [buildError, setBuildError] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [copiedJson, setCopiedJson] = useState(false);
+  const buildPollRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      buildPollRef.current?.abort();
+    };
+  }, []);
 
   async function handlePreview() {
     if (loadingPreview) return;
@@ -63,7 +71,7 @@ export function SceneFactoryView({
       setHighlightedBox(null);
       notify(`Rendered ${environment} scene (seed ${seed})`, "success");
     } catch (err) {
-      const msg = String(err);
+      const msg = err instanceof Error ? err.message : String(err);
       setPreviewError(msg);
       notify("Failed to render scene preview", "error");
     } finally {
@@ -73,18 +81,34 @@ export function SceneFactoryView({
 
   async function handleBuildDataset() {
     if (building) return;
+    buildPollRef.current?.abort();
+    const controller = new AbortController();
+    buildPollRef.current = controller;
+
     setBuilding(true);
     setBuildError(null);
-    setStatusMsg("Synthesizing 2.5D scenes, deriving 8-category tasks, and running independent validation...");
+    setBuildJob(null);
+    setStatusMsg("Queuing scene synthesis, 8-category task derivation, and independent validation…");
     try {
-      const res = await api.buildDataset({
+      const queued = await api.buildDataset({
         dataset_id: datasetId,
         name: `SiteGuard ${datasetId}`,
         scenes_per_difficulty: scenesPerDiff,
         counterfactual_groups: cfGroups,
         base_seed: seed,
       });
-      const q = res.quality_report;
+      setBuildJob(queued);
+      const finished = await waitForJob(queued.job_id, {
+        signal: controller.signal,
+        onUpdate: setBuildJob,
+      });
+      if (finished.status === "failed") {
+        throw new Error(finished.error || "The dataset worker failed.");
+      }
+      const q = finished.result?.quality_report;
+      if (!q) {
+        throw new Error("Dataset build completed without a quality report.");
+      }
       setStatusMsg(
         `Dataset '${datasetId}' built: ${q.total_scenes} scenes, ${q.accepted_tasks}/${q.total_generated_tasks} accepted (${(
           q.acceptance_rate * 100
@@ -93,11 +117,13 @@ export function SceneFactoryView({
       notify(`Dataset '${datasetId}' validated (${q.accepted_tasks} tasks)`, "success");
       onRefresh();
     } catch (err) {
-      const msg = String(err);
+      if (err instanceof DOMException && err.name === "AbortError") return;
+      const msg = err instanceof Error ? err.message : String(err);
       setBuildError(msg);
       setStatusMsg(null);
       notify("Dataset build failed", "error");
     } finally {
+      if (buildPollRef.current === controller) buildPollRef.current = null;
       setBuilding(false);
     }
   }
@@ -435,7 +461,29 @@ export function SceneFactoryView({
             <span>{building ? "Building & Validating..." : "Build Validated Dataset"}</span>
           </button>
 
-          {statusMsg && (
+          {building && (
+            <div className="lab-well rounded p-3 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+                <span className="text-[#34d399]">
+                  {buildJob?.message || "Queuing dataset build…"}
+                </span>
+                <span className="text-zinc-300 tabular-nums">
+                  {Math.round((buildJob?.progress ?? 0) * 100)}%
+                </span>
+              </div>
+              <div className="w-full h-1.5 bg-[#12151c] rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-[#34d399] rounded-full transition-all duration-300"
+                  style={{ width: `${Math.max(4, (buildJob?.progress ?? 0) * 100)}%` }}
+                />
+              </div>
+              <p className="font-mono text-[10px] text-[#8b8b96]">
+                Job {buildJob?.job_id ?? "pending"} • continues in the background if you leave this page.
+              </p>
+            </div>
+          )}
+
+          {statusMsg && !building && (
             <p className="lab-well rounded px-3 py-2 font-mono text-[11px] text-[#38bdf8]">{statusMsg}</p>
           )}
           {buildError && <ErrorBanner message={buildError} onRetry={handleBuildDataset} />}

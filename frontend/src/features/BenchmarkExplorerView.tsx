@@ -74,7 +74,7 @@ export function BenchmarkExplorerView({
         prev && res.items.some((i) => i.task_id === prev.task_id) ? prev : res.items[0] || null
       );
     } catch (err) {
-      setError(String(err));
+      setError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);
     }

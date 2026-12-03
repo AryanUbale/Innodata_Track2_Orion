@@ -1,0 +1,25 @@
+# Git & tooling metadata
+.git
+.github
+.pytest_cache
+**/__pycache__
+**/*.py[cod]
+
+# Local environments and dependencies
+backend/.venv
+frontend/node_modules
+frontend/.next
+frontend/tsconfig.tsbuildinfo
+
+# Local data & secrets (mounted at runtime instead)
+.env
+.env.*
+*.db
+*.db-wal
+*.db-shm
+datasets/generated
+experiments
+
+# Design references and docs are not needed in runtime images
+stitch_siteguard_benchmark_lab_ui
+docs

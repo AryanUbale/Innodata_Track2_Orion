@@ -116,6 +116,8 @@ export interface InsightsData {
 }
 
 export interface SettingsStatus {
+  version?: string;
+  environment?: string;
   providers: Record<
     string,
     {
@@ -125,9 +127,44 @@ export interface SettingsStatus {
       note?: string;
     }
   >;
+  security?: {
+    write_protection_enabled: boolean;
+    rate_limit_per_minute: number;
+  };
+  jobs?: { max_concurrent_jobs: number };
   storage: {
     data_dir: string;
     experiments_dir: string;
     db_path: string;
   };
+}
+
+export type JobKind = "dataset_build" | "evaluation";
+export type JobStatus = "queued" | "running" | "completed" | "failed";
+
+export interface Job {
+  job_id: string;
+  kind: JobKind;
+  status: JobStatus;
+  progress: number;
+  message?: string | null;
+  dataset_id?: string | null;
+  run_id?: string | null;
+  params?: Record<string, unknown> | null;
+  result?: {
+    dataset_id?: string;
+    dataset_dir?: string;
+    quality_report?: QualityReport;
+    run_id?: string;
+    summary?: EvalRunSummary;
+  } | null;
+  error?: string | null;
+  created_at: string;
+  started_at?: string | null;
+  finished_at?: string | null;
+}
+
+export interface JobListResponse {
+  items: Job[];
+  active: number;
 }
