@@ -19,6 +19,9 @@ venv/
 *.zip
 data/*
 !data/.gitkeep
+
+# Downloaded CLI tools / public-demo supervisor
+tools/
 datasets/generated/*
 !datasets/generated/.gitkeep
 experiments/*

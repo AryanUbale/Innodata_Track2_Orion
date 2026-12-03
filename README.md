@@ -211,13 +211,29 @@ If write protection is enabled, also pass `NEXT_PUBLIC_API_KEY` as a build arg s
 
 ### Public demo URL
 
-Only the frontend port needs to be public. For a quick demo without opening inbound ports, expose the Compose stack with a Cloudflare Tunnel:
+Only the frontend port needs to be public. The helper script starts the Compose stack, downloads `cloudflared` into `tools/`, launches a tunnel, and supervises it:
 
 ```powershell
-cloudflared tunnel --url http://localhost:3000
+.\scripts\public-demo.ps1
 ```
 
-Use the generated `https://*.trycloudflare.com` URL. Same-origin `/api` and `/static` requests are proxied by Next.js, so the single URL serves the dashboard, API, and dataset images. Quick tunnels are ephemeral; use a named Cloudflare Tunnel, a reverse proxy, or a managed host for a durable deployment.
+The public URL is printed and written to `data/public-url.txt`. Same-origin `/api` and `/static` requests are proxied by Next.js, so one URL serves the dashboard, API, and dataset images.
+
+To keep the demo tunnel running across logons:
+
+```powershell
+.\scripts\public-demo.ps1 -InstallTask
+```
+
+Remove it with `.\scripts\public-demo.ps1 -UninstallTask`. If scheduled-task registration is denied, the script installs a per-user Startup-folder launcher instead. Quick-tunnel URLs are ephemeral and change if the process restarts. For a permanent hostname, create a named Cloudflare Tunnel and run the script with a token:
+
+```powershell
+$env:SITEGUARD_TUNNEL_TOKEN="<tunnel-token>"
+$env:SITEGUARD_PUBLIC_URL="https://lab.example.com"
+.\scripts\public-demo.ps1 -InstallTask
+```
+
+Alternatively, use a reverse proxy or a managed host. The tunnel token is a secret: keep it in `.env` or the machine environment, never in Git.
 
 Backend and frontend images run as non-root users.
 
