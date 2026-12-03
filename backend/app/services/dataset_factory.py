@@ -6,7 +6,7 @@ import json
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from app.core.config import get_settings
 from app.core.logging import get_logger
@@ -33,10 +33,25 @@ def build_dataset(
     base_seed: int = 2026,
     environment: EnvironmentType | None = None,
     min_dhash_distance: int = 6,
+    progress_callback: Callable[[float, str], None] | None = None,
 ) -> tuple[Path, TaskQualityReport]:
     """Generate a complete, validated, visually diverse benchmark dataset."""
     settings = get_settings()
     init_db()
+
+    total_units = max(
+        1,
+        len([DifficultyLevel.EASY, DifficultyLevel.MEDIUM, DifficultyLevel.HARD])
+        * scenes_per_difficulty
+        + counterfactual_groups * 3,
+    )
+    completed_units = 0
+
+    def report(message: str) -> None:
+        if progress_callback is None:
+            return
+        fraction = 0.03 + 0.9 * min(1.0, completed_units / total_units)
+        progress_callback(fraction, message)
 
     dataset_dir = settings.data_dir / "generated" / dataset_id
     images_dir = dataset_dir / "images"
@@ -79,6 +94,11 @@ def build_dataset(
             for cand in candidates:
                 all_tasks.append(validate_task(cand, render_res.scene))
             created += 1
+            completed_units += 1
+            report(
+                f"Synthesized {diff.value} scene {created}/{scenes_per_difficulty} "
+                f"({len(all_tasks)} candidate tasks)"
+            )
 
     # 2. Controlled counterfactual triplets (base, ppe_flipped, occluded)
     for g_idx in range(counterfactual_groups):
@@ -92,6 +112,8 @@ def build_dataset(
             candidates = generate_candidate_tasks(render_res.scene)
             for cand in candidates:
                 all_tasks.append(validate_task(cand, render_res.scene))
+            completed_units += 1
+            report(f"Rendered counterfactual triplet {g_idx + 1}/{counterfactual_groups}")
 
     accepted_tasks = [t for t in all_tasks if t.validation.status == ValidationStatus.ACCEPTED]
     quality_report = build_quality_report(
@@ -101,6 +123,7 @@ def build_dataset(
     )
 
     # Write dataset artifacts
+    report(f"Writing {len(accepted_tasks)} accepted tasks and validation audit…")
     tasks_jsonl_path = dataset_dir / "tasks.jsonl"
     with tasks_jsonl_path.open("w", encoding="utf-8") as f:
         for task in accepted_tasks:
@@ -139,6 +162,7 @@ def build_dataset(
     (dataset_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
     # Persist into SQLite (replace existing dataset_id if regenerated)
+    report("Indexing dataset for the benchmark API…")
     _save_to_sqlite(
         dataset_id=dataset_id,
         name=name,

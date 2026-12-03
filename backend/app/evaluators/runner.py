@@ -7,7 +7,7 @@ import random
 import re
 from collections import Counter, defaultdict
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from app.core.config import get_settings
 from app.core.logging import get_logger
@@ -186,6 +186,7 @@ def run_evaluation(
     difficulties: list[DifficultyLevel] | None = None,
     max_tasks: int | None = None,
     temperature: float = 0.0,
+    progress_callback: Callable[[float, str], None] | None = None,
 ) -> EvalRunSummary:
     """Execute a blinded evaluation run against verified benchmark tasks."""
     init_db()
@@ -252,6 +253,13 @@ def run_evaluation(
 
     images_dir = settings.data_dir / "generated" / dataset_id / "images"
     predictions: list[TaskPredictionRecord] = []
+    total_tasks = len(tasks)
+
+    def report(processed: int, message: str) -> None:
+        if progress_callback is not None:
+            progress_callback(0.03 + 0.92 * (processed / max(1, total_tasks)), message)
+
+    report(0, f"Evaluating {total_tasks} verified tasks with {adapter.model_name}…")
 
     for idx, task in enumerate(tasks, start=1):
         img_path = images_dir / task.image_filename
@@ -304,7 +312,10 @@ def run_evaluation(
         predictions.append(rec)
         if idx % 10 == 0 or idx == len(tasks):
             logger.info(f"[{run_id}] Evaluated {idx}/{len(tasks)} tasks ({adapter.model_name})")
+        report(idx, f"Evaluated {idx}/{total_tasks} tasks ({adapter.model_name})")
 
+    if progress_callback is not None:
+        progress_callback(0.97, "Computing stratified metrics and confidence intervals…")
     summary = compute_run_summary(config, predictions)
     _persist_eval_run(summary, predictions)
     return summary

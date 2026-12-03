@@ -1,9 +1,17 @@
-"""Lightweight, zero-external-C-dependency SQLite persistence using standard library sqlite3."""
+"""SQLite persistence layer with WAL journaling, indexes, and job tracking.
+
+The application intentionally depends only on the Python standard library for
+storage, so it can run on constrained hackathon/demo hosts without further
+infrastructure. Connections are short-lived and configured for concurrent
+readers plus a single writer, which is sufficient for the benchmark workload.
+"""
 
 from __future__ import annotations
 
 import sqlite3
+import threading
 from contextlib import contextmanager
+from pathlib import Path
 from typing import Iterator
 
 from app.core.config import get_settings
@@ -38,6 +46,7 @@ CREATE TABLE IF NOT EXISTS scenes (
     scene_json TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_scenes_dataset ON scenes(dataset_id);
+CREATE INDEX IF NOT EXISTS idx_scenes_counterfactual ON scenes(counterfactual_group_id);
 
 CREATE TABLE IF NOT EXISTS tasks (
     task_id TEXT PRIMARY KEY,
@@ -54,6 +63,8 @@ CREATE TABLE IF NOT EXISTS tasks (
     task_json TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_tasks_dataset_status ON tasks(dataset_id, validation_status);
+CREATE INDEX IF NOT EXISTS idx_tasks_filters ON tasks(dataset_id, category, difficulty, validation_status);
+CREATE INDEX IF NOT EXISTS idx_tasks_counterfactual ON tasks(is_counterfactual);
 
 CREATE TABLE IF NOT EXISTS eval_runs (
     run_id TEXT PRIMARY KEY,
@@ -71,6 +82,8 @@ CREATE TABLE IF NOT EXISTS eval_runs (
     created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_eval_runs_dataset ON eval_runs(dataset_id);
+CREATE INDEX IF NOT EXISTS idx_eval_runs_recent ON eval_runs(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_eval_runs_mock ON eval_runs(is_mock, created_at DESC);
 
 CREATE TABLE IF NOT EXISTS predictions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -86,27 +99,74 @@ CREATE TABLE IF NOT EXISTS predictions (
     prediction_json TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_predictions_run ON predictions(run_id);
+CREATE INDEX IF NOT EXISTS idx_predictions_run_category ON predictions(run_id, category);
+
+CREATE TABLE IF NOT EXISTS jobs (
+    job_id TEXT PRIMARY KEY,
+    kind TEXT NOT NULL,
+    status TEXT NOT NULL,
+    progress REAL NOT NULL DEFAULT 0.0,
+    message TEXT,
+    dataset_id TEXT,
+    run_id TEXT,
+    params_json TEXT,
+    result_json TEXT,
+    error TEXT,
+    created_at TEXT NOT NULL,
+    started_at TEXT,
+    finished_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_jobs_created ON jobs(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_jobs_status ON jobs(status);
 """
 
 
+_initialized: dict[str, bool] = {}
+_init_lock = threading.Lock()
+
+
+def _configure(conn: sqlite3.Connection) -> None:
+    conn.execute("PRAGMA busy_timeout = 8000")
+    conn.execute("PRAGMA foreign_keys = ON")
+
+
 def init_db() -> None:
-    """Create all SQLite tables and indexes if absent."""
+    """Create all SQLite tables/indexes once per database file.
+
+    WAL mode allows concurrent readers while a background job writes results.
+    The in-process cache avoids re-running the schema script on every request.
+    """
     settings = get_settings()
-    settings.db_path.parent.mkdir(parents=True, exist_ok=True)
-    with sqlite3.connect(settings.db_path) as conn:
-        conn.executescript(SCHEMA_SQL)
-        conn.commit()
+    db_file = Path(settings.db_path)
+    key = str(db_file.resolve())
+    if _initialized.get(key):
+        return
+
+    with _init_lock:
+        if _initialized.get(key):
+            return
+        db_file.parent.mkdir(parents=True, exist_ok=True)
+        with sqlite3.connect(db_file, timeout=15) as conn:
+            _configure(conn)
+            conn.execute("PRAGMA journal_mode = WAL")
+            conn.executescript(SCHEMA_SQL)
+            conn.commit()
+        _initialized[key] = True
 
 
 @contextmanager
 def get_conn() -> Iterator[sqlite3.Connection]:
-    """Yield a row-factory enabled SQLite connection."""
+    """Yield a row-factory enabled SQLite connection with sane pragmas."""
     init_db()
     settings = get_settings()
-    conn = sqlite3.connect(settings.db_path)
+    conn = sqlite3.connect(settings.db_path, timeout=15)
     conn.row_factory = sqlite3.Row
+    _configure(conn)
     try:
         yield conn
         conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
     finally:
         conn.close()

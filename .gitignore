@@ -13,6 +13,8 @@ venv/
 
 # Database & Local Artifacts
 *.db
+*.db-wal
+*.db-shm
 *.sqlite
 *.zip
 datasets/generated/*
