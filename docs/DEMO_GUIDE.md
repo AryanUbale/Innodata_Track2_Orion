@@ -213,6 +213,10 @@ what it refuses to ship.
 - Use **All**, **Failed Only**, **Passed** filters.
 - Open a prediction card and compare **REFERENCE** vs **MODEL PREDICTION**.
 - Point to the evidence boxes and error category badge.
+- Then select the earlier 24-task run `eval_gemini_b763ac` from the run selector.
+  It has 8 failures at 66.7% accuracy.
+- Click **Failed Only (8)** and open one failure. This is the strongest evidence
+  that the benchmark measures real error modes, not just a happy path.
 
 Talking point: blinded means the model never receives scene ID, category,
 filename, or ground truth.

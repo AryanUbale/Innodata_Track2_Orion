@@ -215,10 +215,16 @@ Point to the accuracy banner, PASS/FAIL counts, latency, and cost. Scroll to
 > reported.
 >
 > Below, the prediction inspector shows every task. Here is a pass: the question,
-> the reference answer, the model's answer, and the evidence boxes. If there were
-> a failure, it would be tagged with an error category — counting, attribute,
-> spatial, safety, occlusion, or multi-step — and the failed-only filter would
-> isolate it.
+> the reference answer, the model's answer, and the evidence boxes.
+>
+> But a clean three-task run is not the interesting part. Let me switch to an
+> earlier twenty-four-task run on the same dataset. Select it from the run
+> selector, then click "Failed Only." Eight failures, sixty-six point seven
+> percent accuracy.
+>
+> Here is one: the question, the reference answer, the model's prediction in red,
+> and the evidence boxes the model should have used. The badge tells us the error
+> category — counting, attribute, spatial, safety, occlusion, or multi-step.
 >
 > This is the difference between a demo and a measurement. We know not just the
 > score, but which kind of visual reasoning broke.
