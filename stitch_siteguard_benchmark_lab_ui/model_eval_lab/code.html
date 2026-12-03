@@ -1,0 +1,330 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Model Eval Lab — SITEGUARD AI Benchmark Lab</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#09090b',
+        'on-canvas': '#f4f4f5',
+        'sidebar': '#0d0f14',
+        'on-sidebar': '#f4f4f5',
+        'surface': '#12151c',
+        'on-surface': '#f4f4f5',
+        'surface-elevated': '#181c26',
+        'on-surface-elevated': '#f4f4f5',
+        'well': '#0d0f14',
+        'on-well': '#f4f4f5',
+        'text-secondary': '#a1a1aa',
+        'text-muted': '#8b8b96',
+        'primary': '#38bdf8',
+        'on-primary': '#09090b',
+        'success': '#34d399',
+        'on-success': '#09090b',
+        'warning': '#fbbf24',
+        'on-warning': '#09090b',
+        'error': '#fb7185',
+        'on-error': '#09090b',
+        'counterfactual': '#a78bfa',
+        'on-counterfactual': '#09090b',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.36px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.27px', fontWeight: '600' }],
+        'headline-sm': ['14px', { lineHeight: '20px', letterSpacing: '-0.21px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'label-section': ['11px', { lineHeight: '16px', letterSpacing: '0.88px', fontWeight: '600' }],
+        'label-xs': ['10px', { lineHeight: '14px', letterSpacing: '0.8px', fontWeight: '600' }],
+        'mono-xl': ['28px', { lineHeight: '34px', letterSpacing: '-0.42px', fontWeight: '600' }],
+        'mono-lg': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'mono-xs': ['10px', { lineHeight: '14px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased">
+  <div class="min-h-[1024px] flex bg-canvas text-on-canvas" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="w-[240px] shrink-0 bg-sidebar border-r border-white/[0.08] flex flex-col justify-between min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div>
+        <div class="h-16 px-gutter-lg border-b border-white/[0.08] flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-8 h-8 rounded bg-primary/[0.12] border border-primary/25 flex items-center justify-center text-primary shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified_user</span>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-sidebar leading-tight">SITEGUARD AI</span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted leading-tight">Benchmark Lab</span>
+            </div>
+          </div>
+          <button type="button" aria-label="Collapse sidebar" class="w-7 h-7 rounded flex items-center justify-center text-text-muted hover:text-on-sidebar hover:bg-white/[0.06]">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">dock_to_left</span>
+          </button>
+        </div>
+
+        <nav aria-label="Primary navigation" class="p-gutter-md flex flex-col gap-gutter-xl">
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="label-xs" class="px-gutter-sm pb-1 font-label text-label-xs uppercase text-text-muted tracking-wider">WORKSPACE</span>
+            <a href="../overview/Overview.html" class="flex items-center gap-gutter-md px-gutter-md py-2 rounded text-text-secondary hover:text-on-sidebar hover:bg-white/[0.04]">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Overview</span>
+            </a>
+            <a href="../scene-factory/SceneFactory.html" class="flex items-center gap-gutter-md px-gutter-md py-2 rounded text-text-secondary hover:text-on-sidebar hover:bg-white/[0.04]">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">factory</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Scene Factory</span>
+            </a>
+            <a href="../benchmark-explorer/BenchmarkExplorer.html" class="flex items-center gap-gutter-md px-gutter-md py-2 rounded text-text-secondary hover:text-on-sidebar hover:bg-white/[0.04]">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">explore</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Benchmark Explorer</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="label-xs" class="px-gutter-sm pb-1 font-label text-label-xs uppercase text-text-muted tracking-wider">EVALUATION</span>
+            <a href="../model-eval-lab/ModelEvalLab.html" class="relative flex items-center gap-gutter-md px-gutter-md py-2 rounded bg-white/[0.06] border border-white/10 text-on-sidebar">
+              <span class="absolute left-0 top-1.5 bottom-1.5 w-0.5 bg-primary rounded-r" aria-hidden="true"></span>
+              <span class="material-symbols-outlined text-[17px] text-primary" aria-hidden="true">science</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Model Eval Lab</span>
+            </a>
+            <a href="../model-comparison/ModelComparison.html" class="flex items-center gap-gutter-md px-gutter-md py-2 rounded text-text-secondary hover:text-on-sidebar hover:bg-white/[0.04]">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">compare_arrows</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Model Comparison</span>
+            </a>
+            <a href="../research-insights/ResearchInsights.html" class="flex items-center gap-gutter-md px-gutter-md py-2 rounded text-text-secondary hover:text-on-sidebar hover:bg-white/[0.04]">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">insights</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Research Insights</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="label-xs" class="px-gutter-sm pb-1 font-label text-label-xs uppercase text-text-muted tracking-wider">SYSTEM</span>
+            <a href="../system-settings/SystemSettings.html" class="flex items-center gap-gutter-md px-gutter-md py-2 rounded text-text-secondary hover:text-on-sidebar hover:bg-white/[0.04]">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">tune</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">System Settings</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="p-gutter-lg border-t border-white/[0.08] flex flex-col gap-1">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-sidebar">FastAPI Connected</span>
+        </div>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Testing What AI Actually Sees.</p>
+      </div>
+    </aside>
+
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-30 h-16 bg-canvas/90 backdrop-blur-md border-b border-white/[0.08] px-page-margin flex items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted">EVALUATION / Model Eval Lab</span>
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-canvas leading-tight">Model Eval Lab</h1>
+        </div>
+        <div class="flex items-center gap-gutter-md">
+          <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-success/10 border border-success/25 text-success font-mono text-mono-xs tabular-nums">
+            <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+            <span data-design-text-token="mono-xs">346 VERIFIED TASKS</span>
+          </span>
+          <span data-component-id="badge-primary" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-primary/10 border border-primary/25 text-primary font-mono text-mono-xs tabular-nums">
+            <span class="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true"></span>
+            <span data-design-text-token="mono-xs">3 LIVE RUNS</span>
+          </span>
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-1.5 rounded bg-surface text-on-surface border border-white/10 hover:bg-surface-elevated font-label text-label-md">
+            <span class="material-symbols-outlined text-[15px] text-text-secondary" aria-hidden="true">refresh</span>
+            <span data-design-text-token="label-md">Refresh Telemetry</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="w-full max-w-[1280px] mx-auto px-page-margin py-section flex flex-col gap-section">
+        <!-- Run Config Strip -->
+        <section class="bg-surface border border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.03)] rounded-md p-gutter-xl flex flex-wrap items-end justify-between gap-gutter-lg">
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-gutter-lg flex-1 min-w-[280px]">
+            <label class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-section" class="font-label text-label-section uppercase text-text-secondary">Target Model</span>
+              <select class="bg-well border border-white/10 rounded px-gutter-md py-1.5 font-body text-body-sm text-on-well focus:border-primary focus:ring-0">
+                <option>Claude 3.7 Sonnet</option>
+                <option>GPT-4o (2024-11-20)</option>
+                <option>Gemini 2.5 Pro</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-section" class="font-label text-label-section uppercase text-text-secondary">Benchmark Split</span>
+              <select class="bg-well border border-white/10 rounded px-gutter-md py-1.5 font-mono text-mono-sm text-on-well focus:border-primary focus:ring-0">
+                <option>CF-Occlusion-112</option>
+                <option>SG-Full-346</option>
+                <option>CF-LowLight-84</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-section" class="font-label text-label-section uppercase text-text-secondary">Prompt Mode</span>
+              <select class="bg-well border border-white/10 rounded px-gutter-md py-1.5 font-body text-body-sm text-on-well focus:border-primary focus:ring-0">
+                <option>CoT + Grounded BBox</option>
+                <option>Zero-Shot Direct</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-section" class="font-label text-label-section uppercase text-text-secondary">Temperature</span>
+              <input type="text" value="0.00" class="bg-well border border-white/10 rounded px-gutter-md py-1.5 font-mono text-mono-md text-on-well tabular-nums focus:border-primary focus:ring-0">
+            </label>
+          </div>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90">
+            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">play_arrow</span>
+            <span data-design-text-token="label-lg">Launch Eval Run</span>
+          </button>
+        </section>
+
+        <!-- Live Run Progress Banner -->
+        <section class="bg-surface border border-white/[0.08] rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <span class="px-2 py-0.5 rounded-sm bg-primary/10 border border-primary/25 text-primary font-mono text-mono-xs">RUN-9040 ACTIVE</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">84 / 112 Tasks Evaluated (75.0%)</span>
+            </div>
+            <div class="flex items-center gap-gutter-lg font-mono text-mono-sm tabular-nums">
+              <span class="text-success">68 PASS</span>
+              <span class="text-error">16 FAIL</span>
+              <span class="text-text-secondary">$1.42 USD</span>
+            </div>
+          </div>
+          <div class="w-full h-1.5 bg-well rounded-full overflow-hidden">
+            <div class="h-full bg-primary w-3/4 rounded-full"></div>
+          </div>
+        </section>
+
+        <!-- Live Inference Split: Scene Frame + Structured Trace -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-section items-start">
+          <article class="lg:col-span-6 bg-surface border border-white/[0.08] rounded-md p-gutter-xl flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between">
+              <div>
+                <h2 data-design-text-token="label-section" class="font-label text-label-section uppercase text-text-secondary">Live Scene Grounding</h2>
+                <p data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted tabular-nums mt-0.5">TASK-WH-0198 • IoU: 0.841</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-sm bg-success/10 border border-success/25 text-success font-mono text-mono-xs">PASS</span>
+            </header>
+
+            <div class="relative w-full aspect-video bg-canvas rounded border border-white/[0.08] overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBAvQ83LqHU2592P5XLpopcSrkpOAn2fSy-WT3vGuysHgG16Md43u9kEiDSEjq3orHqHbhsPpqwFq9nI_fBBXn2AQpWqu-gpXFcUHXEaWk11UtWfk7HBi-tLW09Jw0bJY3RPdHUkIzNCUpVilkfod_ayosodJ8-TWabZbttymQiZgIf7BxOQeg0MMaDZX7mIk3P90DuPI2qygkTVDIohzXu4Zr-hpy-mWsaglxcdVG-SS_cSLVJTyR6q3-myIZYfmY" alt="Live evaluation hazard warehouse scene" class="w-full h-full object-cover">
+              <svg viewBox="0 0 640 360" class="absolute inset-0 w-full h-full pointer-events-none">
+                <rect x="210" y="125" width="130" height="120" fill="rgba(56, 189, 248, 0.08)" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 4" rx="4"></rect>
+                <rect x="210" y="105" width="48" height="20" fill="#09090b" stroke="#38bdf8" stroke-width="1" rx="2"></rect>
+                <text x="234" y="119" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">EV #1</text>
+
+                <rect x="370" y="140" width="75" height="115" fill="rgba(56, 189, 248, 0.08)" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 4" rx="4"></rect>
+                <rect x="370" y="120" width="48" height="20" fill="#09090b" stroke="#38bdf8" stroke-width="1" rx="2"></rect>
+                <text x="394" y="134" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">EV #2</text>
+              </svg>
+              <button type="button" aria-label="Expand live inference frame" class="absolute top-2.5 left-2.5 w-8 h-8 rounded bg-canvas/85 text-on-surface border border-white/15 hover:bg-surface-elevated flex items-center justify-center">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_full</span>
+              </button>
+            </div>
+          </article>
+
+          <article class="lg:col-span-6 bg-surface border border-white/[0.08] rounded-md p-gutter-xl flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between">
+              <h2 data-design-text-token="label-section" class="font-label text-label-section uppercase text-text-secondary">Model Structured Output</h2>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted tabular-nums">942ms • $0.0168</span>
+            </header>
+            <div class="bg-well border border-white/[0.08] rounded p-gutter-lg font-mono text-mono-xs text-text-secondary leading-relaxed overflow-x-auto tabular-nums">
+<pre>{
+  &#34;task_id&#34;: &#34;TASK-WH-0198&#34;,
+  &#34;hazard_detected&#34;: true,
+  &#34;reasoning&#34;: &#34;Yellow forklift (EV #1) is operating inside marked lane within 1.4m of pedestrian worker (EV #2) wearing high-vis vest.&#34;,
+  &#34;predicted_boxes&#34;: [
+    {&#34;label&#34;: &#34;EV #1&#34;, &#34;bbox&#34;: [212, 128, 338, 242], &#34;conf&#34;: 0.96},
+    {&#34;label&#34;: &#34;EV #2&#34;, &#34;bbox&#34;: [372, 142, 443, 251], &#34;conf&#34;: 0.93}
+  ],
+  &#34;ground_truth_iou&#34;: 0.841,
+  &#34;verdict&#34;: &#34;PASS&#34;
+}</pre>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var launchBtn = document.querySelector('button[data-component-id="button-primary"]');
+      var progressLabel = document.querySelector('span[data-design-text-token="mono-md"]');
+      var progressBar = document.querySelector('.h-1\\.5 > div');
+      var passEl = document.querySelector('.text-success.font-mono, .flex.items-center.gap-gutter-lg .text-success');
+      var failEl = document.querySelector('.flex.items-center.gap-gutter-lg .text-error');
+      var costEl = document.querySelector('.flex.items-center.gap-gutter-lg .text-text-secondary');
+      var timer = null;
+
+      if (launchBtn && progressLabel && progressBar) {
+        launchBtn.addEventListener('click', function () {
+          if (timer) clearInterval(timer);
+          var done = 12;
+          var total = 112;
+          timer = setInterval(function () {
+            done = Math.min(total, done + 8);
+            var pct = ((done / total) * 100).toFixed(1);
+            var pass = Math.round(done * 0.81);
+            var fail = done - pass;
+            progressLabel.textContent = done + ' / ' + total + ' Tasks Evaluated (' + pct + '%)';
+            progressBar.style.width = pct + '%';
+            if (passEl) passEl.textContent = pass + ' PASS';
+            if (failEl) failEl.textContent = fail + ' FAIL';
+            if (costEl) costEl.textContent = '$' + (done * 0.0168).toFixed(2) + ' USD';
+            if (done >= total) clearInterval(timer);
+          }, 180);
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

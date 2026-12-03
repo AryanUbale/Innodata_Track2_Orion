@@ -1,0 +1,535 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Overview — SITEGUARD AI Benchmark Lab</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#09090b',
+        'on-canvas': '#f4f4f5',
+        'sidebar': '#0d0f14',
+        'on-sidebar': '#f4f4f5',
+        'surface': '#12151c',
+        'on-surface': '#f4f4f5',
+        'surface-elevated': '#181c26',
+        'on-surface-elevated': '#f4f4f5',
+        'well': '#0d0f14',
+        'on-well': '#f4f4f5',
+        'text-secondary': '#a1a1aa',
+        'text-muted': '#8b8b96',
+        'primary': '#38bdf8',
+        'on-primary': '#09090b',
+        'success': '#34d399',
+        'on-success': '#09090b',
+        'warning': '#fbbf24',
+        'on-warning': '#09090b',
+        'error': '#fb7185',
+        'on-error': '#09090b',
+        'counterfactual': '#a78bfa',
+        'on-counterfactual': '#09090b',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.36px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.27px', fontWeight: '600' }],
+        'headline-sm': ['14px', { lineHeight: '20px', letterSpacing: '-0.21px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'label-section': ['11px', { lineHeight: '16px', letterSpacing: '0.88px', fontWeight: '600' }],
+        'label-xs': ['10px', { lineHeight: '14px', letterSpacing: '0.8px', fontWeight: '600' }],
+        'mono-xl': ['28px', { lineHeight: '34px', letterSpacing: '-0.42px', fontWeight: '600' }],
+        'mono-lg': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'mono-xs': ['10px', { lineHeight: '14px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased">
+  <div class="min-h-[1024px] flex bg-canvas text-on-canvas" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Left Sidebar (240px) -->
+    <aside class="w-[240px] shrink-0 bg-sidebar border-r border-white/[0.08] flex flex-col justify-between min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div>
+        <!-- Brand Header -->
+        <div class="h-16 px-gutter-lg border-b border-white/[0.08] flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-8 h-8 rounded bg-primary/[0.12] border border-primary/25 flex items-center justify-center text-primary shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified_user</span>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-sidebar leading-tight">SITEGUARD AI</span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted leading-tight">Benchmark Lab</span>
+            </div>
+          </div>
+          <button type="button" aria-label="Collapse sidebar" class="w-7 h-7 rounded flex items-center justify-center text-text-muted hover:text-on-sidebar hover:bg-white/[0.06] transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">dock_to_left</span>
+          </button>
+        </div>
+
+        <!-- Grouped Navigation -->
+        <nav aria-label="Primary navigation" class="p-gutter-md flex flex-col gap-gutter-xl">
+          <!-- Group 1: WORKSPACE -->
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="label-xs" class="px-gutter-sm pb-1 font-label text-label-xs uppercase text-text-muted tracking-wider">WORKSPACE</span>
+            <a href="../overview/Overview.html" class="relative flex items-center gap-gutter-md px-gutter-md py-2 rounded bg-white/[0.06] border border-white/10 text-on-sidebar">
+              <span class="absolute left-0 top-1.5 bottom-1.5 w-0.5 bg-primary rounded-r" aria-hidden="true"></span>
+              <span class="material-symbols-outlined text-[17px] text-primary" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Overview</span>
+            </a>
+            <a href="../scene-factory/SceneFactory.html" class="flex items-center gap-gutter-md px-gutter-md py-2 rounded text-text-secondary hover:text-on-sidebar hover:bg-white/[0.04] transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">factory</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Scene Factory</span>
+            </a>
+            <a href="../benchmark-explorer/BenchmarkExplorer.html" class="flex items-center gap-gutter-md px-gutter-md py-2 rounded text-text-secondary hover:text-on-sidebar hover:bg-white/[0.04] transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">explore</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Benchmark Explorer</span>
+            </a>
+          </div>
+
+          <!-- Group 2: EVALUATION -->
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="label-xs" class="px-gutter-sm pb-1 font-label text-label-xs uppercase text-text-muted tracking-wider">EVALUATION</span>
+            <a href="../model-eval-lab/ModelEvalLab.html" class="flex items-center gap-gutter-md px-gutter-md py-2 rounded text-text-secondary hover:text-on-sidebar hover:bg-white/[0.04] transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">science</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Model Eval Lab</span>
+            </a>
+            <a href="../model-comparison/ModelComparison.html" class="flex items-center gap-gutter-md px-gutter-md py-2 rounded text-text-secondary hover:text-on-sidebar hover:bg-white/[0.04] transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">compare_arrows</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Model Comparison</span>
+            </a>
+            <a href="../research-insights/ResearchInsights.html" class="flex items-center gap-gutter-md px-gutter-md py-2 rounded text-text-secondary hover:text-on-sidebar hover:bg-white/[0.04] transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">insights</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Research Insights</span>
+            </a>
+          </div>
+
+          <!-- Group 3: SYSTEM -->
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="label-xs" class="px-gutter-sm pb-1 font-label text-label-xs uppercase text-text-muted tracking-wider">SYSTEM</span>
+            <a href="../system-settings/SystemSettings.html" class="flex items-center gap-gutter-md px-gutter-md py-2 rounded text-text-secondary hover:text-on-sidebar hover:bg-white/[0.04] transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">tune</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">System Settings</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="p-gutter-lg border-t border-white/[0.08] flex flex-col gap-1">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-sidebar">FastAPI Connected</span>
+        </div>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Testing What AI Actually Sees.</p>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Sticky Top Header (64px) -->
+      <header class="sticky top-0 z-30 h-16 bg-sidebar/90 backdrop-blur-md border-b border-white/[0.08] px-page-margin flex items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted">Workspace / Overview</span>
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-canvas leading-tight">Overview</h1>
+        </div>
+        <div class="flex items-center gap-gutter-md">
+          <span data-component-id="badge-primary" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-primary/10 border border-primary/25 text-primary font-mono text-mono-xs tabular-nums">
+            <span class="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true"></span>
+            <span data-design-text-token="mono-xs">346 VERIFIED TASKS</span>
+          </span>
+          <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-success/10 border border-success/25 text-success font-mono text-mono-xs tabular-nums">
+            <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+            <span data-design-text-token="mono-xs">3 LIVE RUNS</span>
+          </span>
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-1.5 rounded bg-surface text-on-surface border border-white/10 hover:bg-surface-elevated hover:border-white/15 font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[15px] text-text-secondary" aria-hidden="true">refresh</span>
+            <span data-design-text-token="label-md">Refresh Telemetry</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content Container -->
+      <main class="w-full max-w-[1280px] mx-auto px-page-margin py-section flex flex-col gap-section">
+        <!-- 1. Top KPI Strip (4 equal-width cards, 16px gap) -->
+        <section aria-label="Executive benchmark telemetry" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface border border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.03)] rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="label-section" class="font-label text-label-section uppercase text-text-secondary">GENERATED SCENES</span>
+            </header>
+            <div class="flex items-baseline gap-gutter-sm">
+              <span data-design-text-token="mono-xl" class="font-mono text-mono-xl text-on-surface tabular-nums">45</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">1 dataset • 30 stratified + 15 counterfactual</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface border border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.03)] rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="label-section" class="font-label text-label-section uppercase text-text-secondary">VERIFIED BENCHMARK TASKS</span>
+            </header>
+            <div class="flex items-baseline gap-gutter-sm">
+              <span data-design-text-token="mono-xl" class="font-mono text-mono-xl text-success tabular-nums">346</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">85.4% accepted • 59 rejected by validator</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface border border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.03)] rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="label-section" class="font-label text-label-section uppercase text-text-secondary">EVALUATED FRONTIER MODELS</span>
+            </header>
+            <div class="flex items-baseline gap-gutter-sm">
+              <span data-design-text-token="mono-xl" class="font-mono text-mono-xl text-primary tabular-nums">2</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Live blinded API evaluations</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface border border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.03)] rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="label-section" class="font-label text-label-section uppercase text-text-secondary">COMPLETED EXPERIMENTS</span>
+            </header>
+            <div class="flex items-baseline gap-gutter-sm">
+              <span data-design-text-token="mono-xl" class="font-mono text-mono-xl text-on-surface tabular-nums">3</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">No demo runs mixed</p>
+          </article>
+        </section>
+
+        <!-- 2. Middle Analytics Row (7 cols left / 5 cols right, 20px gap) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-stretch">
+          <!-- Left Card: TASK CATEGORY COVERAGE (7 cols) -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="lg:col-span-7 bg-surface border border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.03)] rounded-md p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+            <header class="flex items-center justify-between gap-gutter-md">
+              <h2 data-design-text-token="label-section" class="font-label text-label-section uppercase text-text-secondary">TASK CATEGORY COVERAGE</h2>
+              <a href="../benchmark-explorer/BenchmarkExplorer.html" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary hover:underline">Open Explorer -&gt;</a>
+            </header>
+
+            <div class="w-full">
+              <svg viewBox="0 0 640 264" class="w-full h-auto" role="img" aria-label="Task Category Coverage horizontal bar chart">
+                <!-- Vertical 1px gridlines -->
+                <line x1="210" y1="8" x2="210" y2="252" stroke="rgba(255,255,255,0.10)" stroke-width="1"></line>
+                <line x1="305" y1="8" x2="305" y2="252" stroke="rgba(255,255,255,0.05)" stroke-width="1"></line>
+                <line x1="400" y1="8" x2="400" y2="252" stroke="rgba(255,255,255,0.05)" stroke-width="1"></line>
+                <line x1="495" y1="8" x2="495" y2="252" stroke="rgba(255,255,255,0.05)" stroke-width="1"></line>
+                <line x1="590" y1="8" x2="590" y2="252" stroke="rgba(255,255,255,0.05)" stroke-width="1"></line>
+
+                <!-- Row 1: spatial_reasoning (60) -->
+                <text x="198" y="26" text-anchor="end" fill="#a1a1aa" font-family="JetBrains Mono, monospace" font-size="11">spatial_reasoning</text>
+                <rect x="210" y="14" width="380" height="16" rx="2" fill="#38bdf8"></rect>
+                <text x="600" y="26" text-anchor="start" fill="#f4f4f5" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">60</text>
+
+                <!-- Row 2: object_counting (45) -->
+                <text x="198" y="57" text-anchor="end" fill="#a1a1aa" font-family="JetBrains Mono, monospace" font-size="11">object_counting</text>
+                <rect x="210" y="45" width="285" height="16" rx="2" fill="#38bdf8" fill-opacity="0.85"></rect>
+                <text x="505" y="57" text-anchor="start" fill="#f4f4f5" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">45</text>
+
+                <!-- Row 3: attribute_recognition (45) -->
+                <text x="198" y="88" text-anchor="end" fill="#a1a1aa" font-family="JetBrains Mono, monospace" font-size="11">attribute_recognition</text>
+                <rect x="210" y="76" width="285" height="16" rx="2" fill="#38bdf8" fill-opacity="0.85"></rect>
+                <text x="505" y="88" text-anchor="start" fill="#f4f4f5" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">45</text>
+
+                <!-- Row 4: safety_violation_detection (45) -->
+                <text x="198" y="119" text-anchor="end" fill="#a1a1aa" font-family="JetBrains Mono, monospace" font-size="11">safety_violation_detection</text>
+                <rect x="210" y="107" width="285" height="16" rx="2" fill="#38bdf8" fill-opacity="0.85"></rect>
+                <text x="505" y="119" text-anchor="start" fill="#f4f4f5" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">45</text>
+
+                <!-- Row 5: scene_understanding (45) -->
+                <text x="198" y="150" text-anchor="end" fill="#a1a1aa" font-family="JetBrains Mono, monospace" font-size="11">scene_understanding</text>
+                <rect x="210" y="138" width="285" height="16" rx="2" fill="#38bdf8" fill-opacity="0.85"></rect>
+                <text x="505" y="150" text-anchor="start" fill="#f4f4f5" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">45</text>
+
+                <!-- Row 6: occlusion_and_visibility (45) -->
+                <text x="198" y="181" text-anchor="end" fill="#a1a1aa" font-family="JetBrains Mono, monospace" font-size="11">occlusion_and_visibility</text>
+                <rect x="210" y="169" width="285" height="16" rx="2" fill="#38bdf8" fill-opacity="0.85"></rect>
+                <text x="505" y="181" text-anchor="start" fill="#f4f4f5" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">45</text>
+
+                <!-- Row 7: object_relationships (33) -->
+                <text x="198" y="212" text-anchor="end" fill="#a1a1aa" font-family="JetBrains Mono, monospace" font-size="11">object_relationships</text>
+                <rect x="210" y="200" width="209" height="16" rx="2" fill="#38bdf8" fill-opacity="0.7"></rect>
+                <text x="429" y="212" text-anchor="start" fill="#f4f4f5" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">33</text>
+
+                <!-- Row 8: multi_step_reasoning (28) -->
+                <text x="198" y="243" text-anchor="end" fill="#a1a1aa" font-family="JetBrains Mono, monospace" font-size="11">multi_step_reasoning</text>
+                <rect x="210" y="231" width="177" height="16" rx="2" fill="#38bdf8" fill-opacity="0.6"></rect>
+                <text x="397" y="243" text-anchor="start" fill="#f4f4f5" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">28</text>
+              </svg>
+            </div>
+          </article>
+
+          <!-- Right Card: DIFFICULTY & VALIDATION AUDIT (5 cols) -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="lg:col-span-5 bg-surface border border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.03)] rounded-md p-gutter-xl flex flex-col justify-between gap-gutter-xl">
+            <header>
+              <h2 data-design-text-token="label-section" class="font-label text-label-section uppercase text-text-secondary">DIFFICULTY &amp; VALIDATION AUDIT</h2>
+            </header>
+
+            <!-- Top Half: Difficulty Stratification -->
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Difficulty Stratification</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted tabular-nums">346 Tasks</span>
+              </div>
+
+              <!-- Segmented Proportion Bar -->
+              <svg viewBox="0 0 400 14" class="w-full h-3.5" role="img" aria-label="Difficulty stratification proportion bar">
+                <rect x="0" y="0" width="92" height="14" rx="2" fill="#34d399"></rect>
+                <rect x="95" y="0" width="169" height="14" rx="2" fill="#fbbf24"></rect>
+                <rect x="267" y="0" width="133" height="14" rx="2" fill="#fb7185"></rect>
+              </svg>
+
+              <!-- Legend -->
+              <div class="grid grid-cols-3 gap-gutter-sm pt-1">
+                <div class="bg-well border border-white/[0.06] rounded p-gutter-sm flex flex-col gap-0.5">
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-sm bg-success shrink-0" aria-hidden="true"></span>
+                    <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-secondary">EASY</span>
+                  </div>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-success tabular-nums">80</span>
+                </div>
+                <div class="bg-well border border-white/[0.06] rounded p-gutter-sm flex flex-col gap-0.5">
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-sm bg-warning shrink-0" aria-hidden="true"></span>
+                    <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-secondary">MEDIUM</span>
+                  </div>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-warning tabular-nums">147</span>
+                </div>
+                <div class="bg-well border border-white/[0.06] rounded p-gutter-sm flex flex-col gap-0.5">
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-sm bg-error shrink-0" aria-hidden="true"></span>
+                    <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-secondary">HARD</span>
+                  </div>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-error tabular-nums">119</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom Half: Validation Funnel -->
+            <div class="pt-gutter-lg border-t border-white/[0.06] flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Validation Funnel</span>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted tabular-nums">85.4% Yield</span>
+              </div>
+
+              <svg viewBox="0 0 400 14" class="w-full h-3.5" role="img" aria-label="Validation funnel accepted vs rejected bar">
+                <rect x="0" y="0" width="340" height="14" rx="2" fill="#34d399"></rect>
+                <rect x="343" y="0" width="57" height="14" rx="2" fill="#fb7185"></rect>
+              </svg>
+
+              <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-secondary tabular-nums bg-well border border-white/[0.06] rounded px-gutter-md py-gutter-sm">
+                405 Generated -&gt; <span class="text-success">346 Accepted (85.4%)</span> / <span class="text-error">59 Rejected (14.6%)</span>
+              </p>
+            </div>
+          </article>
+        </section>
+
+        <!-- 3. Bottom Full-Width Card: RECENT EVALUATION EXPERIMENTS -->
+        <section class="bg-surface border border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.03)] rounded-md p-gutter-xl flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <h2 data-design-text-token="label-section" class="font-label text-label-section uppercase text-text-secondary">RECENT EVALUATION EXPERIMENTS</h2>
+            <a href="../model-comparison/ModelComparison.html" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary hover:underline">View Comparison -&gt;</a>
+          </div>
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto bg-surface border border-white/[0.08] rounded-md">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-well border-b border-white/[0.08]">
+                <tr>
+                  <th scope="col" class="px-2.5 py-gutter-md font-label text-label-xs uppercase text-text-secondary whitespace-nowrap"><span data-design-text-token="label-xs">Run ID</span></th>
+                  <th scope="col" class="px-2.5 py-gutter-md font-label text-label-xs uppercase text-text-secondary whitespace-nowrap"><span data-design-text-token="label-xs">Model</span></th>
+                  <th scope="col" class="px-2.5 py-gutter-md font-label text-label-xs uppercase text-text-secondary whitespace-nowrap"><span data-design-text-token="label-xs">Dataset</span></th>
+                  <th scope="col" class="px-2.5 py-gutter-md font-label text-label-xs uppercase text-text-secondary text-right whitespace-nowrap"><span data-design-text-token="label-xs">Validated Tasks</span></th>
+                  <th scope="col" class="px-2.5 py-gutter-md font-label text-label-xs uppercase text-text-secondary whitespace-nowrap"><span data-design-text-token="label-xs">Overall Accuracy</span></th>
+                  <th scope="col" class="px-2.5 py-gutter-md font-label text-label-xs uppercase text-text-secondary text-right whitespace-nowrap"><span data-design-text-token="label-xs">Avg Latency</span></th>
+                  <th scope="col" class="px-2.5 py-gutter-md font-label text-label-xs uppercase text-text-secondary text-right whitespace-nowrap"><span data-design-text-token="label-xs">Cost (USD)</span></th>
+                  <th scope="col" class="px-2.5 py-gutter-md font-label text-label-xs uppercase text-text-secondary text-right whitespace-nowrap"><span data-design-text-token="label-xs">Mode</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-white/[0.06]">
+                <tr class="hover:bg-surface-elevated transition-colors duration-state-change">
+                  <td class="px-gutter-sm py-gutter-md font-mono text-mono-sm text-on-surface tabular-nums"><span data-design-text-token="mono-sm">eval_gemini_35_flash</span></td>
+                  <td class="px-gutter-sm py-gutter-md font-mono text-mono-sm text-text-secondary"><span data-design-text-token="mono-sm">gemini/gemini-3.5-flash</span></td>
+                  <td class="px-gutter-sm py-gutter-md font-mono text-mono-sm text-text-secondary"><span data-design-text-token="mono-sm">siteguard_v1</span></td>
+                  <td class="px-gutter-sm py-gutter-md font-mono text-mono-sm text-on-surface text-right tabular-nums"><span data-design-text-token="mono-sm">16/16</span></td>
+                  <td class="px-gutter-sm py-gutter-md">
+                    <div class="flex items-center gap-gutter-sm">
+                      <div class="w-16 h-1.5 bg-well rounded-full overflow-hidden shrink-0">
+                        <div class="h-full bg-success rounded-full w-[87.5%]"></div>
+                      </div>
+                      <span data-design-text-token="mono-md" class="font-mono text-mono-md text-success tabular-nums">87.5%</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md font-mono text-mono-sm text-text-secondary text-right tabular-nums"><span data-design-text-token="mono-sm">75,593 ms</span></td>
+                  <td class="px-gutter-sm py-gutter-md font-mono text-mono-sm text-text-secondary text-right tabular-nums"><span data-design-text-token="mono-sm">$0.0034</span></td>
+                  <td class="px-gutter-sm py-gutter-md text-right"><span data-design-text-token="mono-xs" class="px-2 py-0.5 rounded-sm bg-success/10 border border-success/25 text-success font-mono text-mono-xs">LIVE</span></td>
+                </tr>
+                <tr class="hover:bg-surface-elevated transition-colors duration-state-change">
+                  <td class="px-gutter-sm py-gutter-md font-mono text-mono-sm text-on-surface tabular-nums"><span data-design-text-token="mono-sm">eval_gemini_35_flash_lite</span></td>
+                  <td class="px-gutter-sm py-gutter-md font-mono text-mono-sm text-text-secondary"><span data-design-text-token="mono-sm">gemini/gemini-3.5-flash-lite</span></td>
+                  <td class="px-gutter-sm py-gutter-md font-mono text-mono-sm text-text-secondary"><span data-design-text-token="mono-sm">siteguard_v1</span></td>
+                  <td class="px-gutter-sm py-gutter-md font-mono text-mono-sm text-on-surface text-right tabular-nums"><span data-design-text-token="mono-sm">65/72</span></td>
+                  <td class="px-gutter-sm py-gutter-md">
+                    <div class="flex items-center gap-gutter-sm">
+                      <div class="w-16 h-1.5 bg-well rounded-full overflow-hidden shrink-0">
+                        <div class="h-full bg-primary rounded-full w-[73.9%]"></div>
+                      </div>
+                      <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">73.9%</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md font-mono text-mono-sm text-text-secondary text-right tabular-nums"><span data-design-text-token="mono-sm">1,265 ms</span></td>
+                  <td class="px-gutter-sm py-gutter-md font-mono text-mono-sm text-text-secondary text-right tabular-nums"><span data-design-text-token="mono-sm">$0.0092</span></td>
+                  <td class="px-gutter-sm py-gutter-md text-right"><span data-design-text-token="mono-xs" class="px-2 py-0.5 rounded-sm bg-success/10 border border-success/25 text-success font-mono text-mono-xs">LIVE</span></td>
+                </tr>
+                <tr class="hover:bg-surface-elevated transition-colors duration-state-change">
+                  <td class="px-gutter-sm py-gutter-md font-mono text-mono-sm text-on-surface tabular-nums"><span data-design-text-token="mono-sm">eval_gemini_4724bb</span></td>
+                  <td class="px-gutter-sm py-gutter-md font-mono text-mono-sm text-text-secondary"><span data-design-text-token="mono-sm">gemini/gemini-3.5-flash-lite</span></td>
+                  <td class="px-gutter-sm py-gutter-md font-mono text-mono-sm text-text-secondary"><span data-design-text-token="mono-sm">siteguard_v1</span></td>
+                  <td class="px-gutter-sm py-gutter-md font-mono text-mono-sm text-on-surface text-right tabular-nums"><span data-design-text-token="mono-sm">66/72</span></td>
+                  <td class="px-gutter-sm py-gutter-md">
+                    <div class="flex items-center gap-gutter-sm">
+                      <div class="w-16 h-1.5 bg-well rounded-full overflow-hidden shrink-0">
+                        <div class="h-full bg-primary rounded-full w-[72.7%]"></div>
+                      </div>
+                      <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">72.7%</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md font-mono text-mono-sm text-text-secondary text-right tabular-nums"><span data-design-text-token="mono-sm">1,756 ms</span></td>
+                  <td class="px-gutter-sm py-gutter-md font-mono text-mono-sm text-text-secondary text-right tabular-nums"><span data-design-text-token="mono-sm">$0.0095</span></td>
+                  <td class="px-gutter-sm py-gutter-md text-right"><span data-design-text-token="mono-xs" class="px-2 py-0.5 rounded-sm bg-success/10 border border-success/25 text-success font-mono text-mono-xs">LIVE</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Run Detail Modal -->
+  <div id="run-modal" class="hidden fixed inset-0 z-50 bg-canvas/80 backdrop-blur-sm flex items-center justify-center p-gutter-xl" role="dialog" aria-modal="true" aria-labelledby="run-modal-title">
+    <div class="w-full max-w-xl bg-surface border border-white/[0.14] rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
+      <header class="flex items-center justify-between border-b border-white/[0.08] pb-gutter-md">
+        <div>
+          <span class="font-mono text-mono-xs text-primary uppercase">Experiment Trace</span>
+          <h3 id="run-modal-title" class="font-mono text-mono-lg text-on-surface tabular-nums">eval_gemini_35_flash</h3>
+        </div>
+        <button id="run-modal-close" type="button" aria-label="Close modal" class="w-8 h-8 rounded bg-surface-elevated border border-white/10 text-text-secondary hover:text-on-surface flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <div id="run-modal-body" class="bg-well border border-white/[0.08] rounded p-gutter-lg font-mono text-mono-xs text-text-secondary leading-relaxed tabular-nums"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var sidebar = document.querySelector('aside');
+      var collapseBtn = document.querySelector('button[aria-label="Collapse sidebar"]');
+      if (collapseBtn && sidebar) {
+        collapseBtn.addEventListener('click', function () {
+          var collapsed = sidebar.classList.toggle('w-[68px]');
+          sidebar.classList.toggle('w-[240px]', !collapsed);
+          sidebar.querySelectorAll('nav span[data-design-text-token], .h-16 .flex-col, .border-t p, .border-t span[data-design-text-token]').forEach(function (el) {
+            el.classList.toggle('hidden', collapsed);
+          });
+        });
+      }
+
+      var refreshBtn = document.querySelector('button[data-component-id="button-with-icon"]');
+      if (refreshBtn) {
+        refreshBtn.addEventListener('click', function () {
+          var icon = refreshBtn.querySelector('.material-symbols-outlined');
+          var label = refreshBtn.querySelector('span[data-design-text-token="label-md"]');
+          if (icon) icon.classList.add('animate-spin');
+          if (label) label.textContent = 'Syncing...';
+          setTimeout(function () {
+            if (icon) icon.classList.remove('animate-spin');
+            if (label) label.textContent = 'Synced ' + new Date().toTimeString().slice(0, 8);
+          }, 550);
+        });
+      }
+
+      var modal = document.getElementById('run-modal');
+      var modalTitle = document.getElementById('run-modal-title');
+      var modalBody = document.getElementById('run-modal-body');
+      var closeBtn = document.getElementById('run-modal-close');
+      var rows = document.querySelectorAll('tbody tr');
+      rows.forEach(function (row) {
+        row.classList.add('cursor-pointer');
+        row.addEventListener('click', function () {
+          var cells = row.querySelectorAll('td');
+          if (!cells.length || !modal) return;
+          var runId = cells[0].textContent.trim();
+          var model = cells[1].textContent.trim();
+          var dataset = cells[2].textContent.trim();
+          var tasks = cells[3].textContent.trim();
+          var acc = cells[4].textContent.trim();
+          var lat = cells[5].textContent.trim();
+          var cost = cells[6].textContent.trim();
+          modalTitle.textContent = runId;
+          modalBody.innerHTML = '<pre>' + JSON.stringify({
+            run_id: runId,
+            model: model,
+            dataset: dataset,
+            validated_tasks: tasks,
+            overall_accuracy: acc,
+            avg_latency: lat,
+            total_cost_usd: cost,
+            mode: 'LIVE',
+            validator: 'siteguard-strict-v1'
+          }, null, 2) + '</pre>';
+          modal.classList.remove('hidden');
+        });
+      });
+
+      if (closeBtn && modal) {
+        closeBtn.addEventListener('click', function () { modal.classList.add('hidden'); });
+        modal.addEventListener('click', function (e) { if (e.target === modal) modal.classList.add('hidden'); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') modal.classList.add('hidden'); });
+      }
+    })();
+  </script>
+
+
+</body></html>

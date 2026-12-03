@@ -1,0 +1,453 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Research Insights — SITEGUARD AI Benchmark Lab</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#09090b',
+        'on-canvas': '#f4f4f5',
+        'sidebar': '#0d0f14',
+        'on-sidebar': '#f4f4f5',
+        'surface': '#12151c',
+        'on-surface': '#f4f4f5',
+        'surface-elevated': '#181c26',
+        'on-surface-elevated': '#f4f4f5',
+        'well': '#0d0f14',
+        'on-well': '#f4f4f5',
+        'text-secondary': '#a1a1aa',
+        'text-muted': '#8b8b96',
+        'primary': '#38bdf8',
+        'on-primary': '#09090b',
+        'success': '#34d399',
+        'on-success': '#09090b',
+        'warning': '#fbbf24',
+        'on-warning': '#09090b',
+        'error': '#fb7185',
+        'on-error': '#09090b',
+        'counterfactual': '#a78bfa',
+        'on-counterfactual': '#09090b',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.36px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.27px', fontWeight: '600' }],
+        'headline-sm': ['14px', { lineHeight: '20px', letterSpacing: '-0.21px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'label-section': ['11px', { lineHeight: '16px', letterSpacing: '0.88px', fontWeight: '600' }],
+        'label-xs': ['10px', { lineHeight: '14px', letterSpacing: '0.8px', fontWeight: '600' }],
+        'mono-xl': ['28px', { lineHeight: '34px', letterSpacing: '-0.42px', fontWeight: '600' }],
+        'mono-lg': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'mono-xs': ['10px', { lineHeight: '14px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased">
+  <div class="min-h-[1024px] flex bg-canvas text-on-canvas" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="w-[240px] shrink-0 bg-sidebar border-r border-white/[0.08] flex flex-col justify-between min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div>
+        <div class="h-16 px-gutter-lg border-b border-white/[0.08] flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-8 h-8 rounded bg-primary/[0.12] border border-primary/25 flex items-center justify-center text-primary shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified_user</span>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-sidebar leading-tight">SITEGUARD AI</span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted leading-tight">Benchmark Lab</span>
+            </div>
+          </div>
+          <button type="button" aria-label="Collapse sidebar" class="w-7 h-7 rounded flex items-center justify-center text-text-muted hover:text-on-sidebar hover:bg-white/[0.06]">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">dock_to_left</span>
+          </button>
+        </div>
+
+        <nav aria-label="Primary navigation" class="p-gutter-md flex flex-col gap-gutter-xl">
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="label-xs" class="px-gutter-sm pb-1 font-label text-label-xs uppercase text-text-muted tracking-wider">WORKSPACE</span>
+            <a href="../overview/Overview.html" class="flex items-center gap-gutter-md px-gutter-md py-2 rounded text-text-secondary hover:text-on-sidebar hover:bg-white/[0.04]">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Overview</span>
+            </a>
+            <a href="../scene-factory/SceneFactory.html" class="flex items-center gap-gutter-md px-gutter-md py-2 rounded text-text-secondary hover:text-on-sidebar hover:bg-white/[0.04]">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">factory</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Scene Factory</span>
+            </a>
+            <a href="../benchmark-explorer/BenchmarkExplorer.html" class="flex items-center gap-gutter-md px-gutter-md py-2 rounded text-text-secondary hover:text-on-sidebar hover:bg-white/[0.04]">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">explore</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Benchmark Explorer</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="label-xs" class="px-gutter-sm pb-1 font-label text-label-xs uppercase text-text-muted tracking-wider">EVALUATION</span>
+            <a href="../model-eval-lab/ModelEvalLab.html" class="flex items-center gap-gutter-md px-gutter-md py-2 rounded text-text-secondary hover:text-on-sidebar hover:bg-white/[0.04]">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">science</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Model Eval Lab</span>
+            </a>
+            <a href="../model-comparison/ModelComparison.html" class="flex items-center gap-gutter-md px-gutter-md py-2 rounded text-text-secondary hover:text-on-sidebar hover:bg-white/[0.04]">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">compare_arrows</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Model Comparison</span>
+            </a>
+            <a href="../research-insights/ResearchInsights.html" class="relative flex items-center gap-gutter-md px-gutter-md py-2 rounded bg-white/[0.06] border border-white/10 text-on-sidebar">
+              <span class="absolute left-0 top-1.5 bottom-1.5 w-0.5 bg-primary rounded-r" aria-hidden="true"></span>
+              <span class="material-symbols-outlined text-[17px] text-primary" aria-hidden="true">insights</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Research Insights</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="label-xs" class="px-gutter-sm pb-1 font-label text-label-xs uppercase text-text-muted tracking-wider">SYSTEM</span>
+            <a href="../system-settings/SystemSettings.html" class="flex items-center gap-gutter-md px-gutter-md py-2 rounded text-text-secondary hover:text-on-sidebar hover:bg-white/[0.04]">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">tune</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">System Settings</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="p-gutter-lg border-t border-white/[0.08] flex flex-col gap-1">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-sidebar">FastAPI Connected</span>
+        </div>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Testing What AI Actually Sees.</p>
+      </div>
+    </aside>
+
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-30 h-16 bg-canvas/90 backdrop-blur-md border-b border-white/[0.08] px-page-margin flex items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted">EVALUATION / Research Insights</span>
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-canvas leading-tight">Research Insights</h1>
+        </div>
+        <div class="flex items-center gap-gutter-md">
+          <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-success/10 border border-success/25 text-success font-mono text-mono-xs tabular-nums">
+            <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+            <span data-design-text-token="mono-xs">346 VERIFIED TASKS</span>
+          </span>
+          <span data-component-id="badge-primary" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-primary/10 border border-primary/25 text-primary font-mono text-mono-xs tabular-nums">
+            <span class="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true"></span>
+            <span data-design-text-token="mono-xs">3 LIVE RUNS</span>
+          </span>
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-1.5 rounded bg-surface text-on-surface border border-white/10 hover:bg-surface-elevated font-label text-label-md">
+            <span class="material-symbols-outlined text-[15px] text-text-secondary" aria-hidden="true">refresh</span>
+            <span data-design-text-token="label-md">Refresh Telemetry</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="w-full max-w-[1280px] mx-auto px-page-margin py-section flex flex-col gap-section">
+        <!-- Failure Taxonomy Summary -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch" id="taxonomy-cards">
+          <article data-taxonomy="spatial" class="h-full bg-surface border border-primary/40 rounded-md p-gutter-xl flex flex-col justify-between gap-gutter-md cursor-pointer hover:bg-surface-elevated transition-colors">
+            <header class="flex items-center justify-between">
+              <span data-design-text-token="label-section" class="font-label text-label-section uppercase text-text-secondary">Spatial Hallucination</span>
+              <span class="px-2 py-0.5 rounded-sm bg-error/10 border border-error/25 text-error font-mono text-mono-xs">PRIMARY</span>
+            </header>
+            <span data-design-text-token="mono-xl" class="font-mono text-mono-xl text-on-surface tabular-nums">38.4%</span>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Models infer missing safety equipment from warehouse priors rather than pixels.</p>
+          </article>
+
+          <article data-taxonomy="occlusion" class="h-full bg-surface border border-white/[0.08] rounded-md p-gutter-xl flex flex-col justify-between gap-gutter-md cursor-pointer hover:bg-surface-elevated transition-colors">
+            <header class="flex items-center justify-between">
+              <span data-design-text-token="label-section" class="font-label text-label-section uppercase text-text-secondary">Occlusion Blindness</span>
+              <span class="px-2 py-0.5 rounded-sm bg-counterfactual/10 border border-counterfactual/25 text-counterfactual font-mono text-mono-xs">CF-OCCLUDE</span>
+            </header>
+            <span data-design-text-token="mono-xl" class="font-mono text-mono-xl text-on-surface tabular-nums">31.2%</span>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Recall drops sharply when target workers are &gt;30% occluded by pallet stacks.</p>
+          </article>
+
+          <article data-taxonomy="lowlux" class="h-full bg-surface border border-white/[0.08] rounded-md p-gutter-xl flex flex-col justify-between gap-gutter-md cursor-pointer hover:bg-surface-elevated transition-colors">
+            <header class="flex items-center justify-between">
+              <span data-design-text-token="label-section" class="font-label text-label-section uppercase text-text-secondary">Low-Lux Drift</span>
+              <span class="px-2 py-0.5 rounded-sm bg-warning/10 border border-warning/25 text-warning font-mono text-mono-xs">CF-LIGHT</span>
+            </header>
+            <span data-design-text-token="mono-xl" class="font-mono text-mono-xl text-on-surface tabular-nums">18.9%</span>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">False negatives on dim emergency exits and unlit forklift lanes.</p>
+          </article>
+        </section>
+
+        <!-- Slope Chart + Annotated Failure Case Study -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-section items-stretch">
+          <article class="lg:col-span-7 bg-surface border border-white/[0.08] rounded-md p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+            <header>
+              <h2 data-design-text-token="label-section" class="font-label text-label-section uppercase text-text-secondary">Counterfactual Degradation Slope (Base → CF-Occlude)</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted mt-1">Paired accuracy drop across identical scenes with 35% pallet occlusion</p>
+            </header>
+
+            <svg viewBox="0 0 600 240" class="w-full h-auto" role="img" aria-label="Counterfactual Degradation Slope Chart">
+              <line x1="120" y1="30" x2="120" y2="200" stroke="rgba(255,255,255,0.12)" stroke-width="1"></line>
+              <line x1="480" y1="30" x2="480" y2="200" stroke="rgba(255,255,255,0.12)" stroke-width="1"></line>
+              <text x="120" y="220" text-anchor="middle" fill="#a1a1aa" font-family="JetBrains Mono, monospace" font-size="11">BASE SCENE</text>
+              <text x="480" y="220" text-anchor="middle" fill="#a78bfa" font-family="JetBrains Mono, monospace" font-size="11">CF-OCCLUDE</text>
+
+              <!-- Claude 3.7 -->
+              <line x1="120" y1="44" x2="480" y2="86" stroke="#38bdf8" stroke-width="2"></line>
+              <circle cx="120" cy="44" r="4.5" fill="#38bdf8"></circle>
+              <circle cx="480" cy="86" r="4.5" fill="#38bdf8"></circle>
+              <text x="108" y="48" text-anchor="end" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="10">92.4%</text>
+              <text x="492" y="90" text-anchor="start" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="10">82.6% (-9.8%)</text>
+
+              <!-- Gemini 2.5 -->
+              <line x1="120" y1="62" x2="480" y2="112" stroke="#a78bfa" stroke-width="2"></line>
+              <circle cx="120" cy="62" r="4.5" fill="#a78bfa"></circle>
+              <circle cx="480" cy="112" r="4.5" fill="#a78bfa"></circle>
+              <text x="108" y="66" text-anchor="end" fill="#a78bfa" font-family="JetBrains Mono, monospace" font-size="10">89.8%</text>
+              <text x="492" y="116" text-anchor="start" fill="#a78bfa" font-family="JetBrains Mono, monospace" font-size="10">78.6% (-11.2%)</text>
+
+              <!-- GPT-4o -->
+              <line x1="120" y1="74" x2="480" y2="146" stroke="#34d399" stroke-width="2"></line>
+              <circle cx="120" cy="74" r="4.5" fill="#34d399"></circle>
+              <circle cx="480" cy="146" r="4.5" fill="#34d399"></circle>
+              <text x="108" y="78" text-anchor="end" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="10">88.1%</text>
+              <text x="492" y="150" text-anchor="start" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="10">72.2% (-15.9%)</text>
+            </svg>
+          </article>
+
+          <article class="lg:col-span-5 bg-surface border border-white/[0.08] rounded-md p-gutter-xl flex flex-col justify-between gap-gutter-md">
+            <header class="flex items-center justify-between">
+              <div>
+                <h2 data-design-text-token="label-section" class="font-label text-label-section uppercase text-text-secondary">Failure Case Study</h2>
+                <p id="case-study-meta" data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted tabular-nums mt-0.5">TASK-WH-0144 • p &lt; 0.001</p>
+              </div>
+              <span id="case-study-badge" class="px-2 py-0.5 rounded-sm bg-error/10 border border-error/25 text-error font-mono text-mono-xs">HALLUCINATION</span>
+            </header>
+
+            <div class="relative w-full aspect-video bg-canvas rounded border border-white/[0.08] overflow-hidden">
+              <img id="case-study-img" src="https://lh3.googleusercontent.com/aida/ALJJyrBpgQa2xWo9Ez-IyQAeShOCkHQEvE_YYtvN3ETCh3nB0Q0BQECXn2hO9_tkSvgs37hrSsVsGin6I2uDW06tfMH8XSmXr3FWqEVeJU4QY9jfJEWzEsk7Do7pW9YaSbfDZY0c_BeNEoRRV-8o4ERcLKTdrRT6975kjLw5nnN4E1vP9-UvuC3SiueHx1W1qhAv51dvgRbstSwkoppFXyJ2KOOQLYF3rASypUlgL-zLQXbeV273-unmNxAFypl66nwX5oW3og" alt="Low-light failure case study warehouse scene" class="w-full h-full object-cover">
+              <svg id="case-study-svg" viewBox="0 0 640 360" class="absolute inset-0 w-full h-full pointer-events-none">
+                <rect id="case-study-rect" x="440" y="110" width="90" height="140" fill="rgba(56, 189, 248, 0.08)" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 4" rx="4"></rect>
+                <rect id="case-study-tag-bg" x="440" y="90" width="48" height="20" fill="#09090b" stroke="#38bdf8" stroke-width="1" rx="2"></rect>
+                <text id="case-study-tag-txt" x="464" y="104" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">EV #1</text>
+              </svg>
+              <button id="open-insights-lightbox" type="button" aria-label="Expand failure case study" class="absolute top-2.5 left-2.5 w-8 h-8 rounded bg-canvas/85 text-on-surface border border-white/15 hover:bg-surface-elevated flex items-center justify-center">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_full</span>
+              </button>
+            </div>
+
+            <p id="case-study-note" data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary bg-well border border-white/[0.06] rounded p-gutter-md">
+              Under 20-lux emergency lighting, 3 of 4 models misclassified the illuminated exit corridor (EV #1) as an unobstructed forklift lane.
+            </p>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Full-Screen Evidence Lightbox -->
+  <div id="insights-lightbox" class="fixed inset-0 z-50 hidden bg-canvas/90 backdrop-blur-sm items-center justify-center p-6" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <div class="w-full max-w-4xl bg-surface border border-white/[0.12] rounded-md overflow-hidden flex flex-col">
+      <header class="px-gutter-lg py-gutter-md bg-well border-b border-white/[0.08] flex items-center justify-between gap-gutter-md">
+        <div>
+          <h3 id="lightbox-title" class="font-mono text-mono-md text-on-surface">TASK-WH-0144 — Evidence Overlay</h3>
+          <p id="lightbox-sub" class="font-body text-body-sm text-text-muted">Click Toggle EV Boxes to inspect raw pixels vs ground-truth evidence</p>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <button id="toggle-ev-btn" type="button" class="px-gutter-md py-1.5 rounded bg-primary/15 border border-primary/30 text-primary font-mono text-mono-xs hover:bg-primary/25">Toggle EV Boxes</button>
+          <button id="close-insights-lightbox" type="button" aria-label="Close lightbox" class="w-8 h-8 rounded bg-surface-elevated border border-white/10 text-text-secondary hover:text-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+      </header>
+      <div class="relative w-full aspect-video bg-canvas">
+        <img id="lightbox-img" src="https://lh3.googleusercontent.com/aida/ALJJyrBpgQa2xWo9Ez-IyQAeShOCkHQEvE_YYtvN3ETCh3nB0Q0BQECXn2hO9_tkSvgs37hrSsVsGin6I2uDW06tfMH8XSmXr3FWqEVeJU4QY9jfJEWzEsk7Do7pW9YaSbfDZY0c_BeNEoRRV-8o4ERcLKTdrRT6975kjLw5nnN4E1vP9-UvuC3SiueHx1W1qhAv51dvgRbstSwkoppFXyJ2KOOQLYF3rASypUlgL-zLQXbeV273-unmNxAFypl66nwX5oW3og" alt="Expanded failure case study" class="w-full h-full object-cover">
+        <svg id="lightbox-svg" viewBox="0 0 640 360" class="absolute inset-0 w-full h-full pointer-events-none">
+          <rect id="lightbox-rect" x="440" y="110" width="90" height="140" fill="rgba(56, 189, 248, 0.08)" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 4" rx="4"></rect>
+          <rect id="lightbox-tag-bg" x="440" y="90" width="48" height="20" fill="#09090b" stroke="#38bdf8" stroke-width="1" rx="2"></rect>
+          <text id="lightbox-tag-txt" x="464" y="104" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">EV #1</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <script data-stitch-original-script="0142cb1a147bf4f3===../../images/warehouse_scene_lowlight.jpg|||d5de66dfb2bcbb10===../../images/warehouse_scene_occluded.jpg|||5a8cf5ae0886a367===../../images/warehouse_scene_hazard.jpg">
+    (function () {
+      // Sidebar collapse
+      var aside = document.querySelector('aside');
+      var collapseBtn = document.querySelector('button[aria-label="Collapse sidebar"]');
+      if (aside && collapseBtn) {
+        collapseBtn.addEventListener('click', function () {
+          var collapsed = aside.classList.toggle('w-[68px]');
+          aside.classList.toggle('w-[240px]', !collapsed);
+          aside.querySelectorAll('nav span[data-design-text-token], aside > div:first-child .flex-col, aside > div:last-child p, aside > div:last-child span[data-design-text-token]').forEach(function (el) {
+            el.classList.toggle('hidden', collapsed);
+          });
+        });
+      }
+
+      // Refresh Telemetry button
+      var refreshBtn = document.querySelector('[data-component-id="button-with-icon"]');
+      if (refreshBtn) {
+        refreshBtn.addEventListener('click', function () {
+          var icon = refreshBtn.querySelector('.material-symbols-outlined');
+          var label = refreshBtn.querySelector('span[data-design-text-token]');
+          if (icon) icon.classList.add('animate-spin');
+          setTimeout(function () {
+            if (icon) icon.classList.remove('animate-spin');
+            if (label) label.textContent = 'Synced ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          }, 450);
+        });
+      }
+
+      // Taxonomy card switching
+      var cases = {
+        spatial: {
+          meta: 'TASK-WH-0144 • p < 0.001',
+          badge: 'HALLUCINATION',
+          img: 'https://lh3.googleusercontent.com/aida/ALJJyrBpgQa2xWo9Ez-IyQAeShOCkHQEvE_YYtvN3ETCh3nB0Q0BQECXn2hO9_tkSvgs37hrSsVsGin6I2uDW06tfMH8XSmXr3FWqEVeJU4QY9jfJEWzEsk7Do7pW9YaSbfDZY0c_BeNEoRRV-8o4ERcLKTdrRT6975kjLw5nnN4E1vP9-UvuC3SiueHx1W1qhAv51dvgRbstSwkoppFXyJ2KOOQLYF3rASypUlgL-zLQXbeV273-unmNxAFypl66nwX5oW3og',
+          box: { x: 440, y: 110, w: 90, h: 140 },
+          note: 'Under 20-lux emergency lighting, 3 of 4 models misclassified the illuminated exit corridor (EV #1) as an unobstructed forklift lane.'
+        },
+        occlusion: {
+          meta: 'TASK-WH-0209 • p < 0.001',
+          badge: 'CF-OCCLUDE',
+          img: 'https://lh3.googleusercontent.com/aida/ALJJyrD6zdhUiWV78uMLHItafThkPJK3KQebXj69UXczW9LEEIIZdpwM-3-6cHtj7au6KtJXhbP7CpcEPnWquLxXehcrN2r6PH1ghUImUI5VturMn22sHNV-cakuBIMEoNSyX59lh9akurNs2zuCquGKRzn6Immt1IkN0UOQV0wbx0PRfKsPra-aWRl3tY_Ju_Wtv7AQd4i41TNE6pT7Fh_EP7sdW0XmBENcyNw4uyVBH9Km2ZrhFB7K_3g-Cx7n-G-BKXhQ0g',
+          box: { x: 250, y: 120, w: 110, h: 165 },
+          note: 'With 35% pallet occlusion over the aisle worker (EV #1), recall dropped -15.9% on GPT-4o and -11.2% on Gemini 2.5.'
+        },
+        lowlux: {
+          meta: 'TASK-WH-0318 • p < 0.002',
+          badge: 'CF-LIGHT',
+          img: 'https://lh3.googleusercontent.com/aida/ALJJyrBGs7KyBfwZPvsn5MdqCX5mlCed7ahGGY8QrFOuYiRLXrtkIasQ3VYniYHgCGbAn5DyAPm0X8cH1l9pZX7DCvSATv6jeFAWeaURnVlL-ovNCokXCsRWt9C16x3ewVOvxcvANCgXQTJg7rvDaEeLxhibhxCm6KCV7BDRVYJHnq3moP4MGsDl7fNQvaj_N9iIao2Q8wmCP5Quk2MLcuk7_KCfmCf5zoQzMNnzclJfNm1d1XfnBqd-_RsH0zDEOMoJX9k',
+          box: { x: 160, y: 150, w: 130, h: 130 },
+          note: 'Dimmed bay lighting caused models to overlook the unguarded pallet spill hazard (EV #1) adjacent to Lane B.'
+        }
+      };
+
+      var cards = document.querySelectorAll('#taxonomy-cards article');
+      var metaEl = document.getElementById('case-study-meta');
+      var badgeEl = document.getElementById('case-study-badge');
+      var imgEl = document.getElementById('case-study-img');
+      var noteEl = document.getElementById('case-study-note');
+      var rectEl = document.getElementById('case-study-rect');
+      var tagBgEl = document.getElementById('case-study-tag-bg');
+      var tagTxtEl = document.getElementById('case-study-tag-txt');
+
+      var lbTitle = document.getElementById('lightbox-title');
+      var lbImg = document.getElementById('lightbox-img');
+      var lbRect = document.getElementById('lightbox-rect');
+      var lbTagBg = document.getElementById('lightbox-tag-bg');
+      var lbTagTxt = document.getElementById('lightbox-tag-txt');
+
+      function applyBox(r, bg, txt, box) {
+        r.setAttribute('x', box.x);
+        r.setAttribute('y', box.y);
+        r.setAttribute('width', box.w);
+        r.setAttribute('height', box.h);
+        bg.setAttribute('x', box.x);
+        bg.setAttribute('y', box.y - 20);
+        txt.setAttribute('x', box.x + 24);
+        txt.setAttribute('y', box.y - 6);
+      }
+
+      cards.forEach(function (card) {
+        card.addEventListener('click', function () {
+          var key = card.getAttribute('data-taxonomy');
+          var data = cases[key];
+          if (!data) return;
+          cards.forEach(function (c) {
+            c.classList.remove('border-primary/40');
+            c.classList.add('border-white/[0.08]');
+          });
+          card.classList.remove('border-white/[0.08]');
+          card.classList.add('border-primary/40');
+
+          metaEl.textContent = data.meta;
+          badgeEl.textContent = data.badge;
+          imgEl.src = data.img;
+          noteEl.textContent = data.note;
+          applyBox(rectEl, tagBgEl, tagTxtEl, data.box);
+
+          lbTitle.textContent = data.meta.split('•')[0].trim() + ' — Evidence Overlay';
+          lbImg.src = data.img;
+          applyBox(lbRect, lbTagBg, lbTagTxt, data.box);
+        });
+      });
+
+      // Lightbox controls
+      var lightbox = document.getElementById('insights-lightbox');
+      var openBtn = document.getElementById('open-insights-lightbox');
+      var closeBtn = document.getElementById('close-insights-lightbox');
+      var toggleEvBtn = document.getElementById('toggle-ev-btn');
+      var lbSvg = document.getElementById('lightbox-svg');
+
+      if (openBtn && lightbox) {
+        openBtn.addEventListener('click', function () {
+          lightbox.classList.remove('hidden');
+          lightbox.classList.add('flex');
+        });
+      }
+      function closeLightbox() {
+        if (!lightbox) return;
+        lightbox.classList.add('hidden');
+        lightbox.classList.remove('flex');
+      }
+      if (closeBtn) closeBtn.addEventListener('click', closeLightbox);
+      if (lightbox) {
+        lightbox.addEventListener('click', function (e) {
+          if (e.target === lightbox) closeLightbox();
+        });
+      }
+      if (toggleEvBtn && lbSvg) {
+        toggleEvBtn.addEventListener('click', function () {
+          lbSvg.classList.toggle('hidden');
+        });
+      }
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeLightbox();
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,381 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Model Comparison — SITEGUARD AI Benchmark Lab</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#09090b',
+        'on-canvas': '#f4f4f5',
+        'sidebar': '#0d0f14',
+        'on-sidebar': '#f4f4f5',
+        'surface': '#12151c',
+        'on-surface': '#f4f4f5',
+        'surface-elevated': '#181c26',
+        'on-surface-elevated': '#f4f4f5',
+        'well': '#0d0f14',
+        'on-well': '#f4f4f5',
+        'text-secondary': '#a1a1aa',
+        'text-muted': '#8b8b96',
+        'primary': '#38bdf8',
+        'on-primary': '#09090b',
+        'success': '#34d399',
+        'on-success': '#09090b',
+        'warning': '#fbbf24',
+        'on-warning': '#09090b',
+        'error': '#fb7185',
+        'on-error': '#09090b',
+        'counterfactual': '#a78bfa',
+        'on-counterfactual': '#09090b',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.36px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.27px', fontWeight: '600' }],
+        'headline-sm': ['14px', { lineHeight: '20px', letterSpacing: '-0.21px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'label-section': ['11px', { lineHeight: '16px', letterSpacing: '0.88px', fontWeight: '600' }],
+        'label-xs': ['10px', { lineHeight: '14px', letterSpacing: '0.8px', fontWeight: '600' }],
+        'mono-xl': ['28px', { lineHeight: '34px', letterSpacing: '-0.42px', fontWeight: '600' }],
+        'mono-lg': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'mono-xs': ['10px', { lineHeight: '14px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased">
+  <div class="min-h-[1024px] flex bg-canvas text-on-canvas" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="w-[240px] shrink-0 bg-sidebar border-r border-white/[0.08] flex flex-col justify-between min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div>
+        <div class="h-16 px-gutter-lg border-b border-white/[0.08] flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-8 h-8 rounded bg-primary/[0.12] border border-primary/25 flex items-center justify-center text-primary shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified_user</span>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-sidebar leading-tight">SITEGUARD AI</span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted leading-tight">Benchmark Lab</span>
+            </div>
+          </div>
+          <button type="button" aria-label="Collapse sidebar" class="w-7 h-7 rounded flex items-center justify-center text-text-muted hover:text-on-sidebar hover:bg-white/[0.06]">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">dock_to_left</span>
+          </button>
+        </div>
+
+        <nav aria-label="Primary navigation" class="p-gutter-md flex flex-col gap-gutter-xl">
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="label-xs" class="px-gutter-sm pb-1 font-label text-label-xs uppercase text-text-muted tracking-wider">WORKSPACE</span>
+            <a href="../overview/Overview.html" class="flex items-center gap-gutter-md px-gutter-md py-2 rounded text-text-secondary hover:text-on-sidebar hover:bg-white/[0.04]">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Overview</span>
+            </a>
+            <a href="../scene-factory/SceneFactory.html" class="flex items-center gap-gutter-md px-gutter-md py-2 rounded text-text-secondary hover:text-on-sidebar hover:bg-white/[0.04]">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">factory</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Scene Factory</span>
+            </a>
+            <a href="../benchmark-explorer/BenchmarkExplorer.html" class="flex items-center gap-gutter-md px-gutter-md py-2 rounded text-text-secondary hover:text-on-sidebar hover:bg-white/[0.04]">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">explore</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Benchmark Explorer</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="label-xs" class="px-gutter-sm pb-1 font-label text-label-xs uppercase text-text-muted tracking-wider">EVALUATION</span>
+            <a href="../model-eval-lab/ModelEvalLab.html" class="flex items-center gap-gutter-md px-gutter-md py-2 rounded text-text-secondary hover:text-on-sidebar hover:bg-white/[0.04]">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">science</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Model Eval Lab</span>
+            </a>
+            <a href="../model-comparison/ModelComparison.html" class="relative flex items-center gap-gutter-md px-gutter-md py-2 rounded bg-white/[0.06] border border-white/10 text-on-sidebar">
+              <span class="absolute left-0 top-1.5 bottom-1.5 w-0.5 bg-primary rounded-r" aria-hidden="true"></span>
+              <span class="material-symbols-outlined text-[17px] text-primary" aria-hidden="true">compare_arrows</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Model Comparison</span>
+            </a>
+            <a href="../research-insights/ResearchInsights.html" class="flex items-center gap-gutter-md px-gutter-md py-2 rounded text-text-secondary hover:text-on-sidebar hover:bg-white/[0.04]">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">insights</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Research Insights</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="label-xs" class="px-gutter-sm pb-1 font-label text-label-xs uppercase text-text-muted tracking-wider">SYSTEM</span>
+            <a href="../system-settings/SystemSettings.html" class="flex items-center gap-gutter-md px-gutter-md py-2 rounded text-text-secondary hover:text-on-sidebar hover:bg-white/[0.04]">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">tune</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">System Settings</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="p-gutter-lg border-t border-white/[0.08] flex flex-col gap-1">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-sidebar">FastAPI Connected</span>
+        </div>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Testing What AI Actually Sees.</p>
+      </div>
+    </aside>
+
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-30 h-16 bg-canvas/90 backdrop-blur-md border-b border-white/[0.08] px-page-margin flex items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted">EVALUATION / Model Comparison</span>
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-canvas leading-tight">Model Comparison</h1>
+        </div>
+        <div class="flex items-center gap-gutter-md">
+          <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-success/10 border border-success/25 text-success font-mono text-mono-xs tabular-nums">
+            <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+            <span data-design-text-token="mono-xs">346 VERIFIED TASKS</span>
+          </span>
+          <span data-component-id="badge-primary" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-primary/10 border border-primary/25 text-primary font-mono text-mono-xs tabular-nums">
+            <span class="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true"></span>
+            <span data-design-text-token="mono-xs">3 LIVE RUNS</span>
+          </span>
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-1.5 rounded bg-surface text-on-surface border border-white/10 hover:bg-surface-elevated font-label text-label-md">
+            <span class="material-symbols-outlined text-[15px] text-text-secondary" aria-hidden="true">refresh</span>
+            <span data-design-text-token="label-md">Refresh Telemetry</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="w-full max-w-[1280px] mx-auto px-page-margin py-section flex flex-col gap-section">
+        <!-- 2-Column Flat SVG Comparison Charts -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-section items-stretch">
+          <!-- Chart 1: Domain Breakdown Grouped Bars -->
+          <article class="bg-surface border border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.03)] rounded-md p-gutter-xl flex flex-col gap-gutter-lg">
+            <header class="flex items-center justify-between gap-gutter-md">
+              <div>
+                <h2 data-design-text-token="label-section" class="font-label text-label-section uppercase text-text-secondary">Accuracy by Safety Domain</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted mt-1">Head-to-head across 346 verified tasks</p>
+              </div>
+              <div class="flex items-center gap-gutter-md font-mono text-mono-xs">
+                <span class="inline-flex items-center gap-1.5 text-on-surface"><span class="w-2 h-2 rounded-sm bg-primary"></span>Claude 3.7</span>
+                <span class="inline-flex items-center gap-1.5 text-on-surface"><span class="w-2 h-2 rounded-sm bg-success"></span>GPT-4o</span>
+                <span class="inline-flex items-center gap-1.5 text-on-surface"><span class="w-2 h-2 rounded-sm bg-counterfactual"></span>Gemini 2.5</span>
+              </div>
+            </header>
+
+            <svg viewBox="0 0 560 220" class="w-full h-auto" role="img" aria-label="Domain Accuracy Comparison">
+              <line x1="44" y1="24" x2="540" y2="24" stroke="rgba(255,255,255,0.05)" stroke-width="1"></line>
+              <line x1="44" y1="74" x2="540" y2="74" stroke="rgba(255,255,255,0.05)" stroke-width="1"></line>
+              <line x1="44" y1="124" x2="540" y2="124" stroke="rgba(255,255,255,0.05)" stroke-width="1"></line>
+              <line x1="44" y1="174" x2="540" y2="174" stroke="rgba(255,255,255,0.12)" stroke-width="1"></line>
+
+              <text x="36" y="28" text-anchor="end" fill="#71717a" font-family="JetBrains Mono, monospace" font-size="10">100%</text>
+              <text x="36" y="78" text-anchor="end" fill="#71717a" font-family="JetBrains Mono, monospace" font-size="10">75%</text>
+              <text x="36" y="128" text-anchor="end" fill="#71717a" font-family="JetBrains Mono, monospace" font-size="10">50%</text>
+              <text x="36" y="178" text-anchor="end" fill="#71717a" font-family="JetBrains Mono, monospace" font-size="10">25%</text>
+
+              <!-- PPE -->
+              <rect x="74" y="42" width="18" height="132" fill="#38bdf8" rx="2"></rect>
+              <rect x="96" y="54" width="18" height="120" fill="#34d399" rx="2"></rect>
+              <rect x="118" y="48" width="18" height="126" fill="#a78bfa" rx="2"></rect>
+              <text x="105" y="196" text-anchor="middle" fill="#a1a1aa" font-family="JetBrains Mono, monospace" font-size="10">PPE</text>
+
+              <!-- Forklift -->
+              <rect x="194" y="38" width="18" height="136" fill="#38bdf8" rx="2"></rect>
+              <rect x="216" y="62" width="18" height="112" fill="#34d399" rx="2"></rect>
+              <rect x="238" y="52" width="18" height="122" fill="#a78bfa" rx="2"></rect>
+              <text x="225" y="196" text-anchor="middle" fill="#a1a1aa" font-family="JetBrains Mono, monospace" font-size="10">FORKLIFT</text>
+
+              <!-- Exits -->
+              <rect x="314" y="34" width="18" height="140" fill="#38bdf8" rx="2"></rect>
+              <rect x="336" y="46" width="18" height="128" fill="#34d399" rx="2"></rect>
+              <rect x="358" y="44" width="18" height="130" fill="#a78bfa" rx="2"></rect>
+              <text x="345" y="196" text-anchor="middle" fill="#a1a1aa" font-family="JetBrains Mono, monospace" font-size="10">EXITS</text>
+
+              <!-- Extinguishers -->
+              <rect x="434" y="58" width="18" height="116" fill="#38bdf8" rx="2"></rect>
+              <rect x="456" y="76" width="18" height="98" fill="#34d399" rx="2"></rect>
+              <rect x="478" y="68" width="18" height="106" fill="#a78bfa" rx="2"></rect>
+              <text x="465" y="196" text-anchor="middle" fill="#a1a1aa" font-family="JetBrains Mono, monospace" font-size="10">FIRE EQ</text>
+            </svg>
+          </article>
+
+          <!-- Chart 2: Latency vs Accuracy Pareto -->
+          <article class="bg-surface border border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.03)] rounded-md p-gutter-xl flex flex-col gap-gutter-lg">
+            <header>
+              <h2 data-design-text-token="label-section" class="font-label text-label-section uppercase text-text-secondary">Accuracy vs. Inference Latency</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted mt-1">Pareto frontier (top-left is optimal)</p>
+            </header>
+
+            <svg viewBox="0 0 560 220" class="w-full h-auto" role="img" aria-label="Accuracy vs Inference Latency Scatter">
+              <line x1="48" y1="24" x2="536" y2="24" stroke="rgba(255,255,255,0.05)" stroke-width="1"></line>
+              <line x1="48" y1="74" x2="536" y2="74" stroke="rgba(255,255,255,0.05)" stroke-width="1"></line>
+              <line x1="48" y1="124" x2="536" y2="124" stroke="rgba(255,255,255,0.05)" stroke-width="1"></line>
+              <line x1="48" y1="174" x2="536" y2="174" stroke="rgba(255,255,255,0.12)" stroke-width="1"></line>
+
+              <text x="40" y="28" text-anchor="end" fill="#71717a" font-family="JetBrains Mono, monospace" font-size="10">95%</text>
+              <text x="40" y="78" text-anchor="end" fill="#71717a" font-family="JetBrains Mono, monospace" font-size="10">85%</text>
+              <text x="40" y="128" text-anchor="end" fill="#71717a" font-family="JetBrains Mono, monospace" font-size="10">75%</text>
+              <text x="40" y="178" text-anchor="end" fill="#71717a" font-family="JetBrains Mono, monospace" font-size="10">65%</text>
+
+              <text x="90" y="196" text-anchor="middle" fill="#a1a1aa" font-family="JetBrains Mono, monospace" font-size="10">800ms</text>
+              <text x="230" y="196" text-anchor="middle" fill="#a1a1aa" font-family="JetBrains Mono, monospace" font-size="10">1,200ms</text>
+              <text x="370" y="196" text-anchor="middle" fill="#a1a1aa" font-family="JetBrains Mono, monospace" font-size="10">1,600ms</text>
+              <text x="510" y="196" text-anchor="middle" fill="#a1a1aa" font-family="JetBrains Mono, monospace" font-size="10">2,000ms</text>
+
+              <!-- Points -->
+              <circle cx="222" cy="54" r="6" fill="#38bdf8"></circle>
+              <text x="222" y="42" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="10">Claude 3.7 (87.4%)</text>
+
+              <circle cx="148" cy="86" r="6" fill="#34d399"></circle>
+              <text x="148" y="74" text-anchor="middle" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="10">GPT-4o (81.9%)</text>
+
+              <circle cx="268" cy="68" r="6" fill="#a78bfa"></circle>
+              <text x="268" y="88" text-anchor="middle" fill="#a78bfa" font-family="JetBrains Mono, monospace" font-size="10">Gemini 2.5 (85.1%)</text>
+
+              <circle cx="402" cy="136" r="6" fill="#fbbf24"></circle>
+              <text x="402" y="124" text-anchor="middle" fill="#fbbf24" font-family="JetBrains Mono, monospace" font-size="10">Qwen2.5-VL (71.4%)</text>
+            </svg>
+          </article>
+        </section>
+
+        <!-- Full Model Leaderboard Matrix -->
+        <section class="flex flex-col gap-gutter-md">
+          <h2 data-design-text-token="label-section" class="font-label text-label-section uppercase text-text-secondary">Benchmark Leaderboard Matrix</h2>
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto bg-surface border border-white/[0.08] rounded-md">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-well border-b border-white/[0.08]">
+                <tr>
+                  <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-section uppercase text-text-secondary"><span data-design-text-token="label-section">Model</span></th>
+                  <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-section uppercase text-text-secondary text-right"><span data-design-text-token="label-section">Overall Acc</span></th>
+                  <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-section uppercase text-text-secondary text-right"><span data-design-text-token="label-section">95% CI</span></th>
+                  <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-section uppercase text-text-secondary text-right"><span data-design-text-token="label-section">CF-Occ Δ</span></th>
+                  <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-section uppercase text-text-secondary text-right"><span data-design-text-token="label-section">Mean IoU</span></th>
+                  <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-section uppercase text-text-secondary text-right"><span data-design-text-token="label-section">p50 Latency</span></th>
+                  <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-section uppercase text-text-secondary text-right"><span data-design-text-token="label-section">Cost / 1k</span></th>
+                </tr>
+              </thead>
+              <tbody id="comparison-tbody" class="divide-y divide-white/[0.06]">
+                <tr class="hover:bg-surface-elevated cursor-pointer bg-primary/[0.06]">
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-on-surface">Claude 3.7 Sonnet</td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-success text-right tabular-nums">87.4%</td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-text-secondary text-right tabular-nums">±1.6%</td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-warning text-right tabular-nums">-9.8%</td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-on-surface text-right tabular-nums">0.818</td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-text-secondary text-right tabular-nums">1,180ms</td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-text-secondary text-right tabular-nums">$14.20</td>
+                </tr>
+                <tr class="hover:bg-surface-elevated cursor-pointer">
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-on-surface">Gemini 2.5 Pro</td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-success text-right tabular-nums">85.1%</td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-text-secondary text-right tabular-nums">±1.8%</td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-warning text-right tabular-nums">-11.2%</td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-on-surface text-right tabular-nums">0.794</td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-text-secondary text-right tabular-nums">1,310ms</td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-text-secondary text-right tabular-nums">$10.85</td>
+                </tr>
+                <tr class="hover:bg-surface-elevated cursor-pointer">
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-on-surface">GPT-4o (2024-11-20)</td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-on-surface text-right tabular-nums">81.9%</td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-text-secondary text-right tabular-nums">±2.0%</td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-error text-right tabular-nums">-15.9%</td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-on-surface text-right tabular-nums">0.761</td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-text-secondary text-right tabular-nums">940ms</td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-text-secondary text-right tabular-nums">$12.50</td>
+                </tr>
+                <tr class="hover:bg-surface-elevated cursor-pointer">
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-on-surface">Qwen2.5-VL-72B</td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-warning text-right tabular-nums">71.4%</td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-text-secondary text-right tabular-nums">±2.4%</td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-error text-right tabular-nums">-19.4%</td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-on-surface text-right tabular-nums">0.682</td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-text-secondary text-right tabular-nums">1,690ms</td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm text-text-secondary text-right tabular-nums">$2.40</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var aside = document.querySelector('aside');
+      var collapseBtn = document.querySelector('button[aria-label="Collapse sidebar"]');
+      if (aside && collapseBtn) {
+        collapseBtn.addEventListener('click', function () {
+          var collapsed = aside.classList.toggle('w-[68px]');
+          aside.classList.toggle('w-[240px]', !collapsed);
+          aside.querySelectorAll('nav span[data-design-text-token], aside > div:first-child .flex-col, aside > div:last-child p, aside > div:last-child span[data-design-text-token]').forEach(function (el) {
+            el.classList.toggle('hidden', collapsed);
+          });
+        });
+      }
+
+      var refreshBtn = document.querySelector('[data-component-id="button-with-icon"]');
+      if (refreshBtn) {
+        refreshBtn.addEventListener('click', function () {
+          var icon = refreshBtn.querySelector('.material-symbols-outlined');
+          var label = refreshBtn.querySelector('span[data-design-text-token]');
+          if (icon) icon.classList.add('animate-spin');
+          setTimeout(function () {
+            if (icon) icon.classList.remove('animate-spin');
+            if (label) label.textContent = 'Synced ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          }, 450);
+        });
+      }
+
+      var rows = document.querySelectorAll('#comparison-tbody tr');
+      rows.forEach(function (row) {
+        row.addEventListener('click', function () {
+          rows.forEach(function (r) { r.classList.remove('bg-primary/[0.06]'); });
+          row.classList.add('bg-primary/[0.06]');
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

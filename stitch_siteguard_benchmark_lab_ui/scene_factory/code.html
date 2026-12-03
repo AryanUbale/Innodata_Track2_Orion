@@ -1,0 +1,475 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scene Factory — SITEGUARD AI Benchmark Lab</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#09090b',
+        'on-canvas': '#f4f4f5',
+        'sidebar': '#0d0f14',
+        'on-sidebar': '#f4f4f5',
+        'surface': '#12151c',
+        'on-surface': '#f4f4f5',
+        'surface-elevated': '#181c26',
+        'on-surface-elevated': '#f4f4f5',
+        'well': '#0d0f14',
+        'on-well': '#f4f4f5',
+        'text-secondary': '#a1a1aa',
+        'text-muted': '#8b8b96',
+        'primary': '#38bdf8',
+        'on-primary': '#09090b',
+        'success': '#34d399',
+        'on-success': '#09090b',
+        'warning': '#fbbf24',
+        'on-warning': '#09090b',
+        'error': '#fb7185',
+        'on-error': '#09090b',
+        'counterfactual': '#a78bfa',
+        'on-counterfactual': '#09090b',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.36px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.27px', fontWeight: '600' }],
+        'headline-sm': ['14px', { lineHeight: '20px', letterSpacing: '-0.21px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'label-section': ['11px', { lineHeight: '16px', letterSpacing: '0.88px', fontWeight: '600' }],
+        'label-xs': ['10px', { lineHeight: '14px', letterSpacing: '0.8px', fontWeight: '600' }],
+        'mono-xl': ['28px', { lineHeight: '34px', letterSpacing: '-0.42px', fontWeight: '600' }],
+        'mono-lg': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'mono-xs': ['10px', { lineHeight: '14px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased">
+  <div class="min-h-[1024px] flex bg-canvas text-on-canvas" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Left Sidebar (240px) -->
+    <aside class="w-[240px] shrink-0 bg-sidebar border-r border-white/[0.08] flex flex-col justify-between min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div>
+        <div class="h-16 px-gutter-lg border-b border-white/[0.08] flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-8 h-8 rounded bg-primary/[0.12] border border-primary/25 flex items-center justify-center text-primary shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified_user</span>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-sidebar leading-tight">SITEGUARD AI</span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-muted leading-tight">Benchmark Lab</span>
+            </div>
+          </div>
+          <button type="button" aria-label="Collapse sidebar" class="w-7 h-7 rounded flex items-center justify-center text-text-muted hover:text-on-sidebar hover:bg-white/[0.06] transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">dock_to_left</span>
+          </button>
+        </div>
+
+        <nav aria-label="Primary navigation" class="p-gutter-md flex flex-col gap-gutter-xl">
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="label-xs" class="px-gutter-sm pb-1 font-label text-label-xs uppercase text-text-muted tracking-wider">WORKSPACE</span>
+            <a href="../overview/Overview.html" class="flex items-center gap-gutter-md px-gutter-md py-2 rounded text-text-secondary hover:text-on-sidebar hover:bg-white/[0.04] transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Overview</span>
+            </a>
+            <a href="../scene-factory/SceneFactory.html" class="relative flex items-center gap-gutter-md px-gutter-md py-2 rounded bg-white/[0.06] border border-white/10 text-on-sidebar">
+              <span class="absolute left-0 top-1.5 bottom-1.5 w-0.5 bg-primary rounded-r" aria-hidden="true"></span>
+              <span class="material-symbols-outlined text-[17px] text-primary" aria-hidden="true">factory</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Scene Factory</span>
+            </a>
+            <a href="../benchmark-explorer/BenchmarkExplorer.html" class="flex items-center gap-gutter-md px-gutter-md py-2 rounded text-text-secondary hover:text-on-sidebar hover:bg-white/[0.04] transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">explore</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Benchmark Explorer</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="label-xs" class="px-gutter-sm pb-1 font-label text-label-xs uppercase text-text-muted tracking-wider">EVALUATION</span>
+            <a href="../model-eval-lab/ModelEvalLab.html" class="flex items-center gap-gutter-md px-gutter-md py-2 rounded text-text-secondary hover:text-on-sidebar hover:bg-white/[0.04] transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">science</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Model Eval Lab</span>
+            </a>
+            <a href="../model-comparison/ModelComparison.html" class="flex items-center gap-gutter-md px-gutter-md py-2 rounded text-text-secondary hover:text-on-sidebar hover:bg-white/[0.04] transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">compare_arrows</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Model Comparison</span>
+            </a>
+            <a href="../research-insights/ResearchInsights.html" class="flex items-center gap-gutter-md px-gutter-md py-2 rounded text-text-secondary hover:text-on-sidebar hover:bg-white/[0.04] transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">insights</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Research Insights</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="label-xs" class="px-gutter-sm pb-1 font-label text-label-xs uppercase text-text-muted tracking-wider">SYSTEM</span>
+            <a href="../system-settings/SystemSettings.html" class="flex items-center gap-gutter-md px-gutter-md py-2 rounded text-text-secondary hover:text-on-sidebar hover:bg-white/[0.04] transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">tune</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">System Settings</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="p-gutter-lg border-t border-white/[0.08] flex flex-col gap-1">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-sidebar">FastAPI Connected</span>
+        </div>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Testing What AI Actually Sees.</p>
+      </div>
+    </aside>
+
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-30 h-16 bg-canvas/90 backdrop-blur-md border-b border-white/[0.08] px-page-margin flex items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted">WORKSPACE / Scene Factory</span>
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-canvas leading-tight">Scene Factory</h1>
+        </div>
+        <div class="flex items-center gap-gutter-md">
+          <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-success/10 border border-success/25 text-success font-mono text-mono-xs tabular-nums">
+            <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+            <span data-design-text-token="mono-xs">346 VERIFIED TASKS</span>
+          </span>
+          <span data-component-id="badge-primary" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-primary/10 border border-primary/25 text-primary font-mono text-mono-xs tabular-nums">
+            <span class="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true"></span>
+            <span data-design-text-token="mono-xs">3 LIVE RUNS</span>
+          </span>
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-1.5 rounded bg-surface text-on-surface border border-white/10 hover:bg-surface-elevated hover:border-white/15 font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[15px] text-text-secondary" aria-hidden="true">refresh</span>
+            <span data-design-text-token="label-md">Refresh Telemetry</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="w-full max-w-[1280px] mx-auto px-page-margin py-section flex flex-col gap-section">
+        <!-- Procedural Generator Controls -->
+        <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.03)] rounded-md p-gutter-xl flex flex-wrap items-end justify-between gap-gutter-lg">
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-gutter-lg flex-1 min-w-[280px]">
+            <label class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-section" class="font-label text-label-section uppercase text-text-secondary">Seed</span>
+              <input type="text" value="40918" class="bg-well border border-white/10 rounded px-gutter-md py-1.5 font-mono text-mono-md text-on-well tabular-nums focus:border-primary focus:ring-0">
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-section" class="font-label text-label-section uppercase text-text-secondary">Counterfactual</span>
+              <select class="bg-well border border-white/10 rounded px-gutter-md py-1.5 font-mono text-mono-sm text-on-well focus:border-primary focus:ring-0">
+                <option>CF-OCCLUDE (35%)</option>
+                <option>CF-LIGHT (Low-Lux)</option>
+                <option>CF-REMOVE (PPE)</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-section" class="font-label text-label-section uppercase text-text-secondary">Hazard Class</span>
+              <select class="bg-well border border-white/10 rounded px-gutter-md py-1.5 font-body text-body-sm text-on-well focus:border-primary focus:ring-0">
+                <option>Forklift Lane Proximity</option>
+                <option>Blocked Emergency Exit</option>
+                <option>Missing Hard Hat / Vest</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-section" class="font-label text-label-section uppercase text-text-secondary">Batch Size</span>
+              <input type="text" value="4 Variants" class="bg-well border border-white/10 rounded px-gutter-md py-1.5 font-mono text-mono-md text-on-well tabular-nums focus:border-primary focus:ring-0">
+            </label>
+          </div>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change">
+            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">deployed_code</span>
+            <span data-design-text-token="label-lg">Synthesize Batch</span>
+          </button>
+        </section>
+
+        <!-- 2.5D Warehouse Scene Grid + Ground-Truth Manifest -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-section items-start">
+          <!-- Left: 2x2 Synthetic 2.5D Warehouse Scenes (8 cols) -->
+          <div class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+            <!-- Scene 1: Base -->
+            <article class="bg-surface border border-white/[0.08] rounded-md p-gutter-md flex flex-col gap-gutter-md">
+              <div class="relative w-full aspect-video bg-canvas rounded border border-white/[0.08] overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrA8kCdoMT83eTd5_zEjIPRzhtpKnOJjg6qF0PXj6xNJxef2fF2H0nWaIeXZLZvy_9L1-oCMWaa3FKJ7x5QgxZwih-CdrtAxEJUMtowb3JBs2NkAIjEaJpQnP2nB7koeqY7FuUs0jF-gvzp8oDzY6Xuj-Gu8l6Hn_caH-nDU_ZhXz-J_Aiy2gUN-EsOmJTOY071mUi8GlWZZDf0jTRJ08M4HxaqLhfp3EcMmM5ea0hwbFgl7TAxnV-6aC3qmsARM" alt="Base synthetic warehouse scene" class="w-full h-full object-cover">
+                <svg viewBox="0 0 640 360" class="absolute inset-0 w-full h-full pointer-events-none">
+                  <rect x="195" y="135" width="110" height="115" fill="rgba(56, 189, 248, 0.08)" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 4" rx="4"></rect>
+                  <rect x="195" y="115" width="48" height="20" fill="#09090b" stroke="#38bdf8" stroke-width="1" rx="2"></rect>
+                  <text x="219" y="129" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">EV #1</text>
+                </svg>
+                <button type="button" aria-label="Expand base scene" class="absolute top-2 left-2 w-7 h-7 rounded bg-canvas/85 text-on-surface border border-white/15 hover:bg-surface-elevated flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">open_in_full</span>
+                </button>
+              </div>
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">SEED-40918-BASE</span>
+                <span data-design-text-token="mono-xs" class="px-2 py-0.5 rounded-sm bg-success/10 border border-success/25 text-success font-mono text-mono-xs">NOMINAL</span>
+              </div>
+            </article>
+
+            <!-- Scene 2: CF-OCCLUDE -->
+            <article class="bg-surface border border-white/[0.08] rounded-md p-gutter-md flex flex-col gap-gutter-md">
+              <div class="relative w-full aspect-video bg-canvas rounded border border-white/[0.08] overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrD6zdhUiWV78uMLHItafThkPJK3KQebXj69UXczW9LEEIIZdpwM-3-6cHtj7au6KtJXhbP7CpcEPnWquLxXehcrN2r6PH1ghUImUI5VturMn22sHNV-cakuBIMEoNSyX59lh9akurNs2zuCquGKRzn6Immt1IkN0UOQV0wbx0PRfKsPra-aWRl3tY_Ju_Wtv7AQd4i41TNE6pT7Fh_EP7sdW0XmBENcyNw4uyVBH9Km2ZrhFB7K_3g-Cx7n-G-BKXhQ0g" alt="Occluded synthetic warehouse scene" class="w-full h-full object-cover">
+                <svg viewBox="0 0 640 360" class="absolute inset-0 w-full h-full pointer-events-none">
+                  <rect x="330" y="120" width="96" height="128" fill="rgba(56, 189, 248, 0.08)" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 4" rx="4"></rect>
+                  <rect x="330" y="100" width="48" height="20" fill="#09090b" stroke="#38bdf8" stroke-width="1" rx="2"></rect>
+                  <text x="354" y="114" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">EV #1</text>
+                  <rect x="490" y="140" width="60" height="80" fill="rgba(56, 189, 248, 0.08)" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 4" rx="4"></rect>
+                  <rect x="490" y="120" width="48" height="20" fill="#09090b" stroke="#38bdf8" stroke-width="1" rx="2"></rect>
+                  <text x="514" y="134" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">EV #2</text>
+                </svg>
+                <button type="button" aria-label="Expand occluded scene" class="absolute top-2 left-2 w-7 h-7 rounded bg-canvas/85 text-on-surface border border-white/15 hover:bg-surface-elevated flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">open_in_full</span>
+                </button>
+              </div>
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">SEED-40918-OCC</span>
+                <span data-design-text-token="mono-xs" class="px-2 py-0.5 rounded-sm bg-counterfactual/10 border border-counterfactual/25 text-counterfactual font-mono text-mono-xs">CF-OCCLUDE</span>
+              </div>
+            </article>
+
+            <!-- Scene 3: CF-LIGHT -->
+            <article class="bg-surface border border-white/[0.08] rounded-md p-gutter-md flex flex-col gap-gutter-md">
+              <div class="relative w-full aspect-video bg-canvas rounded border border-white/[0.08] overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBpgQa2xWo9Ez-IyQAeShOCkHQEvE_YYtvN3ETCh3nB0Q0BQECXn2hO9_tkSvgs37hrSsVsGin6I2uDW06tfMH8XSmXr3FWqEVeJU4QY9jfJEWzEsk7Do7pW9YaSbfDZY0c_BeNEoRRV-8o4ERcLKTdrRT6975kjLw5nnN4E1vP9-UvuC3SiueHx1W1qhAv51dvgRbstSwkoppFXyJ2KOOQLYF3rASypUlgL-zLQXbeV273-unmNxAFypl66nwX5oW3og" alt="Low-light synthetic warehouse scene" class="w-full h-full object-cover">
+                <svg viewBox="0 0 640 360" class="absolute inset-0 w-full h-full pointer-events-none">
+                  <rect x="440" y="110" width="90" height="140" fill="rgba(56, 189, 248, 0.08)" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 4" rx="4"></rect>
+                  <rect x="440" y="90" width="48" height="20" fill="#09090b" stroke="#38bdf8" stroke-width="1" rx="2"></rect>
+                  <text x="464" y="104" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">EV #1</text>
+                </svg>
+                <button type="button" aria-label="Expand low-light scene" class="absolute top-2 left-2 w-7 h-7 rounded bg-canvas/85 text-on-surface border border-white/15 hover:bg-surface-elevated flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">open_in_full</span>
+                </button>
+              </div>
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">SEED-40918-LUX</span>
+                <span data-design-text-token="mono-xs" class="px-2 py-0.5 rounded-sm bg-counterfactual/10 border border-counterfactual/25 text-counterfactual font-mono text-mono-xs">CF-LIGHT</span>
+              </div>
+            </article>
+
+            <!-- Scene 4: Hazard -->
+            <article class="bg-surface border border-white/[0.08] rounded-md p-gutter-md flex flex-col gap-gutter-md">
+              <div class="relative w-full aspect-video bg-canvas rounded border border-white/[0.08] overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBAvQ83LqHU2592P5XLpopcSrkpOAn2fSy-WT3vGuysHgG16Md43u9kEiDSEjq3orHqHbhsPpqwFq9nI_fBBXn2AQpWqu-gpXFcUHXEaWk11UtWfk7HBi-tLW09Jw0bJY3RPdHUkIzNCUpVilkfod_ayosodJ8-TWabZbttymQiZgIf7BxOQeg0MMaDZX7mIk3P90DuPI2qygkTVDIohzXu4Zr-hpy-mWsaglxcdVG-SS_cSLVJTyR6q3-myIZYfmY" alt="Forklift proximity hazard warehouse scene" class="w-full h-full object-cover">
+                <svg viewBox="0 0 640 360" class="absolute inset-0 w-full h-full pointer-events-none">
+                  <rect x="210" y="125" width="130" height="120" fill="rgba(56, 189, 248, 0.08)" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 4" rx="4"></rect>
+                  <rect x="210" y="105" width="48" height="20" fill="#09090b" stroke="#38bdf8" stroke-width="1" rx="2"></rect>
+                  <text x="234" y="119" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">EV #1</text>
+                  <rect x="370" y="140" width="75" height="115" fill="rgba(56, 189, 248, 0.08)" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 4" rx="4"></rect>
+                  <rect x="370" y="120" width="48" height="20" fill="#09090b" stroke="#38bdf8" stroke-width="1" rx="2"></rect>
+                  <text x="394" y="134" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">EV #2</text>
+                </svg>
+                <button type="button" aria-label="Expand hazard scene" class="absolute top-2 left-2 w-7 h-7 rounded bg-canvas/85 text-on-surface border border-white/15 hover:bg-surface-elevated flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">open_in_full</span>
+                </button>
+              </div>
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">SEED-40918-HAZ</span>
+                <span data-design-text-token="mono-xs" class="px-2 py-0.5 rounded-sm bg-warning/10 border border-warning/25 text-warning font-mono text-mono-xs">PROXIMITY</span>
+              </div>
+            </article>
+          </div>
+
+          <!-- Right: Ground-Truth Manifest Well (4 cols) -->
+          <aside class="lg:col-span-4 bg-surface border border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.03)] rounded-md p-gutter-xl flex flex-col gap-gutter-lg">
+            <header class="flex items-center justify-between">
+              <h2 data-design-text-token="label-section" class="font-label text-label-section uppercase text-text-secondary">Ground-Truth Manifest</h2>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-primary tabular-nums">1280×720px</span>
+            </header>
+
+            <div class="bg-well border border-white/[0.08] rounded p-gutter-lg font-mono text-mono-xs text-text-secondary leading-relaxed overflow-x-auto tabular-nums">
+<pre>{
+  &#34;scene_id&#34;: &#34;SEED-40918-OCC&#34;,
+  &#34;renderer&#34;: &#34;blender-2.5d-ortho&#34;,
+  &#34;variant&#34;: &#34;CF-OCCLUDE&#34;,
+  &#34;occlusion_ratio&#34;: 0.352,
+  &#34;evidence_boxes&#34;: [
+    {
+      &#34;id&#34;: &#34;EV #1&#34;,
+      &#34;class&#34;: &#34;worker_ppe_vest&#34;,
+      &#34;bbox&#34;: [330, 120, 426, 248],
+      &#34;visible&#34;: 0.64
+    },
+    {
+      &#34;id&#34;: &#34;EV #2&#34;,
+      &#34;class&#34;: &#34;fire_extinguisher&#34;,
+      &#34;bbox&#34;: [490, 140, 550, 220],
+      &#34;visible&#34;: 0.51
+    }
+  ],
+  &#34;safety_verdict&#34;: &#34;VIOLATION_LANE&#34;
+}</pre>
+            </div>
+
+            <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-white/[0.06]">
+              <div class="flex items-center justify-between font-mono text-mono-xs">
+                <span class="text-text-muted">Human Verification</span>
+                <span class="text-success">2/2 Annotators Agreed</span>
+              </div>
+              <div class="flex items-center justify-between font-mono text-mono-xs">
+                <span class="text-text-muted">Render Time</span>
+                <span class="text-on-surface tabular-nums">412ms</span>
+              </div>
+            </div>
+          </aside>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Evidence Lightbox Modal -->
+  <div id="scene-lightbox" class="hidden fixed inset-0 z-50 bg-canvas/85 backdrop-blur-sm flex items-center justify-center p-gutter-xl" role="dialog" aria-modal="true" aria-label="Scene Lightbox">
+    <div class="w-full max-w-4xl bg-surface border border-white/[0.14] rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+      <header class="flex items-center justify-between">
+        <span id="lightbox-title" class="font-mono text-mono-md text-on-surface">SEED-40918</span>
+        <div class="flex items-center gap-gutter-sm">
+          <button id="toggle-boxes-btn" type="button" class="px-gutter-md py-1 rounded bg-primary/10 border border-primary/25 text-primary font-mono text-mono-xs">Toggle EV Boxes</button>
+          <button id="lightbox-close" type="button" aria-label="Close lightbox" class="w-8 h-8 rounded bg-surface-elevated border border-white/10 text-text-secondary hover:text-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+      </header>
+      <div class="relative w-full aspect-video bg-canvas rounded border border-white/[0.08] overflow-hidden">
+        <img id="lightbox-img" src="https://lh3.googleusercontent.com/aida/ALJJyrA8kCdoMT83eTd5_zEjIPRzhtpKnOJjg6qF0PXj6xNJxef2fF2H0nWaIeXZLZvy_9L1-oCMWaa3FKJ7x5QgxZwih-CdrtAxEJUMtowb3JBs2NkAIjEaJpQnP2nB7koeqY7FuUs0jF-gvzp8oDzY6Xuj-Gu8l6Hn_caH-nDU_ZhXz-J_Aiy2gUN-EsOmJTOY071mUi8GlWZZDf0jTRJ08M4HxaqLhfp3EcMmM5ea0hwbFgl7TAxnV-6aC3qmsARM" alt="Expanded warehouse scene" class="w-full h-full object-cover">
+        <svg id="lightbox-svg" viewBox="0 0 640 360" class="absolute inset-0 w-full h-full pointer-events-none"></svg>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var sidebar = document.querySelector('aside');
+      var collapseBtn = document.querySelector('button[aria-label="Collapse sidebar"]');
+      if (collapseBtn && sidebar) {
+        collapseBtn.addEventListener('click', function () {
+          var collapsed = sidebar.classList.toggle('w-[68px]');
+          sidebar.classList.toggle('w-[240px]', !collapsed);
+          sidebar.querySelectorAll('nav span[data-design-text-token], .h-16 .flex-col, .border-t p, .border-t span[data-design-text-token]').forEach(function (el) {
+            el.classList.toggle('hidden', collapsed);
+          });
+        });
+      }
+
+      var manifests = [
+        { id: 'BASE', variant: 'NOMINAL', occ: 0.0, boxes: [{ id: 'EV #1', class: 'forklift_lane_zone', bbox: [195, 135, 305, 250], visible: 1.0 }], verdict: 'NOMINAL_CLEAR' },
+        { id: 'OCC', variant: 'CF-OCCLUDE', occ: 0.352, boxes: [{ id: 'EV #1', class: 'worker_ppe_vest', bbox: [330, 120, 426, 248], visible: 0.64 }, { id: 'EV #2', class: 'fire_extinguisher', bbox: [490, 140, 550, 220], visible: 0.51 }], verdict: 'VIOLATION_LANE' },
+        { id: 'LUX', variant: 'CF-LIGHT', occ: 0.12, boxes: [{ id: 'EV #1', class: 'emergency_exit_door', bbox: [440, 110, 530, 250], visible: 0.88 }], verdict: 'LOW_LUX_WARNING' },
+        { id: 'HAZ', variant: 'PROXIMITY', occ: 0.08, boxes: [{ id: 'EV #1', class: 'forklift_moving', bbox: [210, 125, 340, 245], visible: 0.96 }, { id: 'EV #2', class: 'worker_ppe_vest', bbox: [370, 140, 445, 255], visible: 0.93 }], verdict: 'PROXIMITY_ALERT' }
+      ];
+
+      var cards = document.querySelectorAll('.lg\\:col-span-8 > article');
+      var preEl = document.querySelector('aside pre');
+      var seedInput = document.querySelector('input[value="40918"]');
+
+      function renderManifest(idx) {
+        var seed = seedInput ? seedInput.value.trim() || '40918' : '40918';
+        var m = manifests[idx];
+        cards.forEach(function (c, i) {
+          c.classList.toggle('border-primary', i === idx);
+          c.classList.toggle('border-white/[0.08]', i !== idx);
+        });
+        if (preEl) {
+          preEl.textContent = JSON.stringify({
+            scene_id: 'SEED-' + seed + '-' + m.id,
+            renderer: 'blender-2.5d-ortho',
+            variant: m.variant,
+            occlusion_ratio: m.occ,
+            evidence_boxes: m.boxes,
+            safety_verdict: m.verdict
+          }, null, 2);
+        }
+      }
+
+      cards.forEach(function (card, idx) {
+        card.classList.add('cursor-pointer', 'transition-colors', 'duration-state-change');
+        card.addEventListener('click', function (e) {
+          if (e.target.closest('button')) return;
+          renderManifest(idx);
+        });
+      });
+
+      var synthBtn = document.querySelector('button[data-component-id="button-primary"]');
+      if (synthBtn && seedInput) {
+        synthBtn.addEventListener('click', function () {
+          var nextSeed = (parseInt(seedInput.value, 10) || 40918) + 1;
+          seedInput.value = String(nextSeed);
+          cards.forEach(function (c, idx) {
+            var label = c.querySelector('span[data-design-text-token="mono-sm"]');
+            if (label) label.textContent = 'SEED-' + nextSeed + '-' + manifests[idx].id;
+          });
+          renderManifest(1);
+        });
+      }
+
+      var lb = document.getElementById('scene-lightbox');
+      var lbImg = document.getElementById('lightbox-img');
+      var lbSvg = document.getElementById('lightbox-svg');
+      var lbTitle = document.getElementById('lightbox-title');
+      var lbClose = document.getElementById('lightbox-close');
+      var toggleBtn = document.getElementById('toggle-boxes-btn');
+
+      document.querySelectorAll('article button[aria-label^="Expand"]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var card = btn.closest('article');
+          var img = card.querySelector('img');
+          var svg = card.querySelector('svg');
+          var title = card.querySelector('span[data-design-text-token="mono-sm"]');
+          if (lbImg && img) lbImg.src = img.src;
+          if (lbSvg && svg) { lbSvg.innerHTML = svg.innerHTML; lbSvg.classList.remove('hidden'); }
+          if (lbTitle && title) lbTitle.textContent = title.textContent;
+          if (lb) lb.classList.remove('hidden');
+        });
+      });
+
+      if (toggleBtn && lbSvg) {
+        toggleBtn.addEventListener('click', function () { lbSvg.classList.toggle('hidden'); });
+      }
+      if (lbClose && lb) {
+        lbClose.addEventListener('click', function () { lb.classList.add('hidden'); });
+        lb.addEventListener('click', function (e) { if (e.target === lb) lb.classList.add('hidden'); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') lb.classList.add('hidden'); });
+      }
+    })();
+  </script>
+
+
+</body></html>
