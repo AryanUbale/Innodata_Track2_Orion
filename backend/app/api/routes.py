@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field
 
 from app.analytics.report_generator import generate_research_insights
 from app.core.config import get_settings
+from app.evaluators.baselines import dataset_baselines
 from app.core.security import (
     enforce_rate_limit,
     ensure_safe_identifier,
@@ -68,6 +69,7 @@ class EvalRunRequest(BaseModel):
     max_tasks: int | None = Field(default=24, ge=1, le=500)
     categories: list[TaskCategory] | None = None
     difficulties: list[DifficultyLevel] | None = None
+    blind: bool = False  # question only, no image: measures what is answerable without vision
 
 
 def _safe_load_summary(raw: str) -> dict[str, Any] | None:
@@ -222,6 +224,16 @@ def download_dataset_zip(dataset_id: str) -> FileResponse:
         filename=f"{dataset_id}.zip",
         media_type="application/zip",
     )
+
+
+@router.get("/datasets/{dataset_id}/baselines")
+def get_dataset_baselines(dataset_id: str) -> dict[str, Any]:
+    """Random-guess and leave-one-out majority-answer baselines for a dataset."""
+    ensure_safe_identifier(dataset_id, "dataset_id")
+    try:
+        return dataset_baselines(dataset_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
 @router.get("/tasks")

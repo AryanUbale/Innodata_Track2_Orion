@@ -21,11 +21,7 @@ class AdapterResponse:
     error: str | None = None
 
 
-def build_blinded_prompt(task: BenchmarkTask) -> str:
-    """Build a consistent, non-leaking evaluation prompt across all providers.
-
-    Notice: No scene_id, difficulty, category, or ground-truth hints are included.
-    """
+def _format_rule(task: BenchmarkTask) -> str:
     if task.answer_type == AnswerType.INTEGER:
         format_rule = "The 'answer' field MUST be a single integer (e.g. 0, 1, 2)."
     elif task.answer_type == AnswerType.BOOLEAN:
@@ -35,7 +31,15 @@ def build_blinded_prompt(task: BenchmarkTask) -> str:
         format_rule = f"The 'answer' field MUST be one of: {opts}."
     else:
         format_rule = "The 'answer' field MUST be a concise direct string."
+    return format_rule
 
+
+def build_blinded_prompt(task: BenchmarkTask) -> str:
+    """Build a consistent, non-leaking evaluation prompt across all providers.
+
+    Notice: No scene_id, difficulty, category, or ground-truth hints are included.
+    """
+    format_rule = _format_rule(task)
     return (
         "You are inspecting an industrial workplace safety image.\n"
         "Answer the question strictly based on what is visually observable in the image.\n"
@@ -51,6 +55,27 @@ def build_blinded_prompt(task: BenchmarkTask) -> str:
     )
 
 
+def build_blind_prompt(task: BenchmarkTask) -> str:
+    """Text-only prompt for the blind baseline: same question, no image.
+
+    The model is told there is no image and must still commit to its best guess,
+    so the run measures how much is answerable from language priors alone.
+    """
+    return (
+        "You are answering a question about an industrial workplace safety image, "
+        "but the image is NOT available to you.\n"
+        "Give your single best guess based only on the question text and what is typical "
+        "for such scenes. You must still choose an answer in the required format.\n\n"
+        f"Question: {task.question}\n\n"
+        "Respond ONLY with valid JSON in this exact format:\n"
+        "{\n"
+        '  "answer": "<your concise answer>",\n'
+        '  "reasoning": "<1 sentence on why you guessed this>"\n'
+        "}\n"
+        f"{_format_rule(task)}"
+    )
+
+
 class VisionModelAdapter(ABC):
     """Provider-independent multimodal vision adapter."""
 
@@ -63,8 +88,11 @@ class VisionModelAdapter(ABC):
     @abstractmethod
     def predict(
         self,
-        image_path: Path,
+        image_path: Path | None,
         prompt: str,
         temperature: float = 0.0,
     ) -> AdapterResponse:
-        """Send image + prompt to the model and return standardized response."""
+        """Send image + prompt to the model and return standardized response.
+
+        ``image_path=None`` sends the prompt alone (blind baseline).
+        """

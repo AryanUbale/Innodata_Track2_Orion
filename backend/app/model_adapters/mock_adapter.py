@@ -23,8 +23,9 @@ class MockDemoVisionAdapter(VisionModelAdapter):
     def __init__(self, model_name: str = "demo-baseline-v1") -> None:
         super().__init__(model_name)
 
-    def predict(self, image_path: Path, prompt: str, temperature: float = 0.0) -> AdapterResponse:
-        digest = hashlib.sha256(image_path.read_bytes()[:2048] + prompt.encode("utf-8")).hexdigest()
+    def predict(self, image_path: Path | None, prompt: str, temperature: float = 0.0) -> AdapterResponse:
+        image_bytes = image_path.read_bytes()[:2048] if image_path is not None else b""
+        digest = hashlib.sha256(image_bytes + prompt.encode("utf-8")).hexdigest()
         rng = random.Random(int(digest[:12], 16))
 
         if '"Yes" or "No"' in prompt:

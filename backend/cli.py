@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from app.analytics.report_generator import generate_research_insights
 from app.core.config import get_settings
+from app.evaluators.baselines import dataset_baselines
 from app.evaluators.runner import run_evaluation
 from app.services.dataset_factory import build_dataset
 
@@ -45,17 +46,42 @@ def cmd_evaluate(
     model: Optional[str] = typer.Option(None, help="Model name override"),
     max_tasks: Optional[int] = typer.Option(None, help="Cap number of tasks evaluated"),
     run_id: Optional[str] = typer.Option(None, help="Custom evaluation run ID"),
+    blind: bool = typer.Option(False, "--blind", help="Blind baseline: send the question WITHOUT the image"),
 ) -> None:
     """Run blinded multimodal evaluation on validated dataset tasks."""
-    rid = run_id or f"eval_{provider}_{uuid.uuid4().hex[:6]}"
+    rid = run_id or f"eval_{provider}{'_blind' if blind else ''}_{uuid.uuid4().hex[:6]}"
     summary = run_evaluation(
         run_id=rid,
         dataset_id=dataset_id,
         provider=provider,
         model_name=model,
         max_tasks=max_tasks,
+        blind=blind,
     )
     typer.echo(summary.model_dump_json(indent=2))
+
+
+@cli.command("baselines")
+def cmd_baselines(
+    dataset_id: str = typer.Option("siteguard_v1", help="Dataset ID"),
+    as_json: bool = typer.Option(False, "--json", help="Print raw JSON"),
+) -> None:
+    """Show random-guess and majority-answer baselines (no model calls)."""
+    import json
+
+    b = dataset_baselines(dataset_id)
+    if as_json:
+        typer.echo(json.dumps(b, indent=2))
+        return
+    typer.echo(f"Baselines for {dataset_id} ({b['n_tasks']} accepted tasks)\n")
+    typer.echo(f"{'category':32} {'random':>8} {'majority':>9}")
+    for cat in b["random"]["by_category"]:
+        typer.echo(f"{cat:32} {b['random']['by_category'][cat]:8.1%} {b['majority']['by_category'][cat]:9.1%}")
+    typer.echo(f"{'OVERALL':32} {b['random']['overall']:8.1%} {b['majority']['overall']:9.1%}\n")
+    typer.echo("Most skewed question templates (majority answer share):")
+    worst = sorted(b["majority"]["by_template"].items(), key=lambda kv: -kv[1]["majority_share"])
+    for tpl, info in worst[:8]:
+        typer.echo(f"  {tpl:30} n={info['n']:<4} '{info['majority_answer']}' = {info['majority_share']:.0%}")
 
 
 @cli.command("report")

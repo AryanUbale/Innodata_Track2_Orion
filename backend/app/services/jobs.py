@@ -256,7 +256,8 @@ def enqueue_evaluation(payload: dict[str, Any]) -> dict[str, Any]:
     from app.evaluators.runner import run_evaluation
 
     provider = str(payload.get("provider", "gemini"))
-    run_id = f"eval_{provider}_{uuid.uuid4().hex[:6]}"
+    blind = bool(payload.get("blind", False))
+    run_id = f"eval_{provider}{'_blind' if blind else ''}_{uuid.uuid4().hex[:6]}"
     job = create_job(
         "evaluation",
         dataset_id=str(payload["dataset_id"]),
@@ -275,6 +276,7 @@ def enqueue_evaluation(payload: dict[str, Any]) -> dict[str, Any]:
             difficulties=payload.get("difficulties"),
             max_tasks=payload.get("max_tasks"),
             progress_callback=progress,
+            blind=blind,
         )
         return {"run_id": run_id, "summary": summary.model_dump()}
 

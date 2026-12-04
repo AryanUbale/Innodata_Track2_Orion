@@ -37,6 +37,7 @@ class EvalRunConfig(BaseModel):
     difficulties: list[DifficultyLevel] | None = None
     max_tasks: int | None = None
     temperature: float = 0.0
+    blind: bool = False  # True = question only, no image (blind baseline run)
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 
@@ -87,3 +88,7 @@ class EvalRunSummary(BaseModel):
     precision_binary: float | None = None
     recall_binary: float | None = None
     f1_binary: float | None = None
+    # Non-visual baselines over the same evaluated tasks (see evaluators/baselines.py)
+    baselines: dict[str, Any] | None = None
+    lift_over_majority: float | None = None
+    lift_over_random: float | None = None

@@ -42,8 +42,10 @@ class GeminiVisionAdapter(VisionModelAdapter):
                 return round((in_tok / 1_000_000) * in_rate + (out_tok / 1_000_000) * out_rate, 6)
         return None
 
-    def predict(self, image_path: Path, prompt: str, temperature: float = 0.0) -> AdapterResponse:
-        img_bytes = image_path.read_bytes()
+    def predict(self, image_path: Path | None, prompt: str, temperature: float = 0.0) -> AdapterResponse:
+        contents: list = [prompt]
+        if image_path is not None:
+            contents = [types.Part.from_bytes(data=image_path.read_bytes(), mime_type="image/png"), prompt]
         last_err: str | None = None
 
         for attempt in range(3):
@@ -51,10 +53,7 @@ class GeminiVisionAdapter(VisionModelAdapter):
             try:
                 response = self._client.models.generate_content(
                     model=self.model_name,
-                    contents=[
-                        types.Part.from_bytes(data=img_bytes, mime_type="image/png"),
-                        prompt,
-                    ],
+                    contents=contents,
                     config=types.GenerateContentConfig(
                         temperature=temperature,
                         response_mime_type="application/json",

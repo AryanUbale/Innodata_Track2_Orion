@@ -76,6 +76,8 @@ def generate_research_insights(dataset_id: str | None = None, include_mock: bool
     else:
         for s in summaries:
             model_tag = f"{s.config.provider}/{s.config.model_name}"
+            if s.config.blind:
+                model_tag += " [BLIND: no image]"
             ci_txt = (
                 f" (95% bootstrap CI: [{s.ci_95_low:.1%}, {s.ci_95_high:.1%}])"
                 if s.ci_95_low is not None and s.ci_95_high is not None
@@ -106,6 +108,55 @@ def generate_research_insights(dataset_id: str | None = None, include_mock: bool
                     f"Complexity scaling on {model_tag}: EASY={e_acc:.1%} vs HARD={h_acc:.1%}."
                 )
 
+    # ---- Model vs non-visual baselines -------------------------------------------------
+    baseline_rows: list[dict[str, Any]] = []
+    image_runs = {}
+    for s in summaries:
+        model_tag = f"{s.config.provider}/{s.config.model_name}"
+        if not s.config.blind:
+            image_runs.setdefault((s.config.dataset_id, model_tag), s)
+        if s.baselines:
+            baseline_rows.append({
+                "run_id": s.config.run_id,
+                "model": model_tag,
+                "input": "blind (no image)" if s.config.blind else "image",
+                "n_tasks": s.evaluated_tasks,
+                "accuracy": s.overall_accuracy,
+                "random": s.baselines["random"]["overall"],
+                "majority": s.baselines["majority"]["overall"],
+                "lift_over_majority": s.lift_over_majority,
+            })
+            if not s.config.blind:
+                findings.append(
+                    f"{model_tag} scored {s.overall_accuracy:.1%} vs {s.baselines['majority']['overall']:.1%} for "
+                    f"always guessing the most common answer and {s.baselines['random']['overall']:.1%} for random "
+                    f"guessing on the same {s.evaluated_tasks} tasks (lift over majority: "
+                    f"{(s.lift_over_majority or 0) * 100:+.1f} pts)."
+                )
+
+    blind_gaps: list[dict[str, Any]] = []
+    for s in summaries:
+        if not s.config.blind:
+            continue
+        model_tag = f"{s.config.provider}/{s.config.model_name}"
+        img = image_runs.get((s.config.dataset_id, model_tag))
+        if img is None:
+            findings.append(f"{model_tag} answered {s.overall_accuracy:.1%} correctly WITHOUT seeing the image.")
+            continue
+        gap = round(img.overall_accuracy - s.overall_accuracy, 4)
+        blind_gaps.append({
+            "model": model_tag,
+            "image_run": img.config.run_id,
+            "blind_run": s.config.run_id,
+            "image_accuracy": img.overall_accuracy,
+            "blind_accuracy": s.overall_accuracy,
+            "vision_gap": gap,
+        })
+        findings.append(
+            f"Vision dependence for {model_tag}: {img.overall_accuracy:.1%} with the image vs "
+            f"{s.overall_accuracy:.1%} blind ({gap * 100:+.1f} pts attributable to seeing the image)."
+        )
+
     dataset_stats = [
         TaskQualityReport.model_validate_json(d["quality_report_json"]).model_dump()
         for d in datasets
@@ -122,6 +173,21 @@ def generate_research_insights(dataset_id: str | None = None, include_mock: bool
     ]
     for f_item in findings:
         md_lines.append(f"- {f_item}")
+    if baseline_rows:
+        md_lines.extend([
+            "",
+            "## Model vs Non-Visual Baselines",
+            "Random = expected accuracy of a uniform guess. Majority = always answering the most common "
+            "answer for that question template (leave-one-out). Both are scored on the same tasks as the model.",
+            "",
+            "| Run | Model | Input | Tasks | Accuracy | Random | Majority | Lift vs majority |",
+            "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |",
+        ])
+        for r in baseline_rows:
+            md_lines.append(
+                f"| `{r['run_id']}` | {r['model']} | {r['input']} | {r['n_tasks']} | {r['accuracy']:.1%} | "
+                f"{r['random']:.1%} | {r['majority']:.1%} | {(r['lift_over_majority'] or 0) * 100:+.1f} pts |"
+            )
     md_lines.extend(["", "## Limitations"])
     for lim in limitations:
         md_lines.append(f"- {lim}")
@@ -130,6 +196,8 @@ def generate_research_insights(dataset_id: str | None = None, include_mock: bool
         "dataset_statistics": dataset_stats,
         "evaluated_runs": [s.model_dump() for s in summaries],
         "counterfactual_sensitivity": counterfactual_breakdown,
+        "model_vs_baselines": baseline_rows,
+        "vision_gap": blind_gaps,
         "observed_findings": findings,
         "limitations": limitations,
         "markdown_report": "\n".join(md_lines),

@@ -65,6 +65,27 @@ flowchart TD
 | `occlusion_and_visibility` | Honest abstention (`"Cannot be determined"`) when evidence is hidden |
 | `multi_step_reasoning` | Joint floor-zone localization + PPE violation counting |
 
+### Non-visual baselines: proving the image is needed
+
+Every accuracy number is reported next to three reference points scored on **the same tasks** (`backend/app/evaluators/baselines.py`):
+
+| Baseline | What it is | Model calls |
+| --- | --- | --- |
+| `random` | Expected accuracy of a uniform guess (Yes/No → 50%, k choices → 1/k, integers → 1/observed range) | none |
+| `majority` | Always answer the most common answer for that question template, estimated leave-one-out so it never sees its own answer | none |
+| `blind` | The **same model** gets the question but **no image** (`--blind`) | yes |
+
+`image accuracy − blind accuracy` is the share of a model's score that actually comes from seeing the image. A task family where the blind run matches the image run is testing language priors, not vision.
+
+```powershell
+python cli.py baselines --dataset-id siteguard_v1                    # random + majority, per category and template
+python cli.py evaluate --dataset-id siteguard_v1 --provider gemini --max-tasks 300
+python cli.py evaluate --dataset-id siteguard_v1 --provider gemini --max-tasks 300 --blind
+python cli.py report --dataset-id siteguard_v1                       # adds "Model vs Non-Visual Baselines" table + vision gap
+```
+
+Each run summary also stores `baselines`, `lift_over_majority`, and `lift_over_random`. The API exposes `GET /api/datasets/{id}/baselines`, and `POST /api/evaluations/run` accepts `"blind": true`.
+
 ---
 
 ## 4. Quick Start
@@ -157,6 +178,7 @@ Expensive operations return **HTTP 202** with a durable job handle.
 | `GET` | `/api/datasets` | Dataset registry + quality reports |
 | `POST` | `/api/datasets/build` | Queue dataset synthesis → `job_id` |
 | `GET` | `/api/datasets/{id}/export` | Download a portable ZIP |
+| `GET` | `/api/datasets/{id}/baselines` | Random-guess and majority-answer baselines |
 | `GET` | `/api/tasks` | SQL-paginated task browser (`limit`, `offset`, filters, `search`) |
 | `POST` | `/api/scenes/preview` | Render a single deterministic scene |
 | `GET` | `/api/evaluations` | Completed run summaries |

@@ -23,8 +23,11 @@ class OpenAIVisionAdapter(VisionModelAdapter):
         if not self._api_key:
             raise ValueError("OPENAI_API_KEY is not configured in environment variables.")
 
-    def predict(self, image_path: Path, prompt: str, temperature: float = 0.0) -> AdapterResponse:
-        b64 = base64.b64encode(image_path.read_bytes()).decode("ascii")
+    def predict(self, image_path: Path | None, prompt: str, temperature: float = 0.0) -> AdapterResponse:
+        content: list[dict] = [{"type": "text", "text": prompt}]
+        if image_path is not None:
+            b64 = base64.b64encode(image_path.read_bytes()).decode("ascii")
+            content.append({"type": "image_url", "image_url": {"url": f"data:image/png;base64,{b64}"}})
         payload = {
             "model": self.model_name,
             "temperature": temperature,
@@ -32,10 +35,7 @@ class OpenAIVisionAdapter(VisionModelAdapter):
             "messages": [
                 {
                     "role": "user",
-                    "content": [
-                        {"type": "text", "text": prompt},
-                        {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{b64}"}},
-                    ],
+                    "content": content,
                 }
             ],
         }
@@ -75,8 +75,12 @@ class AnthropicVisionAdapter(VisionModelAdapter):
         if not self._api_key:
             raise ValueError("ANTHROPIC_API_KEY is not configured in environment variables.")
 
-    def predict(self, image_path: Path, prompt: str, temperature: float = 0.0) -> AdapterResponse:
-        b64 = base64.b64encode(image_path.read_bytes()).decode("ascii")
+    def predict(self, image_path: Path | None, prompt: str, temperature: float = 0.0) -> AdapterResponse:
+        content: list[dict] = []
+        if image_path is not None:
+            b64 = base64.b64encode(image_path.read_bytes()).decode("ascii")
+            content.append({"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": b64}})
+        content.append({"type": "text", "text": prompt})
         payload = {
             "model": self.model_name,
             "max_tokens": 350,
@@ -84,10 +88,7 @@ class AnthropicVisionAdapter(VisionModelAdapter):
             "messages": [
                 {
                     "role": "user",
-                    "content": [
-                        {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": b64}},
-                        {"type": "text", "text": prompt},
-                    ],
+                    "content": content,
                 }
             ],
         }

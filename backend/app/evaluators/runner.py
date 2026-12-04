@@ -12,7 +12,8 @@ from typing import Any, Callable
 from app.core.config import get_settings
 from app.core.logging import get_logger
 from app.database.db import get_conn, init_db
-from app.model_adapters.base import VisionModelAdapter, build_blinded_prompt
+from app.evaluators.baselines import compute_baselines
+from app.model_adapters.base import VisionModelAdapter, build_blind_prompt, build_blinded_prompt
 from app.model_adapters.gemini_adapter import GeminiVisionAdapter
 from app.model_adapters.mock_adapter import MockDemoVisionAdapter
 from app.model_adapters.openai_anthropic import AnthropicVisionAdapter, OpenAIVisionAdapter
@@ -187,8 +188,14 @@ def run_evaluation(
     max_tasks: int | None = None,
     temperature: float = 0.0,
     progress_callback: Callable[[float, str], None] | None = None,
+    blind: bool = False,
 ) -> EvalRunSummary:
-    """Execute a blinded evaluation run against verified benchmark tasks."""
+    """Execute a blinded evaluation run against verified benchmark tasks.
+
+    With ``blind=True`` the model gets the question but no image. Comparing a
+    blind run with an image run of the same model shows how much of the score
+    really depends on seeing the image.
+    """
     init_db()
     settings = get_settings()
     adapter = get_adapter(provider, model_name)
@@ -212,6 +219,7 @@ def run_evaluation(
     }
 
     tasks = [BenchmarkTask.model_validate_json(r["task_json"]) for r in task_rows]
+    baseline_pool = list(tasks)
     if categories:
         cat_set = set(categories)
         tasks = [t for t in tasks if t.category in cat_set]
@@ -249,6 +257,7 @@ def run_evaluation(
         difficulties=difficulties,
         max_tasks=max_tasks,
         temperature=temperature,
+        blind=blind,
     )
 
     images_dir = settings.data_dir / "generated" / dataset_id / "images"
@@ -259,11 +268,12 @@ def run_evaluation(
         if progress_callback is not None:
             progress_callback(0.03 + 0.92 * (processed / max(1, total_tasks)), message)
 
-    report(0, f"Evaluating {total_tasks} verified tasks with {adapter.model_name}…")
+    mode = "BLIND (no image)" if blind else "image"
+    report(0, f"Evaluating {total_tasks} verified tasks with {adapter.model_name} [{mode}]…")
 
     for idx, task in enumerate(tasks, start=1):
-        img_path = images_dir / task.image_filename
-        prompt = build_blinded_prompt(task)
+        img_path = None if blind else images_dir / task.image_filename
+        prompt = build_blind_prompt(task) if blind else build_blinded_prompt(task)
         resp = adapter.predict(img_path, prompt, temperature=temperature)
 
         scene = scene_map.get(task.scene_id)
@@ -317,8 +327,24 @@ def run_evaluation(
     if progress_callback is not None:
         progress_callback(0.97, "Computing stratified metrics and confidence intervals…")
     summary = compute_run_summary(config, predictions)
+    attach_baselines(summary, baseline_pool, predictions)
     _persist_eval_run(summary, predictions)
     return summary
+
+
+def attach_baselines(
+    summary: EvalRunSummary,
+    pool: list[BenchmarkTask],
+    predictions: list[TaskPredictionRecord],
+) -> None:
+    """Score random/majority baselines on exactly the tasks the model answered."""
+    scored_ids = [p.task_id for p in predictions if p.api_error is None]
+    if not scored_ids:
+        return
+    base = compute_baselines(pool, scored_ids)
+    summary.baselines = base
+    summary.lift_over_majority = round(summary.overall_accuracy - base["majority"]["overall"], 4)
+    summary.lift_over_random = round(summary.overall_accuracy - base["random"]["overall"], 4)
 
 
 def compute_run_summary(config: EvalRunConfig, predictions: list[TaskPredictionRecord]) -> EvalRunSummary:
