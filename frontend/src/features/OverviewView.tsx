@@ -45,11 +45,15 @@ export function OverviewView({ data, onNavigate, onInspectRun }: OverviewViewPro
   const categoryRows = Object.entries(data.category_distribution)
     .sort((a, b) => b[1] - a[1])
     .map(([k, v], idx) => ({
-      label: k,
+      label: k.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()),
       value: v,
-      color: "#0071E3",
+      color: "#5B3DF5",
       opacity: Math.max(0.55, 1 - idx * 0.05),
     }));
+
+  const bestRun = data.recent_experiments
+    .filter((r) => !r.config.is_mock && !r.config.blind && !r.config.perturbation && r.evaluated_tasks > 0)
+    .sort((a, b) => b.overall_accuracy - a.overall_accuracy)[0];
 
   const easyCount = data.difficulty_distribution["easy"] ?? 0;
   const medCount = data.difficulty_distribution["medium"] ?? 0;
@@ -57,66 +61,89 @@ export function OverviewView({ data, onNavigate, onInspectRun }: OverviewViewPro
 
   return (
     <div className="flex flex-col gap-6">
-      {/* 1. Executive KPI Strip */}
-      <section aria-label="Executive benchmark telemetry" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <article className="lab-surface rounded-[18px] p-6 flex flex-col justify-between gap-3">
-          <div className="flex items-center justify-between">
-            <span className="text-[12px] font-semibold text-[var(--text-secondary)]">
-              Generated scenes
-            </span>
-            <Layers className="h-4 w-4 text-[var(--text-muted)]" />
+      {/* 1. Bento: headline numbers */}
+      <section aria-label="Benchmark at a glance" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4">
+        {/* Hero: verified tasks */}
+        <article className="ink-surface relative overflow-hidden rounded-[26px] p-7 sm:col-span-2 lg:col-span-6 lg:row-span-2 flex flex-col justify-between min-h-[300px]">
+          <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[var(--lime)] opacity-20 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-20 left-24 h-56 w-56 rounded-full bg-[var(--red)] opacity-20 blur-3xl" />
+          <div className="relative flex items-center justify-between">
+            <span className="eyebrow text-[var(--lime)]">Verified benchmark</span>
+            <ShieldCheck className="h-5 w-5 text-[var(--lime)]" />
           </div>
-          <span className="text-[40px] leading-[44px] font-semibold tracking-[-0.03em] text-[var(--text-primary)] tabular-nums">
-            {data.total_scenes}
-          </span>
-          <p className="text-xs text-[var(--text-muted)]">
-            {data.total_datasets} dataset{data.total_datasets === 1 ? "" : "s"} in SQLite registry
-          </p>
+          <div className="relative">
+            <div className="font-display text-[88px] sm:text-[112px] leading-[0.9] font-extrabold tracking-[-0.05em] text-[var(--lime)] tabular-nums">
+              {data.total_valid_tasks.toLocaleString()}
+            </div>
+            <p className="mt-3 max-w-md text-[17px] leading-snug text-[var(--text-strong)]">
+              questions with answers proven by an independent checker, never by the model being tested.
+            </p>
+          </div>
+          <div className="relative flex flex-wrap gap-2">
+            <span className="rounded-full bg-[var(--fill-strong)] px-3 py-1 text-[13px] text-[var(--text-primary)]">{yieldPct}% accepted</span>
+            <span className="rounded-full bg-[var(--fill-strong)] px-3 py-1 text-[13px] text-[var(--text-primary)]">{totalRejected} rejected</span>
+            <span className="rounded-full bg-[var(--fill-strong)] px-3 py-1 text-[13px] text-[var(--text-primary)]">{totalGenerated} generated</span>
+          </div>
         </article>
 
-        <article className="lab-surface rounded-[18px] p-6 flex flex-col justify-between gap-3">
+        {/* Lime: scenes */}
+        <article className="relative overflow-hidden rounded-[26px] bg-[var(--lime)] p-6 lg:col-span-3 flex flex-col justify-between min-h-[142px] text-[#111113]">
           <div className="flex items-center justify-between">
-            <span className="text-[12px] font-semibold text-[var(--text-secondary)]">
-              Verified benchmark tasks
-            </span>
-            <ShieldCheck className="h-4 w-4 text-[var(--green-text)]" />
+            <span className="eyebrow">Generated scenes</span>
+            <Layers className="h-4 w-4" />
           </div>
-          <span className="text-[40px] leading-[44px] font-semibold tracking-[-0.03em] text-[var(--green-text)] tabular-nums">
-            {data.total_valid_tasks.toLocaleString()}
-          </span>
-          <p className="text-xs text-[var(--text-muted)]">
-            {yieldPct}% accepted • {totalRejected} rejected by validator
-          </p>
+          <div>
+            <div className="font-display text-[52px] leading-none font-extrabold tracking-[-0.04em] tabular-nums">{data.total_scenes}</div>
+            <p className="mt-1 text-[13px] opacity-75">
+              across {data.total_datasets} dataset{data.total_datasets === 1 ? "" : "s"}
+            </p>
+          </div>
         </article>
 
-        <article className="lab-surface rounded-[18px] p-6 flex flex-col justify-between gap-3">
+        {/* Pink: best accuracy */}
+        <article className="relative overflow-hidden rounded-[26px] bg-[var(--red)] p-6 lg:col-span-3 flex flex-col justify-between min-h-[142px] text-white">
           <div className="flex items-center justify-between">
-            <span className="text-[12px] font-semibold text-[var(--text-secondary)]">
-              Evaluated frontier models
-            </span>
-            <Cpu className="h-4 w-4 text-[var(--blue)]" />
+            <span className="eyebrow">Best model accuracy</span>
+            <Cpu className="h-4 w-4" />
           </div>
-          <span className="text-[40px] leading-[44px] font-semibold tracking-[-0.03em] text-[var(--blue)] tabular-nums">
-            {data.evaluated_models_real > 0 ? data.evaluated_models_real : "Not evaluated"}
-          </span>
-          <p className="text-xs text-[var(--text-muted)]">Live blinded API evaluations</p>
+          <div>
+            <div className="font-display text-[52px] leading-none font-extrabold tracking-[-0.04em] tabular-nums">
+              {bestRun ? `${(bestRun.overall_accuracy * 100).toFixed(1)}%` : "—"}
+            </div>
+            <p className="mt-1 truncate text-[13px] opacity-90">
+              {bestRun ? bestRun.config.model_name : "No live runs yet"}
+            </p>
+          </div>
         </article>
 
-        <article className="lab-surface rounded-[18px] p-6 flex flex-col justify-between gap-3">
+        {/* Paper: models */}
+        <article className="lab-surface relative overflow-hidden rounded-[26px] p-6 lg:col-span-3 flex flex-col justify-between min-h-[142px]">
           <div className="flex items-center justify-between">
-            <span className="text-[12px] font-semibold text-[var(--text-secondary)]">
-              Completed experiments
-            </span>
+            <span className="eyebrow text-[var(--text-muted)]">Frontier models</span>
+            <span className="h-2.5 w-2.5 rounded-full bg-[var(--blue)] shadow-[0_0_12px_var(--blue)]" />
+          </div>
+          <div>
+            <div className="font-display text-[52px] leading-none font-extrabold tracking-[-0.04em] text-[var(--blue)] tabular-nums">
+              {data.evaluated_models_real}
+            </div>
+            <p className="mt-1 text-[13px] text-[var(--text-secondary)]">evaluated blind, live API</p>
+          </div>
+        </article>
+
+        {/* Outline: experiments */}
+        <article className="relative overflow-hidden rounded-[26px] border-2 border-dashed border-[var(--hairline-strong)] p-6 lg:col-span-3 flex flex-col justify-between min-h-[142px]">
+          <div className="flex items-center justify-between">
+            <span className="eyebrow text-[var(--text-muted)]">Experiments</span>
             <Database className="h-4 w-4 text-[var(--text-muted)]" />
           </div>
-          <span className="text-[40px] leading-[44px] font-semibold tracking-[-0.03em] text-[var(--text-primary)] tabular-nums">
-            {data.completed_experiments_real}
-          </span>
-          <p className="text-xs text-[var(--text-muted)]">
-            {data.completed_experiments_mock > 0
-              ? `+ ${data.completed_experiments_mock} isolated demo run(s)`
-              : "No demo runs mixed"}
-          </p>
+          <div>
+            <div className="font-display text-[52px] leading-none font-extrabold tracking-[-0.04em] text-[var(--text-primary)] tabular-nums">
+              {data.completed_experiments_real}
+            </div>
+            <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
+              {data.completed_experiments_mock > 0 ? `+ ${data.completed_experiments_mock} demo run(s)` : "image · blind · CCTV"}
+            </p>
+          </div>
         </article>
       </section>
 
@@ -157,9 +184,9 @@ export function OverviewView({ data, onNavigate, onInspectRun }: OverviewViewPro
             <SegmentedProportionBar
               ariaLabel="Difficulty stratification proportion bar"
               segments={[
-                { label: "Easy", value: easyCount, color: "#34C759" },
-                { label: "Medium", value: medCount, color: "#FF9F0A" },
-                { label: "Hard", value: hardCount, color: "#FF3B30" },
+                { label: "Easy", value: easyCount, color: "#22D36B" },
+                { label: "Medium", value: medCount, color: "#FF7A1A" },
+                { label: "Hard", value: hardCount, color: "#FF2E88" },
               ]}
             />
 
@@ -204,8 +231,8 @@ export function OverviewView({ data, onNavigate, onInspectRun }: OverviewViewPro
             <SegmentedProportionBar
               ariaLabel="Validation funnel accepted vs rejected bar"
               segments={[
-                { label: "Accepted", value: totalAccepted, color: "#34C759" },
-                { label: "Rejected", value: totalRejected, color: "#FF3B30" },
+                { label: "Accepted", value: totalAccepted, color: "#22D36B" },
+                { label: "Rejected", value: totalRejected, color: "#FF2E88" },
               ]}
             />
 

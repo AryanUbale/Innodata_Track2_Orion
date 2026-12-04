@@ -18,7 +18,7 @@ const PAD_MAP = {
 export function LabCard({ children, className = "", padding = "md" }: LabCardProps) {
   return (
     <div
-      className={`rounded-[18px] bg-[var(--bg-2)] shadow-[var(--shadow-card)] ring-1 ring-black/[0.03] transition-shadow duration-300 ${PAD_MAP[padding]} ${className}`}
+      className={`rounded-[22px] bg-[var(--bg-2)] shadow-[var(--shadow-card)] ring-1 ring-black/[0.03] transition-shadow duration-300 ${PAD_MAP[padding]} ${className}`}
     >
       {children}
     </div>
@@ -36,7 +36,7 @@ export function SectionHeader({ title, subtitle, action, className = "" }: Secti
   return (
     <div className={`flex flex-wrap items-center justify-between gap-3 ${className}`}>
       <div>
-        <h2 className="text-[17px] font-semibold tracking-tight text-[var(--text-primary)]">{title}</h2>
+        <h2 className="text-[20px] font-bold text-[var(--text-primary)]">{title}</h2>
         {subtitle && <p className="mt-0.5 text-[13px] text-[var(--text-secondary)]">{subtitle}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}

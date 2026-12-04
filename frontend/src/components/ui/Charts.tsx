@@ -67,8 +67,8 @@ export function HorizontalSvgBarChart({
               x={labelEnd}
               y={y + 13}
               textAnchor="end"
-              fill={isHovered ? "#1D1D1F" : "#6E6E73"}
-              fontFamily="-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif"
+              fill={isHovered ? "#111113" : "#5F5E66"}
+              fontFamily="-apple-system, BlinkMacSystemFont, Instrument Sans, sans-serif"
               fontSize="11"
             >
               {row.label.length > 26 ? `${row.label.slice(0, 24)}…` : row.label}
@@ -79,7 +79,7 @@ export function HorizontalSvgBarChart({
               width={width}
               height={16}
               rx={2}
-              fill={row.color ?? "#0071E3"}
+              fill={row.color ?? "#5B3DF5"}
               fillOpacity={isHovered ? 1 : row.opacity ?? 0.86}
               style={{ transition: "width 220ms cubic-bezier(0.2,0,0,1), fill-opacity 120ms ease" }}
             />
@@ -87,8 +87,8 @@ export function HorizontalSvgBarChart({
               x={barStart + width + 8}
               y={y + 13}
               textAnchor="start"
-              fill="#1D1D1F"
-              fontFamily="-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif"
+              fill="#111113"
+              fontFamily="-apple-system, BlinkMacSystemFont, Instrument Sans, sans-serif"
               fontSize="11"
               fontWeight="600"
             >
@@ -201,8 +201,8 @@ export function GroupedAccuracySvgChart({
                 x={leftPad - 8}
                 y={y + 3}
                 textAnchor="end"
-                fill="#86868B"
-                fontFamily="-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif"
+                fill="#8A8892"
+                fontFamily="-apple-system, BlinkMacSystemFont, Instrument Sans, sans-serif"
                 fontSize="10"
               >
                 {Math.round(tick * 100)}%
@@ -245,8 +245,8 @@ export function GroupedAccuracySvgChart({
                 x={groupCenter}
                 y={bottomY + 18}
                 textAnchor="middle"
-                fill="#6E6E73"
-                fontFamily="-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif"
+                fill="#5F5E66"
+                fontFamily="-apple-system, BlinkMacSystemFont, Instrument Sans, sans-serif"
                 fontSize="10"
               >
                 {shortLabel(cat)}
@@ -310,8 +310,8 @@ export function LatencyAccuracyScatterChart({ points }: { points: ScatterPoint[]
               x={left - 8}
               y={y + 3}
               textAnchor="end"
-              fill="#86868B"
-              fontFamily="-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif"
+              fill="#8A8892"
+              fontFamily="-apple-system, BlinkMacSystemFont, Instrument Sans, sans-serif"
               fontSize="10"
             >
               {Math.round(tick * 100)}%
@@ -329,8 +329,8 @@ export function LatencyAccuracyScatterChart({ points }: { points: ScatterPoint[]
             x={x}
             y={bottom + 18}
             textAnchor="middle"
-            fill="#86868B"
-            fontFamily="-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif"
+            fill="#8A8892"
+            fontFamily="-apple-system, BlinkMacSystemFont, Instrument Sans, sans-serif"
             fontSize="10"
           >
             {latVal >= 1000 ? `${(latVal / 1000).toFixed(1)}s` : `${latVal}ms`}
@@ -351,7 +351,7 @@ export function LatencyAccuracyScatterChart({ points }: { points: ScatterPoint[]
               y={labelY}
               textAnchor={anchor}
               fill={p.color}
-              fontFamily="-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif"
+              fontFamily="-apple-system, BlinkMacSystemFont, Instrument Sans, sans-serif"
               fontSize="10"
             >
               {`${p.label} (${(p.accuracy * 100).toFixed(1)}%)`}
@@ -387,10 +387,10 @@ export function CounterfactualSlopeSvgChart({ series }: { series: SlopeSeries[] 
       <line x1="130" y1="26" x2="130" y2="196" stroke="rgba(0, 0, 0, 0.14)" strokeWidth="1" />
       <line x1="450" y1="26" x2="450" y2="196" stroke="rgba(0, 0, 0, 0.14)" strokeWidth="1" />
 
-      <text x="130" y="216" textAnchor="middle" fill="#6E6E73" fontFamily="-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif" fontSize="11">
+      <text x="130" y="216" textAnchor="middle" fill="#5F5E66" fontFamily="-apple-system, BlinkMacSystemFont, Instrument Sans, sans-serif" fontSize="11">
         Base scene
       </text>
-      <text x="450" y="216" textAnchor="middle" fill="#AF52DE" fontFamily="-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif" fontSize="11">
+      <text x="450" y="216" textAnchor="middle" fill="#A35CFF" fontFamily="-apple-system, BlinkMacSystemFont, Instrument Sans, sans-serif" fontSize="11">
         Occluded
       </text>
 
@@ -409,7 +409,7 @@ export function CounterfactualSlopeSvgChart({ series }: { series: SlopeSeries[] 
               y={y1 + 4 + idx * 2}
               textAnchor="end"
               fill={s.color}
-              fontFamily="-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif"
+              fontFamily="-apple-system, BlinkMacSystemFont, Instrument Sans, sans-serif"
               fontSize="10"
             >
               {`${(s.base * 100).toFixed(1)}%`}
@@ -419,7 +419,7 @@ export function CounterfactualSlopeSvgChart({ series }: { series: SlopeSeries[] 
               y={y2 + 4}
               textAnchor="start"
               fill={s.color}
-              fontFamily="-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif"
+              fontFamily="-apple-system, BlinkMacSystemFont, Instrument Sans, sans-serif"
               fontSize="10"
             >
               {`${(s.occluded * 100).toFixed(1)}% (${sign}${delta}%) • ${s.runId.slice(0, 16)}`}

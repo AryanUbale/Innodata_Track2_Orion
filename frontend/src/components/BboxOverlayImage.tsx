@@ -76,8 +76,8 @@ export function BboxOverlayImage({
                 width={bw}
                 height={bh}
                 rx={4}
-                fill={isHot ? "rgba(0, 113, 227, 0.18)" : "rgba(0, 113, 227, 0.08)"}
-                stroke="#0071E3"
+                fill={isHot ? "rgba(91, 61, 245, 0.18)" : "rgba(91, 61, 245, 0.08)"}
+                stroke="#5B3DF5"
                 strokeWidth={isHot ? 3.5 : 2.5}
                 strokeDasharray={isHot ? undefined : "8 5"}
               />
@@ -88,16 +88,16 @@ export function BboxOverlayImage({
                 height={20}
                 rx={3}
                 fill="#FFFFFF"
-                stroke="#0071E3"
+                stroke="#5B3DF5"
                 strokeWidth={1.2}
               />
               <text
                 x={x1 + tagW / 2}
                 y={tagY + 14}
                 textAnchor="middle"
-                fill="#0071E3"
+                fill="#5B3DF5"
                 fontSize="12"
-                fontFamily="-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif"
+                fontFamily="-apple-system, BlinkMacSystemFont, Instrument Sans, sans-serif"
                 fontWeight="600"
               >
                 {tagText}

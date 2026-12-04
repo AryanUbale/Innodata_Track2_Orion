@@ -65,6 +65,8 @@ export interface EvalRunSummary {
     provider: string;
     model_name: string;
     is_mock: boolean;
+    blind?: boolean;
+    perturbation?: string | null;
     created_at: string;
   };
   status: string;

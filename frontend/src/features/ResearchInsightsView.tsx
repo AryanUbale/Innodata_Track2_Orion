@@ -16,7 +16,7 @@ import {
 import { api } from "@/services/api";
 import { InsightsData } from "@/types/siteguard";
 
-const SLOPE_COLORS = ["#0071E3", "#AF52DE", "#34C759", "#FF9F0A"];
+const SLOPE_COLORS = ["#5B3DF5", "#A35CFF", "#22D36B", "#FF7A1A"];
 
 export function ResearchInsightsView() {
   const { notify } = useToast();
@@ -110,7 +110,7 @@ export function ResearchInsightsView() {
         .map(([k, v]) => ({
           label: k,
           value: v,
-          color: "#FF3B30",
+          color: "#FF2E88",
         }))
     : [];
 

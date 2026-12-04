@@ -13,7 +13,7 @@ import {
 } from "@/components/ui";
 import { EvalRunSummary } from "@/types/siteguard";
 
-const MODEL_COLORS = ["#34C759", "#0071E3", "#AF52DE", "#FF9F0A"];
+const MODEL_COLORS = ["#22D36B", "#5B3DF5", "#A35CFF", "#FF7A1A"];
 
 export function ModelComparisonView({
   runs,
@@ -227,7 +227,7 @@ export function ModelComparisonView({
                         label: k.toUpperCase(),
                         value: v,
                         displayValue: `${(v * 100).toFixed(1)}%`,
-                        color: k === "hard" ? "#FF3B30" : k === "medium" ? "#FF9F0A" : "#34C759",
+                        color: k === "hard" ? "#FF2E88" : k === "medium" ? "#FF7A1A" : "#22D36B",
                       }))}
                     />
                   </div>
@@ -241,7 +241,7 @@ export function ModelComparisonView({
                         label: k,
                         value: v,
                         displayValue: `${(v * 100).toFixed(1)}%`,
-                        color: k.includes("clear") ? "#34C759" : "#FF9F0A",
+                        color: k.includes("clear") ? "#22D36B" : "#FF7A1A",
                       }))}
                     />
                   </div>
@@ -255,7 +255,7 @@ export function ModelComparisonView({
                         label: k,
                         value: v,
                         displayValue: `${(v * 100).toFixed(1)}%`,
-                        color: "#0071E3",
+                        color: "#5B3DF5",
                       }))}
                     />
                   </div>
@@ -275,7 +275,7 @@ export function ModelComparisonView({
                     .map(([k, v]) => ({
                       label: k,
                       value: v,
-                      color: k === "api_error" ? "#FF9F0A" : "#FF3B30",
+                      color: k === "api_error" ? "#FF7A1A" : "#FF2E88",
                     }))}
                 />
               </LabCard>

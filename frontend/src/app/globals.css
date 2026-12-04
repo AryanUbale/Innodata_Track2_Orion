@@ -2,50 +2,55 @@
 
 /* Apple style: numbers and IDs use the system font with tabular figures, not a code font */
 @theme {
-  --font-mono: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-sans-ui), -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
 }
 
 /*
- * SiteGuard design tokens: an Apple-style light theme.
- * Neutral greys from macOS/iOS, the system accent colours, generous radii,
- * soft layered shadows and frosted-glass chrome.
+ * SiteGuard design tokens: "site at night".
+ * Warm off-white paper, ink-black chrome, and neon signal colours taken from
+ * safety gear: hi-vis lime, hazard pink, electric violet, beacon orange.
  */
 :root {
   color-scheme: light;
 
   /* Surfaces */
-  --bg-0: #f5f5f7;            /* page */
-  --bg-1: #f5f5f7;            /* wells inside cards */
-  --bg-2: #ffffff;            /* cards */
-  --bg-3: #ececf0;            /* raised controls, hover */
-  --glass: rgba(255, 255, 255, 0.72);
-  --fill: rgba(0, 0, 0, 0.04);
-  --fill-strong: rgba(0, 0, 0, 0.08);
-  --hairline: rgba(0, 0, 0, 0.08);
-  --hairline-strong: rgba(0, 0, 0, 0.14);
+  --bg-0: #f4f2ec;            /* page: warm paper */
+  --bg-1: #efece4;            /* wells inside cards */
+  --bg-2: #fffdf8;            /* cards */
+  --bg-3: #e7e3d9;            /* raised controls, hover */
+  --ink: #111113;             /* sidebar, hero blocks */
+  --ink-2: #1c1c20;
+  --glass: rgba(244, 242, 236, 0.8);
+  --fill: rgba(17, 17, 19, 0.045);
+  --fill-strong: rgba(17, 17, 19, 0.085);
+  --hairline: rgba(17, 17, 19, 0.09);
+  --hairline-strong: rgba(17, 17, 19, 0.16);
 
   /* Text */
-  --text-primary: #1d1d1f;
-  --text-strong: #3a3a3c;
-  --text-secondary: #6e6e73;
-  --text-muted: #86868b;
+  --text-primary: #111113;
+  --text-strong: #2b2b2e;
+  --text-secondary: #5f5e66;
+  --text-muted: #8a8892;
 
-  /* System accents (fills) and AA-contrast text variants */
-  --blue: #0071e3;
-  --blue-hover: #0077ed;
-  --green: #34c759;
-  --green-text: #1f8a3b;
-  --orange: #ff9f0a;
-  --orange-text: #b35c00;
-  --red: #ff3b30;
-  --red-text: #d70015;
-  --purple: #af52de;
-  --purple-text: #8944ab;
+  /* Neon signal colours (fills) + AA text variants on paper */
+  --lime: #c6ff3d;            /* hi-vis: always dark text on it */
+  --blue: #5b3df5;            /* primary accent: electric violet */
+  --blue-hover: #4a2ee0;
+  --green: #22d36b;
+  --green-text: #0f7a3a;
+  --orange: #ff7a1a;
+  --orange-text: #b04800;
+  --red: #ff2e88;             /* hazard pink */
+  --red-text: #c80063;
+  --purple: #a35cff;
+  --purple-text: #7a2fd6;
+  --pink-soft: #ffd6ea;
+  --lime-soft: #efffc4;
 
   /* Elevation */
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.04);
-  --shadow-hover: 0 2px 4px rgba(0, 0, 0, 0.05), 0 12px 32px rgba(0, 0, 0, 0.08);
-  --shadow-modal: 0 24px 80px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(0, 0, 0, 0.05);
+  --shadow-card: 0 1px 0 rgba(17, 17, 19, 0.04), 0 8px 24px -12px rgba(17, 17, 19, 0.12);
+  --shadow-hover: 0 1px 0 rgba(17, 17, 19, 0.05), 0 18px 40px -16px rgba(17, 17, 19, 0.22);
+  --shadow-modal: 0 30px 90px rgba(17, 17, 19, 0.3), 0 0 0 1px rgba(17, 17, 19, 0.06);
 
   /* Legacy names still referenced in a few components */
   --border-hairline: var(--hairline);
@@ -66,14 +71,27 @@ html {
 body {
   background-color: var(--bg-0);
   color: var(--text-primary);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", var(--font-inter),
-    "Helvetica Neue", Arial, sans-serif;
-  letter-spacing: -0.01em;
-  font-feature-settings: "cv11", "ss01";
+  font-family: var(--font-sans-ui), -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: -0.005em;
 }
 
-h1, h2, h3 {
-  letter-spacing: -0.022em;
+h1, h2, h3, .font-display {
+  font-family: var(--font-display), var(--font-sans-ui), sans-serif;
+  letter-spacing: -0.03em;
+}
+
+/* Small mono "eyebrow" labels, like markings on site equipment */
+.eyebrow {
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Hazard-tape stripe */
+.hazard-tape {
+  background: repeating-linear-gradient(-45deg, var(--lime) 0 10px, var(--ink) 10px 20px);
 }
 
 .font-mono {
@@ -168,7 +186,7 @@ pre {
 .lab-select:focus {
   outline: none;
   border-color: var(--blue);
-  box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.18);
+  box-shadow: 0 0 0 4px rgba(91, 61, 245, 0.18);
 }
 
 :focus-visible {
@@ -178,4 +196,18 @@ pre {
 
 button:disabled {
   cursor: not-allowed;
+}
+
+/* Ink chrome: re-maps the text/fill tokens so components inside read on black */
+.ink-surface {
+  background-color: var(--ink);
+  color: #f4f2ec;
+  --text-primary: #f4f2ec;
+  --text-strong: #e4e1d8;
+  --text-secondary: #a9a7af;
+  --text-muted: #7d7b85;
+  --fill: rgba(255, 255, 255, 0.06);
+  --fill-strong: rgba(255, 255, 255, 0.1);
+  --hairline: rgba(255, 255, 255, 0.09);
+  --hairline-strong: rgba(255, 255, 255, 0.16);
 }

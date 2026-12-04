@@ -68,13 +68,13 @@ export function AppShell({
       <div>
         <div className="h-[68px] px-4 flex items-center justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="h-9 w-9 shrink-0 rounded-[10px] bg-gradient-to-b from-[#2f8cff] to-[#0062d6] shadow-[0_2px_6px_rgba(0,113,227,0.35)] flex items-center justify-center">
-              <ShieldCheck className="h-[18px] w-[18px] text-white" strokeWidth={2.25} />
+            <div className="h-9 w-9 shrink-0 rounded-[10px] bg-[var(--lime)] shadow-[0_0_24px_rgba(198,255,61,0.35)] flex items-center justify-center">
+              <ShieldCheck className="h-[18px] w-[18px] text-[#111113]" strokeWidth={2.5} />
             </div>
             {(!collapsed || isMobile) && (
               <div className="min-w-0">
-                <div className="text-[15px] font-semibold tracking-tight text-[var(--text-primary)] truncate">SiteGuard</div>
-                <div className="text-[12px] text-[var(--text-muted)] truncate">Benchmark Lab</div>
+                <div className="font-display text-[18px] font-bold leading-none text-[var(--text-primary)] truncate">SiteGuard</div>
+                <div className="eyebrow mt-1 text-[var(--lime)] truncate">Benchmark Lab</div>
               </div>
             )}
           </div>
@@ -106,7 +106,7 @@ export function AppShell({
             return (
               <div key={group} className="flex flex-col gap-1">
                 {(!collapsed || isMobile) && (
-                  <div className="px-3 pb-1 text-[11px] font-semibold text-[var(--text-muted)]">
+                  <div className="eyebrow px-3 pb-1.5 text-[var(--text-muted)]">
                     {group}
                   </div>
                 )}
@@ -121,11 +121,11 @@ export function AppShell({
                       title={collapsed && !isMobile ? item.label : undefined}
                       className={`group relative w-full flex items-center gap-3 rounded-[10px] px-3 py-2 text-[14px] transition-colors duration-150 ${
                         active
-                          ? "bg-[var(--blue)]/10 text-[var(--blue)] font-semibold"
+                          ? "bg-[var(--lime)] text-[#111113] font-semibold shadow-[0_0_20px_rgba(198,255,61,0.25)]"
                           : "text-[var(--text-strong)] font-medium hover:bg-[var(--fill-strong)]"
                       }`}
                     >
-                                            <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? "text-[var(--blue)]" : "text-[var(--text-secondary)]"}`} strokeWidth={active ? 2.25 : 1.75} />
+                                            <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? "text-[#111113]" : "text-[var(--text-secondary)]"}`} strokeWidth={active ? 2.25 : 1.75} />
                       {(!collapsed || isMobile) && <span className="truncate">{item.label}</span>}
                     </button>
                   );
@@ -136,11 +136,12 @@ export function AppShell({
         </nav>
       </div>
 
-      <div className="m-3 rounded-[14px] bg-[var(--fill)] p-3 flex flex-col gap-1">
+      <div className="m-3 rounded-[14px] bg-[var(--fill)] p-3 flex flex-col gap-1 relative overflow-hidden">
+        <div className="hazard-tape absolute inset-x-0 top-0 h-1 opacity-80" />
         <div className="flex items-center gap-2">
           <span
             className={`h-2 w-2 shrink-0 rounded-full ${
-              apiOnline ? "bg-[var(--green)]" : "bg-[var(--red)]"
+              apiOnline ? "bg-[var(--lime)] shadow-[0_0_10px_var(--lime)]" : "bg-[var(--red)]"
             }`}
           />
           {(!collapsed || isMobile) && (
@@ -186,7 +187,7 @@ export function AppShell({
       {mobileOpen && (
         <div className="fixed inset-0 z-40 md:hidden flex">
           <div className="fixed inset-0 bg-black/25 backdrop-blur-sm" onClick={() => setMobileOpen(false)} />
-          <aside className="relative z-50 w-72 glass shadow-[var(--shadow-modal)]">
+          <aside className="relative z-50 w-72 ink-surface shadow-[var(--shadow-modal)]">
             {sidebarContent(true)}
           </aside>
         </div>
@@ -194,7 +195,7 @@ export function AppShell({
 
       {/* Desktop Persistent Sidebar */}
       <aside
-        className={`hidden md:flex sticky top-0 h-screen shrink-0 flex-col border-r border-[var(--hairline)] glass transition-all duration-300 ${
+        className={`hidden md:flex sticky top-0 h-screen shrink-0 flex-col ink-surface transition-all duration-300 ${
           collapsed ? "w-[72px]" : "w-[256px]"
         }`}
       >
@@ -203,12 +204,12 @@ export function AppShell({
 
       {/* Main Workspace Column */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-20 h-[68px] border-b border-[var(--hairline)] glass px-5 md:px-10 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-20 h-[84px] border-b border-[var(--hairline)] glass px-5 md:px-10 flex items-center justify-between gap-4">
           <div className="flex flex-col min-w-0">
-            <span className="text-[12px] font-medium text-[var(--text-muted)] truncate">
+            <span className="eyebrow text-[var(--text-muted)] truncate">
               {activeItem?.group}
             </span>
-            <h1 className="text-[22px] leading-7 font-semibold tracking-[-0.025em] text-[var(--text-primary)] truncate">
+            <h1 className="text-[30px] leading-9 font-bold text-[var(--text-primary)] truncate">
               {activeItem?.label}
             </h1>
           </div>
@@ -232,7 +233,7 @@ export function AppShell({
               type="button"
               onClick={onRefresh}
               disabled={refreshing}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-[var(--blue)] text-white hover:bg-[var(--blue-hover)] active:scale-[0.98] disabled:opacity-60 text-[13px] font-medium transition-all duration-150 shadow-[0_1px_3px_rgba(0,113,227,0.3)]"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-[var(--ink)] text-[var(--lime)] hover:bg-[var(--ink-2)] active:scale-[0.98] disabled:opacity-60 text-[13px] font-semibold transition-all duration-150"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
               <span>{refreshing ? "Syncing..." : lastSyncedAt ? `Synced ${lastSyncedAt}` : "Refresh"}</span>
