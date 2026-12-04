@@ -117,7 +117,7 @@ export function EvalLabView({
     setProvider(val);
     if (val === "gemini") setModelName("gemini-3.5-flash-lite");
     else if (val === "openai") setModelName("gpt-4o-mini");
-    else if (val === "anthropic") setModelName("claude-sonnet-4-20250514");
+    else if (val === "anthropic") setModelName("claude-opus-5-5");
     else setModelName("demo-baseline-v1");
   }
 

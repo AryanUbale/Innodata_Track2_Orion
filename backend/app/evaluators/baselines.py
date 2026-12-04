@@ -4,9 +4,10 @@ Two baselines are computed directly from the task set (no model calls):
 
 * ``random`` — the expected accuracy of a uniform guess over the answer space.
   Yes/No → 1/2, multiple choice → 1/len(choices), integer → 1/size of the
-  integer range observed for that question template.
+  integer range observed for that question family.
 * ``majority`` — always answer the most common reference answer for the
-  question template, estimated **leave-one-out** (the task being scored is
+  question family (same question text once ``[A]``-style markers are removed,
+  i.e. only what the model can see), estimated **leave-one-out** (the task being scored is
   excluded from the counts) so the baseline never peeks at its own answer.
 
 The third baseline, ``blind``, is a real model run where the model receives the
@@ -23,6 +24,7 @@ from typing import Any, Iterable
 
 from app.database.db import get_conn, init_db
 from app.schemas.task import AnswerType, BenchmarkTask, ValidationStatus
+from app.services.answer_balance import question_family
 
 _TRAILING_INDEX = re.compile(r"_\d+$")
 
@@ -47,17 +49,17 @@ def random_expected_accuracy(task: BenchmarkTask, integer_support: dict[str, int
     if task.choices:
         return 1.0 / len(task.choices)
     if task.answer_type == AnswerType.INTEGER:
-        return 1.0 / max(1, integer_support.get(template_key(task), 1))
+        return 1.0 / max(1, integer_support.get(question_family(task), 1))
     return 0.0
 
 
 def _integer_support(pool: Iterable[BenchmarkTask]) -> dict[str, int]:
-    """Size of the integer answer range (min..max) seen for each integer template."""
+    """Size of the integer answer range (min..max) seen for each integer question family."""
     values: dict[str, list[int]] = defaultdict(list)
     for t in pool:
         if t.answer_type == AnswerType.INTEGER:
             try:
-                values[template_key(t)].append(int(t.reference_answer))
+                values[question_family(t)].append(int(t.reference_answer))
             except (TypeError, ValueError):
                 continue
     return {k: (max(v) - min(v) + 1) for k, v in values.items() if v}
@@ -88,7 +90,7 @@ def compute_baselines(
     tpl_counts: dict[str, Counter] = defaultdict(Counter)
     cat_counts: dict[str, Counter] = defaultdict(Counter)
     for t in pool:
-        tpl_counts[template_key(t)][_answer_key(t.reference_answer)] += 1
+        tpl_counts[question_family(t)][_answer_key(t.reference_answer)] += 1
         cat_counts[t.category.value][_answer_key(t.reference_answer)] += 1
 
     wanted = set(scored_task_ids) if scored_task_ids is not None else None
@@ -99,8 +101,8 @@ def compute_baselines(
     for t in scored:
         own = _answer_key(t.reference_answer)
         rand = random_expected_accuracy(t, integer_support)
-        guess = _majority_guess(tpl_counts[template_key(t)], own)
-        if guess is None:  # template seen only once: fall back to category prior
+        guess = _majority_guess(tpl_counts[question_family(t)], own)
+        if guess is None:  # family seen only once: fall back to category prior
             guess = _majority_guess(cat_counts[t.category.value], own)
         maj = rand if guess is None else (1.0 if guess == own else 0.0)
         rand_by_cat[t.category.value].append(rand)
@@ -112,7 +114,7 @@ def compute_baselines(
     all_rand = [v for vs in rand_by_cat.values() for v in vs]
     all_maj = [v for vs in maj_by_cat.values() for v in vs]
 
-    scored_templates = {template_key(t) for t in scored}
+    scored_templates = {question_family(t) for t in scored}
     by_template = {}
     for tpl in sorted(scored_templates):
         counts = tpl_counts[tpl]
@@ -134,7 +136,7 @@ def compute_baselines(
         "majority": {
             "overall": _mean(all_maj),
             "by_category": {k: _mean(v) for k, v in sorted(maj_by_cat.items())},
-            "by_template": by_template,
+            "by_question_family": by_template,
         },
     }
 

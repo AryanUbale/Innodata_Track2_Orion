@@ -4,6 +4,8 @@
 **Benchmark:** `siteguard_v1` (45 scenes, 346 independently validated tasks across 8 categories & 3 difficulties)  
 **Track:** InnoData Frontier AI Hackathon 2026 — Track 2: Visual Problem & Model Evaluation
 
+> **Dataset version note.** The results below were measured on an early 45-scene / 346-task build of `siteguard_v1`. The manifest committed at `datasets/manifests/siteguard_v1.json` (207 scenes, 1,626 accepted tasks) comes from a later, larger rebuild under the same ID, and these runs have not been repeated on it. That build also predates answer balancing (Section 7), so read every accuracy here against the majority-answer baseline, which was about 50% on unbalanced builds.
+
 ---
 
 ## 1. Benchmark Dataset & Independent Quality Audit (`siteguard_v1`)
@@ -103,3 +105,31 @@ Using identical layouts from the same seed (`base`, `ppe_flipped`, `occluded`):
 - **Limitations:**
   1. Synthetic 2.5D scenes enable exact occlusion masks and counterfactual twins, but differ visually from real factory CCTV footage (lens distortion, motion blur, clothing wrinkles).
   2. `gemini-3.5-flash` was evaluated on 16 stratified tasks (0 failed calls) due to Free Tier rate limits; scaling all models to the full 346-task suite and adding OpenAI/Anthropic baselines is straightforward once paid-tier rate limits are used.
+  3. The runs above report no non-visual baselines. Unbalanced builds can be answered ~50% correctly by always giving the most common answer per question, e.g. "Is the emergency exit obstructed?" was "Yes" 81–84% of the time. Gemini's 25% on `safety_violation_detection` is consistent with a model that defaults to "No" on a "Yes"-heavy question, and the 100% categories may partly reflect answer priors.
+
+---
+
+## 7. Methodology Upgrades & Next Experiments
+
+These additions make the results harder to dismiss. The numbers in this section come from a 40-scenes-per-difficulty test build and will be replaced by full runs.
+
+**Answer balancing.** After validation, the most common answers within each question family are downsampled so no answer exceeds 55% (binary), 48% (3-way) or 40% (4-way). Dropped tasks are logged as `answer_prior_balancing`, and counterfactual triplets are never touched. On the test build, the majority-answer baseline fell from **52.5% to 39.7%**, close to random guessing (36.1%), and 83% of tasks were kept.
+
+**Non-visual baselines.** Every run is reported next to random-guess, majority-answer (leave-one-out) and **blind** (same model, no image) accuracy on the same tasks. `image − blind` is the share of the score that comes from actually seeing the image.
+
+**Human validation.** Annotators answer a blind, stratified sample in a self-contained HTML sheet. We report each annotator's accuracy against the reference, pairwise Cohen's κ, majority-vote human accuracy, and tasks where humans agree with each other but not the reference (candidate label errors).
+
+Commands to produce the final tables:
+
+```bash
+python cli.py build-dataset --dataset-id siteguard_v2 --scenes-per-difficulty 60 --counterfactual-groups 10
+python cli.py baselines --dataset-id siteguard_v2
+python cli.py evaluate --dataset-id siteguard_v2 --provider gemini    --max-tasks 400
+python cli.py evaluate --dataset-id siteguard_v2 --provider gemini    --max-tasks 400 --blind
+python cli.py evaluate --dataset-id siteguard_v2 --provider anthropic --max-tasks 400   # default claude-opus-5-5
+python cli.py evaluate --dataset-id siteguard_v2 --provider anthropic --max-tasks 400 --blind
+python cli.py evaluate --dataset-id siteguard_v2 --provider openai    --model <current-model> --max-tasks 400
+python cli.py human-export --dataset-id siteguard_v2 --n 100
+python cli.py human-score  --dataset-id siteguard_v2 answers_*.csv
+python cli.py report --dataset-id siteguard_v2 --out-file ../docs/generated_report.md
+```

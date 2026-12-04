@@ -42,7 +42,7 @@ def get_adapter(provider: str, model_name: str | None = None) -> VisionModelAdap
     if p == "openai":
         return OpenAIVisionAdapter(model_name=model_name or "gpt-4o-mini")
     if p == "anthropic":
-        return AnthropicVisionAdapter(model_name=model_name or "claude-sonnet-4-20250514")
+        return AnthropicVisionAdapter(model_name=model_name or "claude-opus-5-5")
     if p in ("mock", "mock_demo", "demo"):
         return MockDemoVisionAdapter(model_name=model_name or "demo-baseline-v1")
     raise ValueError(f"Unsupported provider: {provider}")

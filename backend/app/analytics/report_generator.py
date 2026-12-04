@@ -7,6 +7,7 @@ from collections import defaultdict
 from typing import Any
 
 from app.database.db import get_conn, init_db
+from app.evaluators.human_eval import load_human_scores
 from app.schemas.evaluation import EvalRunSummary, TaskPredictionRecord
 from app.schemas.task import TaskQualityReport
 
@@ -173,6 +174,16 @@ def generate_research_insights(dataset_id: str | None = None, include_mock: bool
     ]
     for f_item in findings:
         md_lines.append(f"- {f_item}")
+    human = load_human_scores(dataset_id) if dataset_id else None
+    if human and human.get("majority_vote_accuracy") is not None:
+        kappas = [p["cohen_kappa"] for p in human["pairwise_agreement"] if p["cohen_kappa"] is not None]
+        k_txt = f", mean Cohen's kappa {sum(kappas) / len(kappas):.2f}" if kappas else ""
+        findings.append(
+            f"Human validation: {human['n_annotators']} annotators answered {human['n_tasks']} sampled tasks blind; "
+            f"majority-vote accuracy against the reference answers was {human['majority_vote_accuracy']:.1%}{k_txt}. "
+            f"{len(human['suspect_reference_answers'])} tasks had humans agreeing against the reference."
+        )
+        md_lines.append(f"- {findings[-1]}")
     if baseline_rows:
         md_lines.extend([
             "",
@@ -198,6 +209,7 @@ def generate_research_insights(dataset_id: str | None = None, include_mock: bool
         "counterfactual_sensitivity": counterfactual_breakdown,
         "model_vs_baselines": baseline_rows,
         "vision_gap": blind_gaps,
+        "human_validation": human,
         "observed_findings": findings,
         "limitations": limitations,
         "markdown_report": "\n".join(md_lines),

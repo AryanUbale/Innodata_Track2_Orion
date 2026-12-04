@@ -53,6 +53,7 @@ class DatasetBuildRequest(BaseModel):
     counterfactual_groups: int = Field(default=3, ge=0, le=20)
     base_seed: int = Field(default=2026, ge=0, le=2_147_483_647)
     environment: EnvironmentType | None = None
+    balance_answers: bool = True  # downsample skewed answers so guessing can't score well
 
 
 class ScenePreviewRequest(BaseModel):
@@ -417,7 +418,7 @@ def get_settings_status() -> dict[str, Any]:
             },
             "anthropic": {
                 "configured": bool(settings.anthropic_api_key),
-                "default_model": "claude-sonnet-4-20250514",
+                "default_model": "claude-opus-5-5",
                 "env_var": "ANTHROPIC_API_KEY",
             },
             "mock_demo": {

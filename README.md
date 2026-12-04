@@ -84,7 +84,22 @@ python cli.py evaluate --dataset-id siteguard_v1 --provider gemini --max-tasks 3
 python cli.py report --dataset-id siteguard_v1                       # adds "Model vs Non-Visual Baselines" table + vision gap
 ```
 
-Each run summary also stores `baselines`, `lift_over_majority`, and `lift_over_random`. The API exposes `GET /api/datasets/{id}/baselines`, and `POST /api/evaluations/run` accepts `"blind": true`.
+Each run summary also stores `baselines`, `lift_over_majority`, and `lift_over_random`.
+
+### Answer balancing: guessing shouldn't score well
+
+Procedural scenes give skewed answers (on an unbalanced test build, "Is the emergency exit obstructed?" was "Yes" 84% of the time). After validation, `services/answer_balance.py` groups tasks into **question families** (identical question text once `[A]`-style markers are removed, i.e. what the model actually sees). It then downsamples the most common answers until none exceeds 55% (Yes/No), 48% (3-way) or 40% (4-way). Dropped tasks are marked rejected with reason `answer_prior_balancing`, the per-family before/after counts go into `quality_report.json`, and counterfactual triplets are never dropped.
+
+On a 40-scenes-per-difficulty test build, balancing cut the majority-answer baseline from **52.5% to 39.7%** (random guessing: 36.1%) and kept 83% of tasks. It's on by default. Use `--no-balance` (CLI) or `"balance_answers": false` (API) to turn it off.
+
+### Human validation kit
+
+```powershell
+python cli.py human-export --dataset-id siteguard_v1 --n 100      # blind HTML answer sheet + images, no reference answers
+python cli.py human-score --dataset-id siteguard_v1 answers_alice.csv answers_bob.csv answers_carol.csv
+```
+
+Each annotator opens `experiments/human_eval_<dataset>/index.html`, answers alone, and downloads `answers_<name>.csv`. `human-score` reports per-annotator accuracy against the reference answers, pairwise agreement and Cohen's κ, majority-vote human accuracy per category, and **suspect tasks** where annotators agree with each other but not the reference (likely label bugs). When scores exist, `report` adds them as a finding. The API exposes `GET /api/datasets/{id}/baselines`, and `POST /api/evaluations/run` accepts `"blind": true`.
 
 ---
 
@@ -152,7 +167,7 @@ All settings are environment-driven (or read from `.env` at the repository root)
 | --- | --- | --- |
 | `GEMINI_API_KEY` | — | Google AI Studio credential |
 | `OPENAI_API_KEY` | — | Optional OpenAI credential |
-| `ANTHROPIC_API_KEY` | — | Optional Anthropic credential |
+| `ANTHROPIC_API_KEY` | — | Optional Anthropic credential (default model `claude-opus-5-5`) |
 | `DEFAULT_GEMINI_MODEL` | `gemini-3.5-flash-lite` | Default Gemini model ID |
 | `SITEGUARD_ENVIRONMENT` | `development` | Runtime mode label |
 | `CORS_ORIGINS` | localhost:3000 | Comma-separated browser origins |

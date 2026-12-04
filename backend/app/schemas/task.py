@@ -78,3 +78,6 @@ class TaskQualityReport(BaseModel):
     rejection_reasons: dict[str, int] = Field(default_factory=dict)
     category_distribution: dict[str, int] = Field(default_factory=dict)
     difficulty_distribution: dict[str, int] = Field(default_factory=dict)
+    # Tasks removed to stop answer priors (see services/answer_balance.py)
+    balance_downsampled: int = 0
+    answer_balance: dict[str, Any] = Field(default_factory=dict)

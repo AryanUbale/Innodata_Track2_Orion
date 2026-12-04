@@ -20,6 +20,7 @@ from app.scene_engine.generator import (
 )
 from app.schemas.scene import DifficultyLevel, EnvironmentType, SceneRepresentation
 from app.schemas.task import BenchmarkTask, TaskQualityReport, ValidationStatus
+from app.services.answer_balance import balance_answer_priors
 from app.validators.independent_validator import build_quality_report, validate_task
 
 logger = get_logger(__name__)
@@ -33,6 +34,7 @@ def build_dataset(
     base_seed: int = 2026,
     environment: EnvironmentType | None = None,
     min_dhash_distance: int = 6,
+    balance_answers: bool = True,
     progress_callback: Callable[[float, str], None] | None = None,
 ) -> tuple[Path, TaskQualityReport]:
     """Generate a complete, validated, visually diverse benchmark dataset."""
@@ -115,12 +117,19 @@ def build_dataset(
             completed_units += 1
             report(f"Rendered counterfactual triplet {g_idx + 1}/{counterfactual_groups}")
 
+    balance_audit: dict[str, Any] = {}
+    if balance_answers:
+        report("Balancing answer priors so the benchmark cannot be solved by guessing…")
+        balance_audit = balance_answer_priors(all_tasks, seed=base_seed)
+
     accepted_tasks = [t for t in all_tasks if t.validation.status == ValidationStatus.ACCEPTED]
     quality_report = build_quality_report(
         dataset_id=dataset_id,
         total_scenes=len(all_scenes),
         validated_tasks=all_tasks,
     )
+    quality_report.balance_downsampled = sum(f["dropped"] for f in balance_audit.values())
+    quality_report.answer_balance = balance_audit
 
     # Write dataset artifacts
     report(f"Writing {len(accepted_tasks)} accepted tasks and validation audit…")
@@ -146,6 +155,7 @@ def build_dataset(
         "base_seed": base_seed,
         "scenes_per_difficulty": scenes_per_difficulty,
         "counterfactual_groups": counterfactual_groups,
+        "answer_balancing": balance_answers,
         "total_scenes": len(all_scenes),
         "accepted_tasks": len(accepted_tasks),
         "rejected_tasks": quality_report.rejected_tasks,

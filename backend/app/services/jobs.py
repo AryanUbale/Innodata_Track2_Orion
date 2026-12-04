@@ -240,6 +240,7 @@ def enqueue_dataset_build(payload: dict[str, Any]) -> dict[str, Any]:
             counterfactual_groups=int(payload.get("counterfactual_groups", 3)),
             base_seed=int(payload.get("base_seed", 2026)),
             environment=payload.get("environment"),
+            balance_answers=bool(payload.get("balance_answers", True)),
             progress_callback=progress,
         )
         return {
