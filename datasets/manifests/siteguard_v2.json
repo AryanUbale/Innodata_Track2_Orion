@@ -1,0 +1,19 @@
+{
+  "dataset_id": "siteguard_v2",
+  "name": "SiteGuard v2 (balanced, confusers)",
+  "created_at": "2026-12-04T05:50:39.569150+00:00",
+  "base_seed": 2026,
+  "scenes_per_difficulty": 60,
+  "counterfactual_groups": 10,
+  "answer_balancing": true,
+  "total_scenes": 210,
+  "accepted_tasks": 1461,
+  "rejected_tasks": 429,
+  "acceptance_rate": 0.773,
+  "paths": {
+    "images_dir": "/app/datasets/generated/siteguard_v2/images",
+    "scenes_dir": "/app/datasets/generated/siteguard_v2/scenes",
+    "tasks_jsonl": "/app/datasets/generated/siteguard_v2/tasks.jsonl",
+    "quality_report": "/app/datasets/generated/siteguard_v2/quality_report.json"
+  }
+}
