@@ -64,83 +64,107 @@ export function OverviewView({ data, onNavigate, onInspectRun }: OverviewViewPro
       {/* 1. Bento: headline numbers */}
       <section aria-label="Benchmark at a glance" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4">
         {/* Hero: verified tasks */}
-        <article className="ink-surface relative overflow-hidden rounded-[26px] p-7 sm:col-span-2 lg:col-span-6 lg:row-span-2 flex flex-col justify-between min-h-[300px]">
-          <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[var(--lime)] opacity-20 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-20 left-24 h-56 w-56 rounded-full bg-[var(--red)] opacity-20 blur-3xl" />
+        <article className="ink-surface relative overflow-hidden rounded-[24px] border border-white/[0.08] shadow-[var(--shadow-card)] p-7 sm:col-span-2 lg:col-span-6 lg:row-span-2 flex flex-col justify-between min-h-[300px]">
+          <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[var(--lime)] opacity-15 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-20 left-24 h-56 w-56 rounded-full bg-[var(--red)] opacity-15 blur-3xl" />
           <div className="relative flex items-center justify-between">
-            <span className="eyebrow text-[var(--lime)]">Verified benchmark</span>
-            <ShieldCheck className="h-5 w-5 text-[var(--lime)]" />
+            <span className="eyebrow text-[#d2ff5c]">Verified benchmark</span>
+            <div className="h-8 w-8 rounded-xl bg-white/[0.08] border border-white/[0.08] flex items-center justify-center">
+              <ShieldCheck className="h-4 w-4 text-[var(--lime)]" />
+            </div>
           </div>
           <div className="relative">
-            <div className="font-display text-[88px] sm:text-[112px] leading-[0.9] font-extrabold tracking-[-0.05em] text-[var(--lime)] tabular-nums">
+            <div className="font-display text-[88px] sm:text-[108px] leading-[0.9] font-extrabold tracking-[-0.05em] text-[#ccff4d] tabular-nums">
               {data.total_valid_tasks.toLocaleString()}
             </div>
-            <p className="mt-3 max-w-md text-[17px] leading-snug text-[var(--text-strong)]">
+            <p className="mt-3 max-w-md text-[16px] leading-snug text-[var(--text-strong)]">
               questions with answers proven by an independent checker, never by the model being tested.
             </p>
           </div>
           <div className="relative flex flex-wrap gap-2">
-            <span className="rounded-full bg-[var(--fill-strong)] px-3 py-1 text-[13px] text-[var(--text-primary)]">{yieldPct}% accepted</span>
-            <span className="rounded-full bg-[var(--fill-strong)] px-3 py-1 text-[13px] text-[var(--text-primary)]">{totalRejected} rejected</span>
-            <span className="rounded-full bg-[var(--fill-strong)] px-3 py-1 text-[13px] text-[var(--text-primary)]">{totalGenerated} generated</span>
+            <span className="rounded-full bg-white/[0.08] border border-white/[0.08] px-3 py-1 text-[13px] text-[var(--text-primary)]">{yieldPct}% accepted</span>
+            <span className="rounded-full bg-white/[0.08] border border-white/[0.08] px-3 py-1 text-[13px] text-[var(--text-primary)]">{totalRejected} rejected</span>
+            <span className="rounded-full bg-white/[0.08] border border-white/[0.08] px-3 py-1 text-[13px] text-[var(--text-primary)]">{totalGenerated} generated</span>
           </div>
         </article>
 
-        {/* Lime: scenes */}
-        <article className="relative overflow-hidden rounded-[26px] bg-[var(--lime)] p-6 lg:col-span-3 flex flex-col justify-between min-h-[142px] text-[#111113]">
-          <div className="flex items-center justify-between">
-            <span className="eyebrow">Generated scenes</span>
-            <Layers className="h-4 w-4" />
+        {/* Soft Lime: scenes */}
+        <article
+          className="relative overflow-hidden rounded-[24px] border p-6 lg:col-span-3 flex flex-col justify-between min-h-[142px] text-[#111113] shadow-[var(--shadow-card)]"
+          style={{
+            background: "linear-gradient(145deg, var(--surface-lime-from), var(--surface-lime-to))",
+            borderColor: "var(--border-lime)",
+          }}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="eyebrow text-[#2b3b09]">Generated scenes</span>
+            <span className="h-7 w-7 rounded-lg bg-[var(--lime)] border border-black/[0.08] flex items-center justify-center text-[#111113]">
+              <Layers className="h-3.5 w-3.5" />
+            </span>
           </div>
           <div>
-            <div className="font-display text-[52px] leading-none font-extrabold tracking-[-0.04em] tabular-nums">{data.total_scenes}</div>
-            <p className="mt-1 text-[13px] opacity-75">
+            <div className="font-display text-[50px] leading-none font-extrabold tracking-[-0.04em] text-[#172104] tabular-nums">
+              {data.total_scenes}
+            </div>
+            <p className="mt-1.5 text-[13px] text-[#3a4a16]">
               across {data.total_datasets} dataset{data.total_datasets === 1 ? "" : "s"}
             </p>
           </div>
         </article>
 
-        {/* Pink: best accuracy */}
-        <article className="relative overflow-hidden rounded-[26px] bg-[var(--red)] p-6 lg:col-span-3 flex flex-col justify-between min-h-[142px] text-white">
-          <div className="flex items-center justify-between">
-            <span className="eyebrow">Best model accuracy</span>
-            <Cpu className="h-4 w-4" />
+        {/* Soft Rose: best accuracy */}
+        <article
+          className="relative overflow-hidden rounded-[24px] border p-6 lg:col-span-3 flex flex-col justify-between min-h-[142px] shadow-[var(--shadow-card)]"
+          style={{
+            background: "linear-gradient(145deg, var(--surface-pink-from), var(--surface-pink-to))",
+            borderColor: "var(--border-pink)",
+          }}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="eyebrow text-[#7d1144]">Best model accuracy</span>
+            <span className="h-7 w-7 rounded-lg bg-[var(--red)] flex items-center justify-center text-white shadow-xs">
+              <Cpu className="h-3.5 w-3.5" />
+            </span>
           </div>
           <div>
-            <div className="font-display text-[52px] leading-none font-extrabold tracking-[-0.04em] tabular-nums">
+            <div className="font-display text-[50px] leading-none font-extrabold tracking-[-0.04em] text-[var(--red-text)] tabular-nums">
               {bestRun ? `${(bestRun.overall_accuracy * 100).toFixed(1)}%` : "—"}
             </div>
-            <p className="mt-1 truncate text-[13px] opacity-90">
+            <p className="mt-1.5 truncate text-[13px] text-[#6d3250]">
               {bestRun ? bestRun.config.model_name : "No live runs yet"}
             </p>
           </div>
         </article>
 
         {/* Paper: models */}
-        <article className="lab-surface relative overflow-hidden rounded-[26px] p-6 lg:col-span-3 flex flex-col justify-between min-h-[142px]">
-          <div className="flex items-center justify-between">
+        <article className="lab-surface relative overflow-hidden rounded-[24px] p-6 lg:col-span-3 flex flex-col justify-between min-h-[142px]">
+          <div className="flex items-center justify-between gap-2">
             <span className="eyebrow text-[var(--text-muted)]">Frontier models</span>
-            <span className="h-2.5 w-2.5 rounded-full bg-[var(--blue)] shadow-[0_0_12px_var(--blue)]" />
+            <span className="h-7 w-7 rounded-lg bg-[var(--blue)]/10 border border-[var(--blue)]/15 flex items-center justify-center">
+              <span className="h-2.5 w-2.5 rounded-full bg-[var(--blue)] shadow-[0_0_10px_var(--blue)]" />
+            </span>
           </div>
           <div>
-            <div className="font-display text-[52px] leading-none font-extrabold tracking-[-0.04em] text-[var(--blue)] tabular-nums">
+            <div className="font-display text-[50px] leading-none font-extrabold tracking-[-0.04em] text-[var(--blue)] tabular-nums">
               {data.evaluated_models_real}
             </div>
-            <p className="mt-1 text-[13px] text-[var(--text-secondary)]">evaluated blind, live API</p>
+            <p className="mt-1.5 text-[13px] text-[var(--text-secondary)]">evaluated blind, live API</p>
           </div>
         </article>
 
-        {/* Outline: experiments */}
-        <article className="relative overflow-hidden rounded-[26px] border-2 border-dashed border-[var(--hairline-strong)] p-6 lg:col-span-3 flex flex-col justify-between min-h-[142px]">
-          <div className="flex items-center justify-between">
+        {/* Warm Paper: experiments */}
+        <article className="lab-surface relative overflow-hidden rounded-[24px] p-6 lg:col-span-3 flex flex-col justify-between min-h-[142px]">
+          <div className="flex items-center justify-between gap-2">
             <span className="eyebrow text-[var(--text-muted)]">Experiments</span>
-            <Database className="h-4 w-4 text-[var(--text-muted)]" />
+            <span className="h-7 w-7 rounded-lg bg-[var(--bg-1)] border border-[var(--hairline)] flex items-center justify-center text-[var(--text-secondary)]">
+              <Database className="h-3.5 w-3.5" />
+            </span>
           </div>
           <div>
-            <div className="font-display text-[52px] leading-none font-extrabold tracking-[-0.04em] text-[var(--text-primary)] tabular-nums">
+            <div className="font-display text-[50px] leading-none font-extrabold tracking-[-0.04em] text-[var(--text-primary)] tabular-nums">
               {data.completed_experiments_real}
             </div>
-            <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
+            <p className="mt-1.5 text-[13px] text-[var(--text-secondary)]">
               {data.completed_experiments_mock > 0 ? `+ ${data.completed_experiments_mock} demo run(s)` : "image · blind · CCTV"}
             </p>
           </div>
@@ -149,14 +173,14 @@ export function OverviewView({ data, onNavigate, onInspectRun }: OverviewViewPro
 
       {/* 2. Middle Analytics Row (7 / 5 split) */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        <LabCard className="lg:col-span-7 flex flex-col justify-between gap-4 rounded-[10px]">
+        <LabCard className="lg:col-span-7 flex flex-col justify-between gap-4">
           <SectionHeader
             title="Task Category Coverage"
             action={
               <button
                 type="button"
                 onClick={() => onNavigate("explorer")}
-                className="inline-flex items-center gap-1 font-mono text-[12px] text-[var(--blue)] hover:underline"
+                className="inline-flex items-center gap-1 font-mono text-[12px] font-medium text-[var(--blue)] hover:underline"
               >
                 Open Explorer <ArrowRight className="h-3 w-3" />
               </button>
@@ -169,13 +193,13 @@ export function OverviewView({ data, onNavigate, onInspectRun }: OverviewViewPro
           />
         </LabCard>
 
-        <LabCard className="lg:col-span-5 flex flex-col justify-between gap-5 rounded-[10px]">
+        <LabCard className="lg:col-span-5 flex flex-col justify-between gap-5">
           <SectionHeader title="Difficulty & Validation Audit" />
 
           {/* Difficulty Stratification */}
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[var(--text-primary)]">Difficulty Stratification</span>
+              <span className="text-[13px] font-medium text-[var(--text-primary)]">Difficulty Stratification</span>
               <span className="font-mono text-[12px] text-[var(--text-muted)] tabular-nums">
                 {data.total_valid_tasks} Tasks
               </span>
@@ -190,31 +214,31 @@ export function OverviewView({ data, onNavigate, onInspectRun }: OverviewViewPro
               ]}
             />
 
-            <div className="grid grid-cols-3 gap-2 pt-1">
-              <div className="lab-well rounded-md p-2.5 flex flex-col gap-0.5">
+            <div className="grid grid-cols-3 gap-2.5 pt-1">
+              <div className="lab-well rounded-[12px] p-3 flex flex-col gap-0.5">
                 <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-xs bg-[var(--green)]" />
+                  <span className="w-2 h-2 rounded-full bg-[var(--green)]" />
                   <span className="font-mono text-[11px] text-[var(--text-secondary)]">Easy</span>
                 </div>
-                <span className="font-mono text-[13px] font-medium text-[var(--green-text)] tabular-nums">
+                <span className="font-mono text-[15px] font-semibold text-[var(--green-text)] tabular-nums">
                   {easyCount}
                 </span>
               </div>
-              <div className="lab-well rounded-md p-2.5 flex flex-col gap-0.5">
+              <div className="lab-well rounded-[12px] p-3 flex flex-col gap-0.5">
                 <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-xs bg-[var(--orange)]" />
+                  <span className="w-2 h-2 rounded-full bg-[var(--orange)]" />
                   <span className="font-mono text-[11px] text-[var(--text-secondary)]">Medium</span>
                 </div>
-                <span className="font-mono text-[13px] font-medium text-[var(--orange-text)] tabular-nums">
+                <span className="font-mono text-[15px] font-semibold text-[var(--orange-text)] tabular-nums">
                   {medCount}
                 </span>
               </div>
-              <div className="lab-well rounded-md p-2.5 flex flex-col gap-0.5">
+              <div className="lab-well rounded-[12px] p-3 flex flex-col gap-0.5">
                 <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-xs bg-[var(--red)]" />
+                  <span className="w-2 h-2 rounded-full bg-[var(--red)]" />
                   <span className="font-mono text-[11px] text-[var(--text-secondary)]">Hard</span>
                 </div>
-                <span className="font-mono text-[13px] font-medium text-[var(--red-text)] tabular-nums">
+                <span className="font-mono text-[15px] font-semibold text-[var(--red-text)] tabular-nums">
                   {hardCount}
                 </span>
               </div>
@@ -224,8 +248,8 @@ export function OverviewView({ data, onNavigate, onInspectRun }: OverviewViewPro
           {/* Validation Funnel */}
           <div className="pt-4 border-t border-[var(--hairline)] flex flex-col gap-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[var(--text-primary)]">Validation Funnel</span>
-              <span className="font-mono text-[11px] text-[var(--text-muted)] tabular-nums">{yieldPct}% Yield</span>
+              <span className="text-[13px] font-medium text-[var(--text-primary)]">Validation Funnel</span>
+              <span className="font-mono text-[12px] text-[var(--text-muted)] tabular-nums">{yieldPct}% Yield</span>
             </div>
 
             <SegmentedProportionBar
@@ -236,18 +260,18 @@ export function OverviewView({ data, onNavigate, onInspectRun }: OverviewViewPro
               ]}
             />
 
-            <p className="font-mono text-[12px] text-[var(--text-secondary)] tabular-nums lab-well rounded-md px-3 py-2">
+            <p className="font-mono text-[12px] text-[var(--text-secondary)] tabular-nums lab-well rounded-[12px] px-3.5 py-2.5">
               {totalGenerated} Generated {"-> "}
-              <span className="text-[var(--green-text)]">{totalAccepted} Accepted ({yieldPct}%)</span>
+              <span className="text-[var(--green-text)] font-medium">{totalAccepted} Accepted ({yieldPct}%)</span>
               {" / "}
-              <span className="text-[var(--red-text)]">{totalRejected} Rejected</span>
+              <span className="text-[var(--red-text)] font-medium">{totalRejected} Rejected</span>
             </p>
           </div>
         </LabCard>
       </section>
 
       {/* 3. Recent Evaluation Experiments Table */}
-      <LabCard className="rounded-[10px] flex flex-col gap-4">
+      <LabCard className="flex flex-col gap-4">
         <SectionHeader
           title="Recent Evaluation Experiments"
           subtitle="Click any run row to inspect its structured summary trace"
@@ -277,7 +301,7 @@ export function OverviewView({ data, onNavigate, onInspectRun }: OverviewViewPro
             }
           />
         ) : (
-          <div className="w-full overflow-x-auto rounded-[10px] border border-[var(--hairline)]">
+          <div className="w-full overflow-x-auto rounded-[14px] border border-[var(--hairline)]">
             <table className="w-full text-left border-collapse">
               <thead className="bg-[var(--bg-1)] border-b border-[var(--hairline)]">
                 <tr>

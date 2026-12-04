@@ -56,21 +56,17 @@ export function ModelComparisonView({
   return (
     <div className="flex flex-col gap-6">
       {/* 1. Control Strip */}
-      <LabCard padding="sm" className="rounded-[10px] flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div>
-          <span className="text-[12px] font-semibold text-[var(--text-secondary)]">
-            Model Performance Matrix
-          </span>
-          <p className="text-[12px] text-[var(--text-muted)]">
-            Comparing {evaluated.length} completed evaluation run{evaluated.length === 1 ? "" : "s"} (mock runs isolated by default)
-          </p>
-        </div>
-        <label className="inline-flex items-center gap-2 text-[var(--text-strong)] cursor-pointer select-none">
+      <LabCard padding="sm" className="flex flex-wrap items-center justify-between gap-3">
+        <SectionHeader
+          title="Model Performance Matrix"
+          subtitle={`Comparing ${evaluated.length} completed evaluation run${evaluated.length === 1 ? "" : "s"} (mock runs isolated by default)`}
+        />
+        <label className="inline-flex items-center gap-2 rounded-full border border-[var(--hairline)] bg-[var(--bg-1)] px-3.5 py-1.5 text-[12px] font-medium text-[var(--text-strong)] cursor-pointer select-none hover:bg-[var(--bg-3)] transition">
           <input
             type="checkbox"
             checked={showMock}
             onChange={(e) => setShowMock(e.target.checked)}
-            className="rounded-md border-[var(--hairline-strong)] bg-[var(--bg-1)] text-[var(--blue)] focus:ring-0"
+            className="h-3.5 w-3.5 rounded border-[var(--hairline-strong)]"
           />
           Include clearly tagged Demo Mock runs
         </label>
@@ -85,15 +81,15 @@ export function ModelComparisonView({
         <>
           {/* 2. Flat SVG Comparison Charts */}
           <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-            <LabCard className="rounded-[10px] flex flex-col justify-between gap-4">
+            <LabCard className="flex flex-col justify-between gap-4">
               <SectionHeader
                 title="Category-Wise Accuracy Profile"
                 subtitle="Grouped accuracy across evaluated visual task categories"
                 action={
-                  <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px]">
+                  <div className="flex flex-wrap items-center gap-2.5 text-[11px] font-medium">
                     {groupedSeries.map((s) => (
                       <span key={s.name} className="inline-flex items-center gap-1.5 text-[var(--text-primary)]">
-                        <span className="w-2 h-2 rounded-xs" style={{ backgroundColor: s.color }} />
+                        <span className="w-2 h-2 rounded-full" style={{ backgroundColor: s.color }} />
                         {s.name}
                       </span>
                     ))}
@@ -103,7 +99,7 @@ export function ModelComparisonView({
               <GroupedAccuracySvgChart categories={allCategories} series={groupedSeries} />
             </LabCard>
 
-            <LabCard className="rounded-[10px] flex flex-col justify-between gap-4">
+            <LabCard className="flex flex-col justify-between gap-4">
               <SectionHeader
                 title="Accuracy vs. Inference Latency"
                 subtitle="Higher accuracy and lower latency (top-left) is optimal"
@@ -113,12 +109,12 @@ export function ModelComparisonView({
           </section>
 
           {/* 3. Leaderboard Matrix Table */}
-          <LabCard className="rounded-[10px] flex flex-col gap-4">
+          <LabCard className="flex flex-col gap-4">
             <SectionHeader
               title="Benchmark Leaderboard Matrix"
               subtitle="Click any model row to inspect its stratified occlusion, object-count, and error-taxonomy breakdown below"
             />
-            <div className="w-full overflow-x-auto rounded-[10px] border border-[var(--hairline)]">
+            <div className="w-full overflow-x-auto rounded-[14px] border border-[var(--hairline)]">
               <table className="w-full text-left border-collapse">
                 <thead className="bg-[var(--bg-1)] border-b border-[var(--hairline)]">
                   <tr>
@@ -199,8 +195,8 @@ export function ModelComparisonView({
 
           {/* 4. Focused Run Stress-Test & Error Breakdown */}
           {activeRun && (
-            <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <LabCard className="rounded-[10px] flex flex-col gap-5">
+            <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+              <LabCard className="flex flex-col gap-5">
                 <SectionHeader
                   title={`Stress-Test Breakdown — ${activeRun.config.model_name}`}
                   subtitle={`Run ${activeRun.config.run_id} • Difficulty, Occlusion & Object Clutter`}
@@ -262,7 +258,7 @@ export function ModelComparisonView({
                 </div>
               </LabCard>
 
-              <LabCard className="rounded-[10px] flex flex-col gap-4">
+              <LabCard className="flex flex-col gap-4">
                 <SectionHeader
                   title="Error Taxonomy Distribution"
                   subtitle="Exact failure count classification across evaluated tasks"

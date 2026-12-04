@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Maximize2 } from "lucide-react";
+import { ImageIcon, Maximize2 } from "lucide-react";
 import { LightboxModal } from "@/components/ui";
 import { assetUrl } from "@/services/api";
 
@@ -40,8 +40,16 @@ export function BboxOverlayImage({
 
   if (!src) {
     return (
-      <div className="aspect-video w-full rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-1)] flex items-center justify-center text-xs font-mono text-[var(--text-muted)]">
-        No scene image rendered yet
+      <div className="aspect-video w-full rounded-[14px] border border-dashed border-[var(--hairline-strong)] bg-[var(--bg-1)]/75 flex flex-col items-center justify-center gap-2.5 p-6 text-center">
+        <div className="h-10 w-10 rounded-xl bg-[var(--bg-2)] border border-[var(--hairline)] shadow-xs flex items-center justify-center text-[var(--text-muted)]">
+          <ImageIcon className="h-4.5 w-4.5" />
+        </div>
+        <div>
+          <p className="text-[13px] font-medium text-[var(--text-secondary)]">No scene image rendered yet</p>
+          <p className="text-[12px] text-[var(--text-muted)] mt-0.5">
+            Synthesize a preview above to inspect pixels and occlusion boxes
+          </p>
+        </div>
       </div>
     );
   }
@@ -111,7 +119,7 @@ export function BboxOverlayImage({
 
   return (
     <>
-      <div className="relative w-full aspect-video overflow-hidden rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-0)] group">
+      <div className="relative w-full aspect-video overflow-hidden rounded-[14px] border border-[var(--hairline)] bg-[var(--bg-0)] group">
         <img
           src={assetUrl(src)}
           alt={alt}

@@ -78,7 +78,7 @@ export function HorizontalSvgBarChart({
               y={y + 1}
               width={width}
               height={16}
-              rx={2}
+              rx={5}
               fill={row.color ?? "#5B3DF5"}
               fillOpacity={isHovered ? 1 : row.opacity ?? 0.86}
               style={{ transition: "width 220ms cubic-bezier(0.2,0,0,1), fill-opacity 120ms ease" }}
@@ -116,11 +116,11 @@ export function SegmentedProportionBar({
 }) {
   const total = segments.reduce((acc, s) => acc + s.value, 0);
   if (total <= 0) {
-    return <div className="h-3.5 w-full rounded-md bg-[var(--bg-1)] border border-[var(--hairline)]" />;
+    return <div className="h-3.5 w-full rounded-full bg-[var(--bg-1)] border border-[var(--hairline)]" />;
   }
 
   const width = 400;
-  const gap = segments.filter((s) => s.value > 0).length > 1 ? 3 : 0;
+  const gap = segments.filter((s) => s.value > 0).length > 1 ? 4 : 0;
   const usable = width - gap * (segments.filter((s) => s.value > 0).length - 1);
   let cursor = 0;
 
@@ -132,7 +132,7 @@ export function SegmentedProportionBar({
           const w = Math.max(4, (s.value / total) * usable);
           const x = cursor;
           cursor += w + gap;
-          return <rect key={s.label} x={x} y={0} width={w} height={14} rx={2} fill={s.color} />;
+          return <rect key={s.label} x={x} y={0} width={w} height={14} rx={5} fill={s.color} />;
         })}
     </svg>
   );
