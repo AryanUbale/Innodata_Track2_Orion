@@ -113,9 +113,13 @@ Using identical layouts from the same seed (`base`, `ppe_flipped`, `occluded`):
 
 These additions make the results harder to dismiss. The numbers in this section come from a 40-scenes-per-difficulty test build and will be replaced by full runs.
 
-**Answer balancing.** After validation, the most common answers within each question family are downsampled so no answer exceeds 55% (binary), 48% (3-way) or 40% (4-way). Dropped tasks are logged as `answer_prior_balancing`, and counterfactual triplets are never touched. On the test build, the majority-answer baseline fell from **52.5% to 39.7%**, close to random guessing (36.1%), and 83% of tasks were kept.
+**Answer balancing.** After validation, the most common answers within each question family are downsampled so no answer exceeds 55% (binary), 48% (3-way) or 40% (4-way). Dropped tasks are logged as `answer_prior_balancing`, and counterfactual triplets are never touched. On a 40-scenes-per-difficulty test build (with visual confusers), the majority-answer baseline fell from **50.5% to 44.5%** (random guessing: 36.6%), and 88% of tasks were kept. Integer-count questions stay above random because small counts are naturally more common.
 
-**Non-visual baselines.** Every run is reported next to random-guess, majority-answer (leave-one-out) and **blind** (same model, no image) accuracy on the same tasks. `image − blind` is the share of the score that comes from actually seeing the image.
+**Visual confusers.** Medium/hard scenes include look-alike PPE: yellow knit caps (no brim) on workers without helmets, and hi-vis-coloured plain shirts (no reflective stripes) on workers without vests. They also add occluders that hide hands and cargo that blocks the extinguisher. On the test build, 98 of 288 PPE-type tasks have a look-alike among their evidence, "Cannot be determined" occlusion answers rose from 5 to 17, and the extinguisher question is now about 50/50.
+
+**Camera-realism stress test.** The same tasks are re-run on blurred, compressed, noisy, dark, low-resolution or combined "CCTV" copies of each image (`--perturb`), so robustness to deployment conditions is measured directly.
+
+**Non-visual baselines.** Every run is reported next to random-guess, majority-answer and **blind** (same model, no image) accuracy on the same tasks. `image − blind` is the share of the score that comes from actually seeing the image.
 
 **Human validation.** Annotators answer a blind, stratified sample in a self-contained HTML sheet. We report each annotator's accuracy against the reference, pairwise Cohen's κ, majority-vote human accuracy, and tasks where humans agree with each other but not the reference (candidate label errors).
 
@@ -129,6 +133,8 @@ python cli.py evaluate --dataset-id siteguard_v2 --provider gemini    --max-task
 python cli.py evaluate --dataset-id siteguard_v2 --provider anthropic --max-tasks 400   # default claude-opus-5-5
 python cli.py evaluate --dataset-id siteguard_v2 --provider anthropic --max-tasks 400 --blind
 python cli.py evaluate --dataset-id siteguard_v2 --provider openai    --model <current-model> --max-tasks 400
+python cli.py evaluate --dataset-id siteguard_v2 --provider gemini    --max-tasks 400 --perturb cctv
+python cli.py evaluate --dataset-id siteguard_v2 --provider anthropic --max-tasks 400 --perturb cctv
 python cli.py human-export --dataset-id siteguard_v2 --n 100
 python cli.py human-score  --dataset-id siteguard_v2 answers_*.csv
 python cli.py report --dataset-id siteguard_v2 --out-file ../docs/generated_report.md

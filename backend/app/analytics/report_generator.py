@@ -79,6 +79,8 @@ def generate_research_insights(dataset_id: str | None = None, include_mock: bool
             model_tag = f"{s.config.provider}/{s.config.model_name}"
             if s.config.blind:
                 model_tag += " [BLIND: no image]"
+            if s.config.perturbation:
+                model_tag += f" [{s.config.perturbation}]"
             ci_txt = (
                 f" (95% bootstrap CI: [{s.ci_95_low:.1%}, {s.ci_95_high:.1%}])"
                 if s.ci_95_low is not None and s.ci_95_high is not None
@@ -114,20 +116,20 @@ def generate_research_insights(dataset_id: str | None = None, include_mock: bool
     image_runs = {}
     for s in summaries:
         model_tag = f"{s.config.provider}/{s.config.model_name}"
-        if not s.config.blind:
+        if not s.config.blind and not s.config.perturbation:
             image_runs.setdefault((s.config.dataset_id, model_tag), s)
         if s.baselines:
             baseline_rows.append({
                 "run_id": s.config.run_id,
                 "model": model_tag,
-                "input": "blind (no image)" if s.config.blind else "image",
+                "input": "blind (no image)" if s.config.blind else (f"image ({s.config.perturbation})" if s.config.perturbation else "image"),
                 "n_tasks": s.evaluated_tasks,
                 "accuracy": s.overall_accuracy,
                 "random": s.baselines["random"]["overall"],
                 "majority": s.baselines["majority"]["overall"],
                 "lift_over_majority": s.lift_over_majority,
             })
-            if not s.config.blind:
+            if not s.config.blind and not s.config.perturbation:
                 findings.append(
                     f"{model_tag} scored {s.overall_accuracy:.1%} vs {s.baselines['majority']['overall']:.1%} for "
                     f"always guessing the most common answer and {s.baselines['random']['overall']:.1%} for random "
@@ -156,6 +158,28 @@ def generate_research_insights(dataset_id: str | None = None, include_mock: bool
         findings.append(
             f"Vision dependence for {model_tag}: {img.overall_accuracy:.1%} with the image vs "
             f"{s.overall_accuracy:.1%} blind ({gap * 100:+.1f} pts attributable to seeing the image)."
+        )
+
+    # ---- Camera-realism robustness: same model, clean vs degraded images ---------------
+    robustness: list[dict[str, Any]] = []
+    for s in summaries:
+        if not s.config.perturbation:
+            continue
+        model_tag = f"{s.config.provider}/{s.config.model_name}"
+        clean = image_runs.get((s.config.dataset_id, model_tag))
+        if clean is None:
+            continue
+        robustness.append({
+            "model": model_tag,
+            "perturbation": s.config.perturbation,
+            "clean_accuracy": clean.overall_accuracy,
+            "perturbed_accuracy": s.overall_accuracy,
+            "drop": round(clean.overall_accuracy - s.overall_accuracy, 4),
+            "perturbed_run": s.config.run_id,
+        })
+        findings.append(
+            f"Robustness of {model_tag} to {s.config.perturbation}: {clean.overall_accuracy:.1%} clean vs "
+            f"{s.overall_accuracy:.1%} degraded ({-(clean.overall_accuracy - s.overall_accuracy) * 100:+.1f} pts)."
         )
 
     dataset_stats = [
@@ -189,7 +213,7 @@ def generate_research_insights(dataset_id: str | None = None, include_mock: bool
             "",
             "## Model vs Non-Visual Baselines",
             "Random = expected accuracy of a uniform guess. Majority = always answering the most common "
-            "answer for that question template (leave-one-out). Both are scored on the same tasks as the model.",
+            "answer for that question family. Both are scored on the same tasks as the model.",
             "",
             "| Run | Model | Input | Tasks | Accuracy | Random | Majority | Lift vs majority |",
             "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |",
@@ -199,6 +223,38 @@ def generate_research_insights(dataset_id: str | None = None, include_mock: bool
                 f"| `{r['run_id']}` | {r['model']} | {r['input']} | {r['n_tasks']} | {r['accuracy']:.1%} | "
                 f"{r['random']:.1%} | {r['majority']:.1%} | {(r['lift_over_majority'] or 0) * 100:+.1f} pts |"
             )
+    if robustness:
+        md_lines.extend([
+            "",
+            "## Camera-Realism Robustness",
+            "Same tasks, same model; only image quality changes. Reference answers are unchanged.",
+            "",
+            "| Model | Degradation | Clean | Degraded | Change |",
+            "| --- | --- | ---: | ---: | ---: |",
+        ])
+        for r in robustness:
+            md_lines.append(
+                f"| {r['model']} | {r['perturbation']} | {r['clean_accuracy']:.1%} | "
+                f"{r['perturbed_accuracy']:.1%} | {-r['drop'] * 100:+.1f} pts |"
+            )
+    curve_runs = [s for s in summaries if s.difficulty_curves and not s.config.blind and not s.config.perturbation]
+    if curve_runs:
+        md_lines.extend(["", "## Difficulty Curves (clean-image runs)", "Accuracy (n) in each bin of a controlled scene variable."])
+        titles = {
+            "evidence_visibility": "Visibility of the least-visible evidence object",
+            "objects_in_scene": "Objects in the scene",
+            "ppe_lookalikes": "PPE questions with vs without look-alike items (cloth cap, hi-vis-coloured shirt)",
+        }
+        for var, title in titles.items():
+            bins = [b["bin"] for b in curve_runs[0].difficulty_curves.get(var, [])]
+            if not bins:
+                continue
+            md_lines.extend(["", f"**{title}**", "", "| Model | " + " | ".join(bins) + " |", "| --- |" + " ---: |" * len(bins)])
+            for s in curve_runs:
+                cells = []
+                for b in s.difficulty_curves.get(var, []):
+                    cells.append(f"{b['accuracy']:.0%} ({b['n']})" if b["accuracy"] is not None else f"– ({b['n']})")
+                md_lines.append(f"| {s.config.provider}/{s.config.model_name} | " + " | ".join(cells) + " |")
     md_lines.extend(["", "## Limitations"])
     for lim in limitations:
         md_lines.append(f"- {lim}")
@@ -210,6 +266,7 @@ def generate_research_insights(dataset_id: str | None = None, include_mock: bool
         "model_vs_baselines": baseline_rows,
         "vision_gap": blind_gaps,
         "human_validation": human,
+        "robustness": robustness,
         "observed_findings": findings,
         "limitations": limitations,
         "markdown_report": "\n".join(md_lines),

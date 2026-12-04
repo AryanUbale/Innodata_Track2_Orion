@@ -22,5 +22,5 @@ datasets/generated
 experiments
 
 # Design references and docs are not needed in runtime images
-stitch_siteguard_benchmark_lab_ui
+docs/ui-mockups
 docs

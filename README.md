@@ -72,7 +72,7 @@ Every accuracy number is reported next to three reference points scored on **the
 | Baseline | What it is | Model calls |
 | --- | --- | --- |
 | `random` | Expected accuracy of a uniform guess (Yes/No → 50%, k choices → 1/k, integers → 1/observed range) | none |
-| `majority` | Always answer the most common answer for that question template, estimated leave-one-out so it never sees its own answer | none |
+| `majority` | Always give the most common answer for that question family (same visible question text) | none |
 | `blind` | The **same model** gets the question but **no image** (`--blind`) | yes |
 
 `image accuracy − blind accuracy` is the share of a model's score that actually comes from seeing the image. A task family where the blind run matches the image run is testing language priors, not vision.
@@ -90,7 +90,39 @@ Each run summary also stores `baselines`, `lift_over_majority`, and `lift_over_r
 
 Procedural scenes give skewed answers (on an unbalanced test build, "Is the emergency exit obstructed?" was "Yes" 84% of the time). After validation, `services/answer_balance.py` groups tasks into **question families** (identical question text once `[A]`-style markers are removed, i.e. what the model actually sees). It then downsamples the most common answers until none exceeds 55% (Yes/No), 48% (3-way) or 40% (4-way). Dropped tasks are marked rejected with reason `answer_prior_balancing`, the per-family before/after counts go into `quality_report.json`, and counterfactual triplets are never dropped.
 
-On a 40-scenes-per-difficulty test build, balancing cut the majority-answer baseline from **52.5% to 39.7%** (random guessing: 36.1%) and kept 83% of tasks. It's on by default. Use `--no-balance` (CLI) or `"balance_answers": false` (API) to turn it off.
+On a 40-scenes-per-difficulty test build, balancing cut the majority-answer baseline from **50.5% to 44.5%** (random guessing: 36.6%) and kept 88% of tasks. It's on by default. Use `--no-balance` (CLI) or `"balance_answers": false` (API) to turn it off.
+
+### Visual confusers: harder, still fair
+
+Medium and hard scenes add look-alikes that a careful person can tell apart but a model skimming for colour may not:
+
+| Confuser | Looks like | Visible difference | Affects |
+| --- | --- | --- | --- |
+| Yellow knit cap (only on workers **without** a helmet) | Hard hat | No brim, no crown ridge, ribbed band | helmet questions, missing-PPE counts |
+| Hi-vis-coloured plain shirt (only on workers **without** a vest) | Safety vest | No reflective stripes, no zip gap | vest questions, multi-step counts |
+| Low box stack in front of a worker | — | Hands hidden | "Cannot be determined" occlusion answers |
+| Cargo in front of the extinguisher | — | Extinguisher blocked | scene-understanding answers |
+
+Confusers draw from their own random stream, so a seed's base layout is unchanged. In counterfactual triplets the target worker gets none, so each twin still differs from the base in exactly one variable. Each prediction records which confusers were in its evidence, and the report compares accuracy with and without them.
+
+### Camera-realism stress test
+
+Real safety cameras are blurry, compressed, noisy and dark. `--perturb` evaluates **the same tasks** on degraded copies of the images. Reference answers don't change, and `[A]`-style labels are kept crisp because they're an annotation overlay, not camera content.
+
+| `--perturb` | Simulates |
+| --- | --- |
+| `blur` | out-of-focus or motion-smeared camera (Gaussian, r=2.5) |
+| `jpeg` | heavily compressed stream (quality 12) |
+| `noise` | night gain / cheap sensor (σ=18) |
+| `lowlight` | poorly lit aisle (brightness ×0.4 + noise) |
+| `lowres` | low-resolution camera (480×270 upscaled) |
+| `cctv` | all of the above, moderately |
+
+```powershell
+python cli.py evaluate --dataset-id siteguard_v2 --provider gemini --max-tasks 300 --perturb cctv
+```
+
+The report adds a **Camera-Realism Robustness** table (clean vs degraded, same model) and **Difficulty Curves**: accuracy by evidence visibility, scene clutter, and look-alike PPE present or absent.
 
 ### Human validation kit
 
@@ -304,8 +336,10 @@ SiteGuard/
 │     ├─ features/        # Seven research-lab views
 │     └─ services/        # Typed API client + job polling
 ├─ datasets/              # Generated scenes, manifests, exports
+│  └─ sample/             # 60-task browsable sample (tasks.jsonl + images), see its README
 ├─ experiments/           # Persisted run summaries + predictions
 ├─ docs/                  # Architecture, API, research report, demo guide
+│  └─ ui-mockups/         # Early static UI mockups (not used by the app)
 ├─ docker-compose.yml
 └─ .github/workflows/ci.yml
 ```

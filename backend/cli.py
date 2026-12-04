@@ -50,9 +50,13 @@ def cmd_evaluate(
     max_tasks: Optional[int] = typer.Option(None, help="Cap number of tasks evaluated"),
     run_id: Optional[str] = typer.Option(None, help="Custom evaluation run ID"),
     blind: bool = typer.Option(False, "--blind", help="Blind baseline: send the question WITHOUT the image"),
+    perturb: Optional[str] = typer.Option(
+        None, help="Camera-realism stress test: blur | jpeg | noise | lowlight | lowres | cctv"
+    ),
 ) -> None:
     """Run blinded multimodal evaluation on validated dataset tasks."""
-    rid = run_id or f"eval_{provider}{'_blind' if blind else ''}_{uuid.uuid4().hex[:6]}"
+    suffix = "_blind" if blind else (f"_{perturb}" if perturb else "")
+    rid = run_id or f"eval_{provider}{suffix}_{uuid.uuid4().hex[:6]}"
     summary = run_evaluation(
         run_id=rid,
         dataset_id=dataset_id,
@@ -60,6 +64,7 @@ def cmd_evaluate(
         model_name=model,
         max_tasks=max_tasks,
         blind=blind,
+        perturbation=perturb,
     )
     typer.echo(summary.model_dump_json(indent=2))
 
@@ -123,6 +128,55 @@ def cmd_human_score(
         typer.echo(f"\n{len(r['suspect_reference_answers'])} tasks where humans agree with each other but NOT the reference (inspect these):")
         for s in r["suspect_reference_answers"][:15]:
             typer.echo(f"  {s['task_id']}: reference={s['reference_answer']!r} humans={s['human_majority']!r}")
+
+
+@cli.command("export-sample")
+def cmd_export_sample(
+    dataset_id: str = typer.Option("siteguard_v1", help="Dataset ID to sample from"),
+    n: int = typer.Option(60, help="Number of tasks (stratified by category)"),
+    seed: int = typer.Option(11, help="Sampling seed"),
+    out_dir: Path = typer.Option(Path("../datasets/sample"), help="Output folder"),
+) -> None:
+    """Write a small, browsable sample (tasks.jsonl + images) for the repository."""
+    import json
+    import shutil
+
+    from app.evaluators.baselines import load_accepted_tasks
+    from app.evaluators.human_eval import _stratified_sample
+
+    settings = get_settings()
+    tasks = sorted(_stratified_sample(load_accepted_tasks(dataset_id), n, seed), key=lambda t: t.task_id)
+    if out_dir.exists():
+        shutil.rmtree(out_dir)
+    (out_dir / "images").mkdir(parents=True)
+    src = settings.data_dir / "generated" / dataset_id / "images"
+    with (out_dir / "tasks.jsonl").open("w", encoding="utf-8") as f:
+        for t in tasks:
+            shutil.copy2(src / t.image_filename, out_dir / "images" / t.image_filename)
+            f.write(json.dumps(t.model_dump(mode="json", exclude={"metadata_hints"})) + "\n")
+    counts: dict[str, int] = {}
+    for t in tasks:
+        counts[t.category.value] = counts.get(t.category.value, 0) + 1
+    rows = "\n".join(f"| `{c}` | {k} |" for c, k in sorted(counts.items()))
+    (out_dir / "README.md").write_text(
+        f"""# SiteGuard sample ({len(tasks)} tasks)
+
+A small stratified sample of accepted, validated, answer-balanced tasks from `{dataset_id}`,
+committed so the benchmark can be inspected without running the generator.
+Regenerate with `python cli.py export-sample --dataset-id {dataset_id} --n {n} --seed {seed}`.
+
+Each line of `tasks.jsonl` is one task: `question`, `answer_type`, `choices`, `reference_answer`,
+`evidence_bboxes` (pixel boxes of the objects the answer depends on), and the `validation` record
+from the independent validator. `image_filename` points into `images/`; `*_marked.png` images carry
+the `[A]`, `[B]` worker labels that questions refer to.
+
+| Category | Tasks |
+| --- | ---: |
+{rows}
+""",
+        encoding="utf-8",
+    )
+    typer.echo(f"Wrote {len(tasks)} tasks and {len(list((out_dir / 'images').iterdir()))} images to {out_dir}")
 
 
 @cli.command("report")

@@ -37,6 +37,22 @@ SHIRT_COLORS = [
     (74, 82, 92),
 ]
 
+# Plain shirts in hi-vis colours (no reflective stripes): look like a vest at a glance.
+HIVIS_LOOKALIKE_SHIRTS = [
+    (214, 228, 60),
+    (238, 216, 46),
+]
+
+# Visual confusers make attribute / scene questions harder without making them
+# ambiguous: a cloth cap has no brim or crown ridge, a hi-vis-coloured shirt has
+# no reflective stripes, and occluders hide hands so "Cannot be determined" is
+# the honest answer. Probabilities are per scene / per eligible worker.
+CONFUSER_PROFILES: dict[DifficultyLevel, dict[str, float]] = {
+    DifficultyLevel.EASY: {"cap": 0.0, "hivis_shirt": 0.0, "extra_hand_occluders": 0, "ext_blocker": 0.0},
+    DifficultyLevel.MEDIUM: {"cap": 0.45, "hivis_shirt": 0.45, "extra_hand_occluders": 1, "ext_blocker": 0.30},
+    DifficultyLevel.HARD: {"cap": 0.65, "hivis_shirt": 0.65, "extra_hand_occluders": 2, "ext_blocker": 0.40},
+}
+
 DIFFICULTY_PROFILES: dict[DifficultyLevel, dict[str, Any]] = {
     DifficultyLevel.EASY: {
         "workers": (2, 3),
@@ -448,6 +464,11 @@ def _build_draft_scene(
             )
         )
 
+    # In counterfactual triplets worker_01 is the controlled subject: keep it free of
+    # confusers so each twin differs from the base in exactly one variable.
+    protect = {"worker_01"} if counterfactual_group_id else set()
+    _add_visual_confusers(objects, difficulty, seed, w, h, occupied_pts, protect_ids=protect)
+
     metadata = SceneMetadata(
         scene_id=scene_id,
         seed=seed,
@@ -468,6 +489,77 @@ def _build_draft_scene(
         },
     )
     return metadata, floor_zones, objects
+
+
+def _add_visual_confusers(
+    objects: list[SceneObject],
+    difficulty: DifficultyLevel,
+    seed: int,
+    w: int,
+    h: int,
+    occupied_pts: list[tuple[float, float]],
+    protect_ids: set[str] | None = None,
+) -> None:
+    """Add look-alike PPE, hand occluders and extinguisher blockers.
+
+    Uses its own random stream so the base layout for a seed is unchanged and
+    harder/easier versions of the same scene stay directly comparable.
+    """
+    conf = CONFUSER_PROFILES[difficulty]
+    crng = random.Random(seed * 7919 + 17)
+    protect_ids = protect_ids or set()
+    workers = [o for o in objects if o.object_class == ObjectClass.WORKER and o.object_id not in protect_ids]
+
+    for wk in workers:
+        attrs = wk.attributes
+        if not attrs.get("helmet") and crng.random() < conf["cap"]:
+            attrs["headwear"] = "cap"
+        if not attrs.get("vest") and crng.random() < conf["hivis_shirt"]:
+            attrs["shirt_color"] = list(crng.choice(HIVIS_LOOKALIKE_SHIRTS))
+            attrs["hivis_lookalike_shirt"] = True
+
+    # Extra low box stacks right in front of workers: hides hands, keeps head visible.
+    n_extra = int(conf["extra_hand_occluders"])
+    if n_extra and workers:
+        targets = crng.sample(workers, k=min(n_extra, len(workers)))
+        protected_pos = [o.position for o in objects if o.object_id in protect_ids]
+        for i, wk in enumerate(targets, start=1):
+            # don't let an occluder meant for a neighbour also cover a protected worker
+            if any(abs(p.x - wk.position.x) < 0.08 and p.y < wk.position.y + 0.06 for p in protected_pos):
+                continue
+            bx = max(0.06, min(0.94, wk.position.x + crng.uniform(-0.012, 0.012)))
+            by = min(0.97, wk.position.y + crng.uniform(0.02, 0.035))
+            occupied_pts.append((bx, by))
+            objects.append(
+                SceneObject(
+                    object_id=f"box_stack_occ_{i:02d}",
+                    object_class=ObjectClass.BOX_STACK,
+                    position=NormalizedPoint(x=bx, y=by),
+                    z_index=by,
+                    size_scale=crng.uniform(0.98, 1.08),
+                    bbox=_placeholder_bbox(bx, by, w, h),
+                    attributes={"height_boxes": 2},
+                )
+            )
+
+    # Cargo parked in front of the wall-mounted extinguisher (visibly blocks it).
+    exts = [o for o in objects if o.object_class == ObjectClass.FIRE_EXTINGUISHER]
+    if exts and crng.random() < conf["ext_blocker"]:
+        ext = exts[0]
+        bx = max(0.06, min(0.94, ext.position.x + crng.uniform(-0.02, 0.02)))
+        by = crng.uniform(0.32, 0.37)
+        occupied_pts.append((bx, by))
+        objects.append(
+            SceneObject(
+                object_id="box_stack_ext_01",
+                object_class=ObjectClass.BOX_STACK,
+                position=NormalizedPoint(x=bx, y=by),
+                z_index=by,
+                size_scale=1.05,
+                bbox=_placeholder_bbox(bx, by, w, h),
+                attributes={"height_boxes": 3},
+            )
+        )
 
 
 def generate_scene(

@@ -14,6 +14,7 @@ from app.core.logging import get_logger
 from app.database.db import get_conn, init_db
 from app.evaluators.baselines import compute_baselines
 from app.model_adapters.base import VisionModelAdapter, build_blind_prompt, build_blinded_prompt
+from app.renderers.perturbations import PERTURBATIONS, perturbed_image_path
 from app.model_adapters.gemini_adapter import GeminiVisionAdapter
 from app.model_adapters.mock_adapter import MockDemoVisionAdapter
 from app.model_adapters.openai_anthropic import AnthropicVisionAdapter, OpenAIVisionAdapter
@@ -189,6 +190,7 @@ def run_evaluation(
     temperature: float = 0.0,
     progress_callback: Callable[[float, str], None] | None = None,
     blind: bool = False,
+    perturbation: str | None = None,
 ) -> EvalRunSummary:
     """Execute a blinded evaluation run against verified benchmark tasks.
 
@@ -198,6 +200,10 @@ def run_evaluation(
     """
     init_db()
     settings = get_settings()
+    if perturbation is not None and perturbation not in PERTURBATIONS:
+        raise ValueError(f"Unknown perturbation '{perturbation}'. Choose from: {', '.join(PERTURBATIONS)}")
+    if blind and perturbation:
+        raise ValueError("A blind run sends no image, so it cannot also use an image perturbation.")
     adapter = get_adapter(provider, model_name)
 
     with get_conn() as conn:
@@ -258,9 +264,11 @@ def run_evaluation(
         max_tasks=max_tasks,
         temperature=temperature,
         blind=blind,
+        perturbation=perturbation,
     )
 
     images_dir = settings.data_dir / "generated" / dataset_id / "images"
+    perturbed_dir = settings.data_dir / "generated" / dataset_id / "perturbed"
     predictions: list[TaskPredictionRecord] = []
     total_tasks = len(tasks)
 
@@ -268,11 +276,13 @@ def run_evaluation(
         if progress_callback is not None:
             progress_callback(0.03 + 0.92 * (processed / max(1, total_tasks)), message)
 
-    mode = "BLIND (no image)" if blind else "image"
+    mode = "BLIND (no image)" if blind else (f"image, {perturbation}" if perturbation else "image")
     report(0, f"Evaluating {total_tasks} verified tasks with {adapter.model_name} [{mode}]…")
 
     for idx, task in enumerate(tasks, start=1):
         img_path = None if blind else images_dir / task.image_filename
+        if img_path is not None and perturbation:
+            img_path = perturbed_image_path(img_path, perturbation, perturbed_dir)
         prompt = build_blind_prompt(task) if blind else build_blinded_prompt(task)
         resp = adapter.predict(img_path, prompt, temperature=temperature)
 
@@ -287,6 +297,16 @@ def run_evaluation(
             ]
             if vis_vals:
                 min_vis = min(vis_vals)
+        confusers: set[str] = set()
+        if scene:
+            for oid in task.evidence_object_ids:
+                obj = scene.get_object(oid)
+                if obj is None:
+                    continue
+                if obj.attributes.get("headwear") == "cap":
+                    confusers.add("cap")
+                if obj.attributes.get("hivis_lookalike_shirt"):
+                    confusers.add("hivis_shirt")
 
         if resp.error:
             parsed, reasoning = None, None
@@ -318,6 +338,7 @@ def run_evaluation(
             api_error=resp.error,
             min_evidence_visibility=min_vis,
             object_count_in_scene=obj_cnt,
+            visual_confusers=sorted(confusers),
         )
         predictions.append(rec)
         if idx % 10 == 0 or idx == len(tasks):
@@ -345,6 +366,47 @@ def attach_baselines(
     summary.baselines = base
     summary.lift_over_majority = round(summary.overall_accuracy - base["majority"]["overall"], 4)
     summary.lift_over_random = round(summary.overall_accuracy - base["random"]["overall"], 4)
+
+
+VISIBILITY_BINS = [(0.0, 0.4, "<40%"), (0.4, 0.6, "40-60%"), (0.6, 0.8, "60-80%"), (0.8, 0.95, "80-95%"), (0.95, 1.01, ">=95%")]
+OBJECT_COUNT_BINS = [(0, 12, "<=11"), (12, 17, "12-16"), (17, 20, "17-19"), (20, 23, "20-22"), (23, 10_000, "23+")]
+CONFUSER_CATEGORIES = {
+    TaskCategory.ATTRIBUTE_RECOGNITION,
+    TaskCategory.SAFETY_VIOLATION_DETECTION,
+    TaskCategory.MULTI_STEP_REASONING,
+}
+
+
+def compute_difficulty_curves(predictions: list[TaskPredictionRecord]) -> dict[str, list[dict[str, Any]]]:
+    """Accuracy as a function of controlled difficulty variables.
+
+    Because scenes are generated, these variables are known exactly per task,
+    so we can show *how* accuracy degrades rather than one aggregate number.
+    """
+    valid = [p for p in predictions if p.api_error is None]
+
+    def binned(value_of, bins) -> list[dict[str, Any]]:
+        rows = []
+        for lo, hi, label in bins:
+            scores = [p.score for p in valid if lo <= value_of(p) < hi]
+            rows.append({
+                "bin": label,
+                "n": len(scores),
+                "accuracy": round(sum(scores) / len(scores), 4) if scores else None,
+            })
+        return rows
+
+    curves = {
+        "evidence_visibility": binned(lambda p: p.min_evidence_visibility, VISIBILITY_BINS),
+        "objects_in_scene": binned(lambda p: p.object_count_in_scene, OBJECT_COUNT_BINS),
+    }
+    ppe = [p for p in valid if p.category in CONFUSER_CATEGORIES]
+    conf_rows = []
+    for label, pick in (("no look-alike", lambda p: not p.visual_confusers), ("look-alike PPE present", lambda p: bool(p.visual_confusers))):
+        scores = [p.score for p in ppe if pick(p)]
+        conf_rows.append({"bin": label, "n": len(scores), "accuracy": round(sum(scores) / len(scores), 4) if scores else None})
+    curves["ppe_lookalikes"] = conf_rows
+    return curves
 
 
 def compute_run_summary(config: EvalRunConfig, predictions: list[TaskPredictionRecord]) -> EvalRunSummary:
@@ -404,7 +466,10 @@ def compute_run_summary(config: EvalRunConfig, predictions: list[TaskPredictionR
     costs = [p.estimated_cost_usd for p in valid_preds if p.estimated_cost_usd is not None]
     total_cost = round(sum(costs), 6) if costs else None
 
+    curves = compute_difficulty_curves(predictions)
+
     return EvalRunSummary(
+        difficulty_curves=curves,
         config=config,
         status="completed",
         total_tasks=total,

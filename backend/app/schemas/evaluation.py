@@ -38,6 +38,7 @@ class EvalRunConfig(BaseModel):
     max_tasks: int | None = None
     temperature: float = 0.0
     blind: bool = False  # True = question only, no image (blind baseline run)
+    perturbation: str | None = None  # camera-realism stress test (renderers/perturbations.py)
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 
@@ -65,6 +66,7 @@ class TaskPredictionRecord(BaseModel):
     api_error: str | None = None
     min_evidence_visibility: float = 1.0
     object_count_in_scene: int = 0
+    visual_confusers: list[str] = Field(default_factory=list)  # e.g. ["cap", "hivis_shirt"] on evidence objects
 
 
 class EvalRunSummary(BaseModel):
@@ -92,3 +94,5 @@ class EvalRunSummary(BaseModel):
     baselines: dict[str, Any] | None = None
     lift_over_majority: float | None = None
     lift_over_random: float | None = None
+    # Accuracy vs a controlled difficulty variable: {variable: [{"bin", "n", "accuracy"}, ...]}
+    difficulty_curves: dict[str, list[dict[str, Any]]] = Field(default_factory=dict)

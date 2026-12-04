@@ -7,8 +7,10 @@ Two baselines are computed directly from the task set (no model calls):
   integer range observed for that question family.
 * ``majority`` — always answer the most common reference answer for the
   question family (same question text once ``[A]``-style markers are removed,
-  i.e. only what the model can see), estimated **leave-one-out** (the task being scored is
-  excluded from the counts) so the baseline never peeks at its own answer.
+  i.e. only what the model can see). This is the accuracy of a guesser that
+  knows the answer distribution and never looks at the image. (A leave-one-out
+  variant was tried and rejected: when the top two answers are tied it is
+  wrong on every task, which made balanced families look impossible to guess.)
 
 The third baseline, ``blind``, is a real model run where the model receives the
 question but no image (``run_evaluation(..., blind=True)``). Comparing a model's
@@ -65,22 +67,19 @@ def _integer_support(pool: Iterable[BenchmarkTask]) -> dict[str, int]:
     return {k: (max(v) - min(v) + 1) for k, v in values.items() if v}
 
 
-def _majority_guess(counts: Counter, own_answer: str) -> str | None:
-    """Most common answer after removing the task's own answer (leave-one-out)."""
-    loo = counts.copy()
-    loo[own_answer] -= 1
-    loo = +loo  # drop zero/negative entries
-    if not loo:
+def _majority_guess(counts: Counter) -> str | None:
+    """Most common answer in the family (deterministic tie-break)."""
+    if not counts:
         return None
-    best = max(loo.values())
-    return sorted(a for a, c in loo.items() if c == best)[0]  # deterministic tie-break
+    best = max(counts.values())
+    return sorted(a for a, c in counts.items() if c == best)[0]
 
 
 def compute_baselines(
     pool: list[BenchmarkTask],
     scored_task_ids: Iterable[str] | None = None,
 ) -> dict[str, Any]:
-    """Compute random and leave-one-out majority baselines.
+    """Compute random-guess and majority-answer baselines.
 
     ``pool`` is the full set of accepted tasks used to estimate answer priors.
     ``scored_task_ids`` restricts scoring to a subset (e.g. the tasks a model
@@ -88,10 +87,8 @@ def compute_baselines(
     """
     integer_support = _integer_support(pool)
     tpl_counts: dict[str, Counter] = defaultdict(Counter)
-    cat_counts: dict[str, Counter] = defaultdict(Counter)
     for t in pool:
         tpl_counts[question_family(t)][_answer_key(t.reference_answer)] += 1
-        cat_counts[t.category.value][_answer_key(t.reference_answer)] += 1
 
     wanted = set(scored_task_ids) if scored_task_ids is not None else None
     scored = [t for t in pool if wanted is None or t.task_id in wanted]
@@ -101,9 +98,7 @@ def compute_baselines(
     for t in scored:
         own = _answer_key(t.reference_answer)
         rand = random_expected_accuracy(t, integer_support)
-        guess = _majority_guess(tpl_counts[question_family(t)], own)
-        if guess is None:  # family seen only once: fall back to category prior
-            guess = _majority_guess(cat_counts[t.category.value], own)
+        guess = _majority_guess(tpl_counts[question_family(t)])
         maj = rand if guess is None else (1.0 if guess == own else 0.0)
         rand_by_cat[t.category.value].append(rand)
         maj_by_cat[t.category.value].append(maj)

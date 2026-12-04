@@ -59,8 +59,13 @@ def draw_worker_sprite(
     pose: str = "standing",
     skin_tone: tuple[int, int, int] = (218, 172, 138),
     shirt_color: tuple[int, int, int] = (58, 92, 132),
+    headwear: str | None = None,
 ) -> RenderedSprite:
-    """Render an industrial worker with articulated PPE layers and body-part masks."""
+    """Render an industrial worker with articulated PPE layers and body-part masks.
+
+    ``headwear="cap"`` draws a yellow knit cap on a worker WITHOUT a helmet: same
+    colour family as a hard hat, but no brim and no crown ridge (a fair confuser).
+    """
     sf = 2
     w = int(96 * scale * sf)
     h = int(196 * scale * sf)
@@ -187,6 +192,14 @@ def draw_worker_sprite(
             radius=int(3 * s),
             fill=hat_shade,
         )
+    elif headwear == "cap":
+        # Soft knit cap: rounded crown hugging the head, ribbed fold band, no brim / ridge
+        cap_color = (236, 204, 58, 255)
+        band_color = (214, 178, 40, 255)
+        draw.chord([cx - 16 * s, int(10 * s), cx + 16 * s, int(36 * s)], start=180, end=360, fill=cap_color)
+        draw.rectangle([cx - 16 * s, int(21 * s), cx + 16 * s, int(27 * s)], fill=band_color)
+        for rx in range(-12, 13, 6):
+            draw.line([cx + rx * s, int(21 * s), cx + rx * s, int(27 * s)], fill=(190, 156, 30, 255), width=max(1, int(s)))
     else:
         # Dark hair cap
         draw.chord([cx - 16 * s, int(13 * s), cx + 16 * s, int(34 * s)], start=180, end=360, fill=(45, 36, 32, 255))
@@ -443,6 +456,7 @@ def render_object_sprite(object_class: ObjectClass, size_scale: float, attribute
             pose=str(attributes.get("pose", "standing")),
             skin_tone=tuple(attributes.get("skin_tone", (218, 172, 138))),
             shirt_color=tuple(attributes.get("shirt_color", (58, 92, 132))),
+            headwear=attributes.get("headwear"),
         )
     if object_class == ObjectClass.FORKLIFT:
         return draw_forklift_sprite(

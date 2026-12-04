@@ -1,4 +1,4 @@
-"""Tests for non-visual baselines (random, leave-one-out majority) and blind evaluation mode."""
+"""Tests for non-visual baselines (random, majority answer) and blind evaluation mode."""
 
 from __future__ import annotations
 
@@ -51,16 +51,13 @@ def test_random_baseline_uses_answer_space() -> None:
     assert abs(b["random"]["overall"] - round(expected, 4)) < 1e-9
 
 
-def test_majority_baseline_is_leave_one_out() -> None:
-    # 3 Yes, 1 No. Leave-one-out: each Yes task still sees Yes as majority (correct),
-    # the No task sees 3 Yes (wrong) -> 3/4. An in-sample majority would also give 3/4,
-    # so add a 1-1 template where in-sample would cheat but LOO must score 0.
+def test_majority_baseline_uses_most_common_answer_per_family() -> None:
     pool = [_task(f"s{i}__yn", AnswerType.BOOLEAN, a) for i, a in enumerate(["Yes", "Yes", "Yes", "No"])]
     assert compute_baselines(pool)["majority"]["overall"] == 0.75
 
+    # Balanced family: majority guess is right for exactly half (not 0, the leave-one-out pathology).
     split = [_task("a__pair", AnswerType.BOOLEAN, "Yes"), _task("b__pair", AnswerType.BOOLEAN, "No")]
-    # Each task, with itself removed, sees only the *other* answer -> always wrong.
-    assert compute_baselines(split)["majority"]["overall"] == 0.0
+    assert compute_baselines(split)["majority"]["overall"] == 0.5
 
 
 def test_baselines_restricted_to_scored_subset() -> None:

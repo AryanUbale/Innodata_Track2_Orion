@@ -71,6 +71,7 @@ class EvalRunRequest(BaseModel):
     categories: list[TaskCategory] | None = None
     difficulties: list[DifficultyLevel] | None = None
     blind: bool = False  # question only, no image: measures what is answerable without vision
+    perturbation: str | None = Field(default=None, pattern=r"^(blur|jpeg|noise|lowlight|lowres|cctv)$")
 
 
 def _safe_load_summary(raw: str) -> dict[str, Any] | None:
@@ -229,7 +230,7 @@ def download_dataset_zip(dataset_id: str) -> FileResponse:
 
 @router.get("/datasets/{dataset_id}/baselines")
 def get_dataset_baselines(dataset_id: str) -> dict[str, Any]:
-    """Random-guess and leave-one-out majority-answer baselines for a dataset."""
+    """Random-guess and majority-answer baselines for a dataset."""
     ensure_safe_identifier(dataset_id, "dataset_id")
     try:
         return dataset_baselines(dataset_id)
