@@ -190,24 +190,24 @@ export function EvalLabView({
   return (
     <div className="flex flex-col gap-6">
       {/* 1. Experiment Configuration Strip */}
-      <LabCard className="rounded-md flex flex-col gap-4">
+      <LabCard className="rounded-[10px] flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#a1a1aa]">
+            <h2 className="text-[12px] font-semibold text-[var(--text-secondary)]">
               Launch Blinded Evaluation Experiment
             </h2>
-            <p className="text-xs text-[#8b8b96] mt-0.5">
+            <p className="text-xs text-[var(--text-muted)] mt-0.5">
               Models inspect only the PNG image & standardized JSON prompt. Runs are queued as durable background jobs.
             </p>
           </div>
           {provider === "mock_demo" && (
-            <StatusBadge variant="warning">ISOLATED DEMO MOCK MODE</StatusBadge>
+            <StatusBadge variant="warning">Isolated demo mode</StatusBadge>
           )}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end text-xs">
           <label className="flex flex-col gap-1.5">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#a1a1aa]">Dataset</span>
+            <span className="text-[11px] font-semibold text-[var(--text-secondary)]">Dataset</span>
             <select
               value={datasetId}
               onChange={(e) => setDatasetId(e.target.value)}
@@ -222,7 +222,7 @@ export function EvalLabView({
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#a1a1aa]">Provider</span>
+            <span className="text-[11px] font-semibold text-[var(--text-secondary)]">Provider</span>
             <select
               value={provider}
               onChange={(e) => handleProviderChange(e.target.value)}
@@ -236,7 +236,7 @@ export function EvalLabView({
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#a1a1aa]">Model ID</span>
+            <span className="text-[11px] font-semibold text-[var(--text-secondary)]">Model ID</span>
             <input
               value={modelName}
               onChange={(e) => setModelName(e.target.value)}
@@ -246,7 +246,7 @@ export function EvalLabView({
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#a1a1aa]">Category Filter</span>
+            <span className="text-[11px] font-semibold text-[var(--text-secondary)]">Category Filter</span>
             <select
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value)}
@@ -263,7 +263,7 @@ export function EvalLabView({
 
           <div className="grid grid-cols-2 gap-2">
             <label className="flex flex-col gap-1.5">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#a1a1aa]">Diff</span>
+              <span className="text-[11px] font-semibold text-[var(--text-secondary)]">Diff</span>
               <select
                 value={filterDifficulty}
                 onChange={(e) => setFilterDifficulty(e.target.value)}
@@ -277,7 +277,7 @@ export function EvalLabView({
             </label>
 
             <label className="flex flex-col gap-1.5">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#a1a1aa]">Tasks</span>
+              <span className="text-[11px] font-semibold text-[var(--text-secondary)]">Tasks</span>
               <input
                 type="number"
                 min={1}
@@ -293,7 +293,7 @@ export function EvalLabView({
             type="button"
             onClick={handleRun}
             disabled={running || !datasetId}
-            className="inline-flex items-center justify-center gap-2 rounded bg-[#38bdf8] hover:opacity-90 disabled:opacity-50 px-4 py-2 text-[13px] font-semibold text-[#09090b] transition-opacity duration-120"
+            className="inline-flex items-center justify-center gap-2 rounded-md bg-[var(--blue)] hover:opacity-90 disabled:opacity-50 px-4 py-2 text-[13px] font-semibold text-white transition-opacity duration-120"
           >
             <Play className="h-3.5 w-3.5 fill-current" />
             <span>{running ? `Running ${formatTimer(elapsedSec)}` : "Run Evaluation"}</span>
@@ -301,30 +301,30 @@ export function EvalLabView({
         </div>
 
         {provider === "mock_demo" && (
-          <div className="flex items-center gap-2 rounded border border-amber-500/30 bg-amber-950/20 px-3 py-2 text-[11px] font-mono text-amber-200">
-            <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#fbbf24]" />
+          <div className="flex items-center gap-2 rounded-md border border-[var(--orange)]/30 bg-[var(--orange)]/10 px-3 py-2 text-[12px] font-mono text-[var(--orange-text)]">
+            <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[var(--orange-text)]" />
             Deterministic mock outputs are tagged is_mock=true and never mixed into real empirical research findings.
           </div>
         )}
 
         {running && (
-          <div className="lab-well rounded p-3 space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
-              <span className="text-[#38bdf8]">
+          <div className="lab-well rounded-md p-3 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[12px]">
+              <span className="text-[var(--blue)]">
                 {activeJob?.message ||
                   `Queuing blinded evaluation (${provider}/${modelName}, up to ${maxTasks} tasks)…`}
               </span>
-              <span className="text-zinc-300 tabular-nums">
+              <span className="text-[var(--text-strong)] tabular-nums">
                 {Math.round((activeJob?.progress ?? 0) * 100)}% • {formatTimer(elapsedSec)}
               </span>
             </div>
-            <div className="w-full h-1.5 bg-[#12151c] rounded-full overflow-hidden">
+            <div className="w-full h-1.5 bg-[var(--bg-2)] rounded-full overflow-hidden">
               <div
-                className="h-full bg-[#38bdf8] rounded-full transition-all duration-300"
+                className="h-full bg-[var(--blue)] rounded-full transition-all duration-300"
                 style={{ width: `${Math.max(4, (activeJob?.progress ?? 0) * 100)}%` }}
               />
             </div>
-            <p className="font-mono text-[10px] text-[#8b8b96]">
+            <p className="font-mono text-[11px] text-[var(--text-muted)]">
               Job {activeJob?.job_id ?? "pending"} • survives page refreshes; polling automatically reconnects.
             </p>
           </div>
@@ -335,13 +335,13 @@ export function EvalLabView({
 
       {/* 2. Active Run Summary Telemetry Banner */}
       {activeRun && (
-        <LabCard padding="sm" className="rounded-md flex flex-col gap-3">
+        <LabCard padding="sm" className="rounded-[10px] flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5">
               <StatusBadge variant={activeRun.config.is_mock ? "warning" : "info"}>
                 {activeRun.config.run_id}
               </StatusBadge>
-              <span className="font-mono text-xs text-zinc-100 tabular-nums">
+              <span className="font-mono text-xs text-[var(--text-primary)] tabular-nums">
                 {activeRun.evaluated_tasks} / {activeRun.total_tasks} Tasks Evaluated (
                 {(activeRun.overall_accuracy * 100).toFixed(1)}%)
               </span>
@@ -351,19 +351,19 @@ export function EvalLabView({
             </div>
 
             <div className="flex flex-wrap items-center gap-4 font-mono text-xs tabular-nums">
-              <span className="text-[#34d399]">{passCount} PASS</span>
-              <span className="text-[#fb7185]">{failCount} FAIL</span>
-              <span className="text-[#a1a1aa]">
+              <span className="text-[var(--green-text)]">{passCount} PASS</span>
+              <span className="text-[var(--red-text)]">{failCount} FAIL</span>
+              <span className="text-[var(--text-secondary)]">
                 {activeRun.avg_latency_ms.toLocaleString(undefined, { maximumFractionDigits: 0 })} ms avg
               </span>
-              <span className="text-[#a1a1aa]">
+              <span className="text-[var(--text-secondary)]">
                 {activeRun.total_cost_usd != null ? `$${activeRun.total_cost_usd.toFixed(4)} USD` : "Cost N/A"}
               </span>
             </div>
           </div>
-          <div className="w-full h-1.5 bg-[#0d0f14] rounded-full overflow-hidden">
+          <div className="w-full h-1.5 bg-[var(--bg-1)] rounded-full overflow-hidden">
             <div
-              className="h-full bg-[#38bdf8] rounded-full transition-all duration-200"
+              className="h-full bg-[var(--blue)] rounded-full transition-all duration-200"
               style={{ width: `${Math.round(activeRun.overall_accuracy * 100)}%` }}
             />
           </div>
@@ -371,10 +371,10 @@ export function EvalLabView({
       )}
 
       {/* 3. Prediction Inspector */}
-      <LabCard className="rounded-md flex flex-col gap-4">
+      <LabCard className="rounded-[10px] flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
-            <h3 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#a1a1aa]">
+            <h3 className="text-[12px] font-semibold text-[var(--text-secondary)]">
               Prediction & Evidence Inspector
             </h3>
             <select
@@ -391,19 +391,19 @@ export function EvalLabView({
               {runs.map((r) => (
                 <option key={r.config.run_id} value={r.config.run_id}>
                   {r.config.run_id} • {r.config.provider}/{r.config.model_name} •{" "}
-                  {(r.overall_accuracy * 100).toFixed(1)}%{r.config.is_mock ? " • MOCK" : ""}
+                  {(r.overall_accuracy * 100).toFixed(1)}%{r.config.is_mock ? " • mock" : ""}
                 </option>
               ))}
             </select>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <div className="inline-flex rounded bg-[#0d0f14] border border-white/[0.08] p-0.5 font-mono text-[11px]">
+            <div className="inline-flex rounded-md bg-[var(--bg-1)] border border-[var(--hairline)] p-0.5 font-mono text-[12px]">
               <button
                 type="button"
                 onClick={() => setStatusFilter("all")}
-                className={`px-2.5 py-1 rounded-sm transition ${
-                  statusFilter === "all" ? "bg-[#181c26] text-zinc-100" : "text-[#a1a1aa] hover:text-zinc-200"
+                className={`px-2.5 py-1 rounded-md transition ${
+                  statusFilter === "all" ? "bg-[var(--bg-3)] text-[var(--text-primary)]" : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 All ({predictions.length})
@@ -411,8 +411,8 @@ export function EvalLabView({
               <button
                 type="button"
                 onClick={() => setStatusFilter("failed")}
-                className={`px-2.5 py-1 rounded-sm transition ${
-                  statusFilter === "failed" ? "bg-rose-500/20 text-[#fb7185]" : "text-[#a1a1aa] hover:text-zinc-200"
+                className={`px-2.5 py-1 rounded-md transition ${
+                  statusFilter === "failed" ? "bg-[var(--red)]/20 text-[var(--red-text)]" : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 Failed Only ({failCount})
@@ -420,8 +420,8 @@ export function EvalLabView({
               <button
                 type="button"
                 onClick={() => setStatusFilter("passed")}
-                className={`px-2.5 py-1 rounded-sm transition ${
-                  statusFilter === "passed" ? "bg-emerald-500/20 text-[#34d399]" : "text-[#a1a1aa] hover:text-zinc-200"
+                className={`px-2.5 py-1 rounded-md transition ${
+                  statusFilter === "passed" ? "bg-[var(--green)]/20 text-[var(--green-text)]" : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 Passed ({passCount})
@@ -433,7 +433,7 @@ export function EvalLabView({
                 value={errorCatFilter}
                 onChange={(e) => setErrorCatFilter(e.target.value)}
                 aria-label="Filter by error category"
-                className="lab-select px-2.5 py-1.5 font-mono text-[11px]"
+                className="lab-select px-2.5 py-1.5 font-mono text-[12px]"
               >
                 <option value="">All Error Types</option>
                 {errorTypes.map((et) => (
@@ -464,16 +464,16 @@ export function EvalLabView({
             {visiblePreds.map((p) => (
               <article
                 key={p.task_id}
-                className="rounded-md border border-white/[0.08] bg-[#0d0f14] p-4 flex flex-col gap-3"
+                className="rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-1)] p-4 flex flex-col gap-3"
               >
-                <header className="flex items-center justify-between gap-2 font-mono text-[11px]">
-                  <span className="text-[#a1a1aa] truncate">
+                <header className="flex items-center justify-between gap-2 font-mono text-[12px]">
+                  <span className="text-[var(--text-secondary)] truncate">
                     {p.category.replaceAll("_", " ")} • {p.difficulty.toUpperCase()}
                   </span>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-[#8b8b96] tabular-nums">{p.latency_ms.toFixed(0)}ms</span>
+                    <span className="text-[var(--text-muted)] tabular-nums">{p.latency_ms.toFixed(0)}ms</span>
                     <StatusBadge variant={p.is_correct ? "success" : "danger"}>
-                      {p.is_correct ? "PASS" : p.error_category}
+                      {p.is_correct ? "Pass" : p.error_category}
                     </StatusBadge>
                   </div>
                 </header>
@@ -483,32 +483,32 @@ export function EvalLabView({
                   alt={p.task_id}
                   bboxes={p.evidence_bboxes || []}
                   showBoxes={!p.is_correct}
-                  lightboxTitle={`${p.task_id} — ${p.is_correct ? "PASS" : p.error_category}`}
+                  lightboxTitle={`${p.task_id} — ${p.is_correct ? "Pass" : p.error_category}`}
                 />
 
-                <p className="text-xs text-zinc-100 leading-relaxed">{p.question}</p>
+                <p className="text-xs text-[var(--text-primary)] leading-relaxed">{p.question}</p>
 
                 <div className="grid grid-cols-2 gap-2.5 font-mono text-xs">
-                  <div className="rounded border border-white/[0.06] bg-[#12151c] p-2.5">
-                    <span className="block text-[10px] text-[#8b8b96]">REFERENCE</span>
-                    <span className="text-[#34d399] font-semibold">{String(p.reference_answer)}</span>
+                  <div className="rounded-md border border-[var(--hairline)] bg-[var(--bg-2)] p-2.5">
+                    <span className="block text-[11px] text-[var(--text-muted)]">Reference</span>
+                    <span className="text-[var(--green-text)] font-semibold">{String(p.reference_answer)}</span>
                   </div>
-                  <div className="rounded border border-white/[0.06] bg-[#12151c] p-2.5">
-                    <span className="block text-[10px] text-[#8b8b96]">MODEL PREDICTION</span>
-                    <span className={p.is_correct ? "text-[#38bdf8] font-semibold" : "text-[#fb7185] font-semibold"}>
+                  <div className="rounded-md border border-[var(--hairline)] bg-[var(--bg-2)] p-2.5">
+                    <span className="block text-[11px] text-[var(--text-muted)]">Model prediction</span>
+                    <span className={p.is_correct ? "text-[var(--blue)] font-semibold" : "text-[var(--red-text)] font-semibold"}>
                       {String(p.parsed_answer ?? "N/A")}
                     </span>
                   </div>
                 </div>
 
                 {p.api_error && (
-                  <p className="rounded border border-rose-500/30 bg-rose-950/30 p-2 font-mono text-[10px] text-rose-200 line-clamp-2">
+                  <p className="rounded-md border border-[var(--red)]/30 bg-[var(--red)]/10 p-2 font-mono text-[11px] text-[var(--red-text)] line-clamp-2">
                     {p.api_error}
                   </p>
                 )}
 
                 {p.reasoning_summary && (
-                  <p className="text-[11px] text-[#a1a1aa] italic leading-relaxed">
+                  <p className="text-[12px] text-[var(--text-secondary)] italic leading-relaxed">
                     "{p.reasoning_summary}"
                   </p>
                 )}

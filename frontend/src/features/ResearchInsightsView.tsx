@@ -16,7 +16,7 @@ import {
 import { api } from "@/services/api";
 import { InsightsData } from "@/types/siteguard";
 
-const SLOPE_COLORS = ["#38bdf8", "#a78bfa", "#34d399", "#fbbf24"];
+const SLOPE_COLORS = ["#0071E3", "#AF52DE", "#34C759", "#FF9F0A"];
 
 export function ResearchInsightsView() {
   const { notify } = useToast();
@@ -110,45 +110,45 @@ export function ResearchInsightsView() {
         .map(([k, v]) => ({
           label: k,
           value: v,
-          color: "#fb7185",
+          color: "#FF3B30",
         }))
     : [];
 
   return (
     <div className="flex flex-col gap-6">
       {/* 1. Top Toolbar */}
-      <LabCard padding="sm" className="rounded-md flex flex-wrap items-center justify-between gap-3 text-xs">
+      <LabCard padding="sm" className="rounded-[10px] flex flex-wrap items-center justify-between gap-3 text-xs">
         <div>
-          <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#a1a1aa]">
+          <span className="text-[12px] font-semibold text-[var(--text-secondary)]">
             Empirical Research Report
           </span>
-          <p className="text-[11px] text-[#8b8b96]">
+          <p className="text-[12px] text-[var(--text-muted)]">
             Synthesized strictly from {insights.evaluated_runs.length} logged evaluation run(s) in SQLite
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <label className="inline-flex items-center gap-2 text-zinc-300 cursor-pointer select-none">
+          <label className="inline-flex items-center gap-2 text-[var(--text-strong)] cursor-pointer select-none">
             <input
               type="checkbox"
               checked={includeMock}
               onChange={(e) => setIncludeMock(e.target.checked)}
-              className="rounded border-white/20 bg-[#0d0f14] text-[#38bdf8] focus:ring-0"
+              className="rounded-md border-[var(--hairline-strong)] bg-[var(--bg-1)] text-[var(--blue)] focus:ring-0"
             />
             Include Mock Demo Runs
           </label>
           <button
             type="button"
             onClick={handleCopyMarkdown}
-            className="inline-flex items-center gap-1.5 rounded border border-white/10 bg-[#0d0f14] hover:bg-[#181c26] px-3 py-1.5 font-mono text-[11px] text-zinc-200 transition"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[var(--hairline)] bg-[var(--bg-1)] hover:bg-[var(--bg-3)] px-3 py-1.5 font-mono text-[12px] text-[var(--text-primary)] transition"
           >
-            {copied ? <Check className="h-3.5 w-3.5 text-[#34d399]" /> : <Copy className="h-3.5 w-3.5" />}
+            {copied ? <Check className="h-3.5 w-3.5 text-[var(--green-text)]" /> : <Copy className="h-3.5 w-3.5" />}
             {copied ? "Copied" : "Copy Markdown"}
           </button>
           <button
             type="button"
             onClick={handleDownloadMarkdown}
-            className="inline-flex items-center gap-1.5 rounded bg-[#38bdf8] hover:opacity-90 px-3 py-1.5 font-mono text-[11px] font-semibold text-[#09090b] transition"
+            className="inline-flex items-center gap-1.5 rounded-md bg-[var(--blue)] hover:opacity-90 px-3 py-1.5 font-mono text-[12px] font-semibold text-white transition"
           >
             <Download className="h-3.5 w-3.5" />
             Download .md
@@ -162,20 +162,20 @@ export function ResearchInsightsView() {
           {topErrors.map(([errName, cnt], idx) => {
             const share = totalErrors > 0 ? ((cnt / totalErrors) * 100).toFixed(1) : "0.0";
             return (
-              <article key={errName} className="lab-surface rounded-md p-4 flex flex-col justify-between gap-2.5">
+              <article key={errName} className="lab-surface rounded-[18px] p-6 flex flex-col justify-between gap-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#a1a1aa] truncate">
+                  <span className="text-[11px] font-semibold text-[var(--text-secondary)] truncate">
                     {errName.replaceAll("_", " ")}
                   </span>
                   <StatusBadge variant={idx === 0 ? "danger" : idx === 1 ? "violet" : "warning"}>
-                    {idx === 0 ? "PRIMARY" : `#${idx + 1}`}
+                    {idx === 0 ? "Primary" : `#${idx + 1}`}
                   </StatusBadge>
                 </div>
                 <div className="flex items-baseline gap-2">
-                  <span className="font-mono text-[26px] font-semibold text-zinc-100 tabular-nums">
+                  <span className="font-mono text-[26px] font-semibold text-[var(--text-primary)] tabular-nums">
                     {share}%
                   </span>
-                  <span className="font-mono text-xs text-[#8b8b96] tabular-nums">
+                  <span className="font-mono text-xs text-[var(--text-muted)] tabular-nums">
                     ({cnt} of {totalErrors} errors)
                   </span>
                 </div>
@@ -187,21 +187,21 @@ export function ResearchInsightsView() {
 
       {/* 3. Counterfactual Slope + Dataset Rejection Audit */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <LabCard className="lg:col-span-7 rounded-md flex flex-col justify-between gap-4">
+        <LabCard className="lg:col-span-7 rounded-[10px] flex flex-col justify-between gap-4">
           <SectionHeader
             title="Counterfactual Degradation Slope (Base -> CF-Occluded)"
             subtitle="Controlled accuracy delta across identical layouts with foreground cargo occlusion"
           />
           <CounterfactualSlopeSvgChart series={cfSeries} />
           {Object.keys(insights.counterfactual_sensitivity).length > 0 && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-white/[0.06]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[var(--hairline)]">
               {Object.entries(insights.counterfactual_sensitivity).map(([runId, variants]) => (
-                <div key={runId} className="lab-well rounded p-3 font-mono text-[11px] space-y-1">
-                  <div className="text-zinc-200 font-semibold mb-1.5 truncate">{runId}</div>
+                <div key={runId} className="lab-well rounded-md p-3 font-mono text-[12px] space-y-1">
+                  <div className="text-[var(--text-primary)] font-semibold mb-1.5 truncate">{runId}</div>
                   {Object.entries(variants).map(([variant, acc]) => (
                     <div key={variant} className="flex justify-between">
-                      <span className="text-[#a1a1aa]">{variant}</span>
-                      <span className="text-[#38bdf8] tabular-nums">{(acc * 100).toFixed(1)}%</span>
+                      <span className="text-[var(--text-secondary)]">{variant}</span>
+                      <span className="text-[var(--blue)] tabular-nums">{(acc * 100).toFixed(1)}%</span>
                     </div>
                   ))}
                 </div>
@@ -210,7 +210,7 @@ export function ResearchInsightsView() {
           )}
         </LabCard>
 
-        <LabCard className="lg:col-span-5 rounded-md flex flex-col justify-between gap-4">
+        <LabCard className="lg:col-span-5 rounded-[10px] flex flex-col justify-between gap-4">
           <SectionHeader
             title={`Validation Rejection Audit (${primaryQuality?.dataset_id || "Dataset"})`}
             subtitle={
@@ -229,23 +229,23 @@ export function ResearchInsightsView() {
 
       {/* 4. Observed Findings & Limitations */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <LabCard className="rounded-md space-y-3">
+        <LabCard className="rounded-[10px] space-y-3">
           <SectionHeader title="Observed Empirical Findings" />
-          <ul className="space-y-2 text-xs text-zinc-200 leading-relaxed">
+          <ul className="space-y-2 text-xs text-[var(--text-primary)] leading-relaxed">
             {insights.observed_findings.map((f, i) => (
-              <li key={i} className="lab-well rounded px-3 py-2 flex items-start gap-2">
-                <span className="font-mono text-[#38bdf8] shrink-0">[{i + 1}]</span>
+              <li key={i} className="lab-well rounded-md px-3 py-2 flex items-start gap-2">
+                <span className="font-mono text-[var(--blue)] shrink-0">[{i + 1}]</span>
                 <span>{f}</span>
               </li>
             ))}
           </ul>
         </LabCard>
 
-        <LabCard className="rounded-md space-y-3">
+        <LabCard className="rounded-[10px] space-y-3">
           <SectionHeader title="Methodological Limitations" />
-          <ul className="space-y-2 text-xs text-[#a1a1aa] leading-relaxed">
+          <ul className="space-y-2 text-xs text-[var(--text-secondary)] leading-relaxed">
             {insights.limitations.map((l, i) => (
-              <li key={i} className="rounded border border-amber-500/20 bg-amber-950/15 px-3 py-2">
+              <li key={i} className="rounded-md border border-[var(--orange)]/20 bg-[var(--orange)]/10 px-3 py-2">
                 {l}
               </li>
             ))}
@@ -254,9 +254,9 @@ export function ResearchInsightsView() {
       </section>
 
       {/* 5. Exportable Markdown Preview */}
-      <LabCard className="rounded-md space-y-3">
+      <LabCard className="rounded-[10px] space-y-3">
         <SectionHeader title="Exportable Markdown Report Preview" />
-        <pre className="lab-well rounded p-4 font-mono text-[11px] text-[#a1a1aa] overflow-x-auto whitespace-pre-wrap leading-relaxed">
+        <pre className="lab-well rounded-md p-4 font-mono text-[12px] text-[var(--text-secondary)] overflow-x-auto whitespace-pre-wrap leading-relaxed">
           {insights.markdown_report}
         </pre>
       </LabCard>

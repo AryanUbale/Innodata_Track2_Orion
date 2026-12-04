@@ -46,25 +46,25 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         {items.map((t) => (
           <div
             key={t.id}
-            className={`pointer-events-auto flex items-center justify-between gap-3 rounded-md border px-3.5 py-2.5 text-xs shadow-xl backdrop-blur-md animate-lab-enter ${
+            className={`pointer-events-auto flex items-center justify-between gap-3 rounded-[10px] border px-3.5 py-2.5 text-xs shadow-xl backdrop-blur-md animate-lab-enter ${
               t.kind === "success"
-                ? "border-emerald-500/30 bg-[#12151c]/95 text-emerald-200"
+                ? "border-[var(--green)]/30 bg-[var(--bg-2)]/95 text-[var(--green-text)]"
                 : t.kind === "error"
-                ? "border-rose-500/35 bg-[#12151c]/95 text-rose-200"
-                : "border-sky-500/30 bg-[#12151c]/95 text-zinc-100"
+                ? "border-[var(--red)]/35 bg-[var(--bg-2)]/95 text-[var(--red-text)]"
+                : "border-[var(--blue)]/30 bg-[var(--bg-2)]/95 text-[var(--text-primary)]"
             }`}
           >
             <div className="flex items-center gap-2 min-w-0">
-              {t.kind === "success" && <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />}
-              {t.kind === "error" && <AlertCircle className="h-3.5 w-3.5 shrink-0 text-rose-400" />}
-              {t.kind === "info" && <Info className="h-3.5 w-3.5 shrink-0 text-sky-400" />}
-              <span className="font-mono text-[11px] truncate">{t.message}</span>
+              {t.kind === "success" && <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[var(--green-text)]" />}
+              {t.kind === "error" && <AlertCircle className="h-3.5 w-3.5 shrink-0 text-[var(--red-text)]" />}
+              {t.kind === "info" && <Info className="h-3.5 w-3.5 shrink-0 text-[var(--blue)]" />}
+              <span className="font-mono text-[12px] truncate">{t.message}</span>
             </div>
             <button
               type="button"
               onClick={() => dismiss(t.id)}
               aria-label="Dismiss notification"
-              className="text-zinc-500 hover:text-zinc-200 transition"
+              className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition"
             >
               <X className="h-3.5 w-3.5" />
             </button>

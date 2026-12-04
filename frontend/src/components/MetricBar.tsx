@@ -12,7 +12,7 @@ interface BarItem {
 
 export function MetricBarList({ items }: { items: BarItem[] }) {
   if (!items.length) {
-    return <p className="text-xs text-slate-500">No measurements recorded yet.</p>;
+    return <p className="text-xs text-[var(--text-muted)]">No measurements recorded yet.</p>;
   }
 
   return (
@@ -23,14 +23,14 @@ export function MetricBarList({ items }: { items: BarItem[] }) {
         return (
           <div key={item.label} className="space-y-1">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-300 truncate pr-3">{item.label}</span>
-              <span className="font-mono text-slate-200">
+              <span className="text-[var(--text-strong)] truncate pr-3">{item.label}</span>
+              <span className="font-mono text-[var(--text-primary)]">
                 {item.suffix === "%" ? `${(item.value * 100).toFixed(1)}%` : `${item.value}${item.suffix ?? ""}`}
               </span>
             </div>
-            <div className="h-2 w-full rounded-full bg-slate-800/90 overflow-hidden">
+            <div className="h-2 w-full rounded-full bg-[var(--fill-strong)] overflow-hidden">
               <div
-                className={`h-full rounded-full transition-all ${item.colorClass ?? "bg-sky-500"}`}
+                className={`h-full rounded-full transition-all ${item.colorClass ?? "bg-[var(--blue)]"}`}
                 style={{ width: `${pct}%` }}
               />
             </div>

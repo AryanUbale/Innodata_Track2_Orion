@@ -154,22 +154,22 @@ export function SceneFactoryView({
   return (
     <div className="flex flex-col gap-6">
       {/* 1. Procedural Single-Scene Controls Toolbar */}
-      <LabCard className="rounded-md flex flex-col gap-4">
+      <LabCard className="rounded-[10px] flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#a1a1aa]">
+            <h2 className="text-[12px] font-semibold text-[var(--text-secondary)]">
               Procedural 2.5D Scene Synthesizer
             </h2>
-            <p className="text-xs text-[#8b8b96] mt-0.5">
+            <p className="text-xs text-[var(--text-muted)] mt-0.5">
               Deterministic layout rendering with pixel-exact occlusion masks
             </p>
           </div>
-          <label className="inline-flex items-center gap-2 text-xs text-zinc-300 cursor-pointer select-none">
+          <label className="inline-flex items-center gap-2 text-xs text-[var(--text-strong)] cursor-pointer select-none">
             <input
               type="checkbox"
               checked={showMarked}
               onChange={(e) => setShowMarked(e.target.checked)}
-              className="rounded border-white/20 bg-[#0d0f14] text-[#38bdf8] focus:ring-0"
+              className="rounded-md border-[var(--hairline-strong)] bg-[var(--bg-1)] text-[var(--blue)] focus:ring-0"
             />
             Show worker callout badges [A/B/C]
           </label>
@@ -178,7 +178,7 @@ export function SceneFactoryView({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 flex-1 min-w-[280px]">
             <label className="flex flex-col gap-1.5">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#a1a1aa]">
+              <span className="text-[12px] font-semibold text-[var(--text-secondary)]">
                 Random Seed
               </span>
               <input
@@ -190,7 +190,7 @@ export function SceneFactoryView({
             </label>
 
             <label className="flex flex-col gap-1.5">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#a1a1aa]">
+              <span className="text-[12px] font-semibold text-[var(--text-secondary)]">
                 Difficulty
               </span>
               <select
@@ -205,7 +205,7 @@ export function SceneFactoryView({
             </label>
 
             <label className="flex flex-col gap-1.5">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#a1a1aa]">
+              <span className="text-[12px] font-semibold text-[var(--text-secondary)]">
                 Environment
               </span>
               <select
@@ -220,7 +220,7 @@ export function SceneFactoryView({
             </label>
 
             <label className="flex flex-col gap-1.5">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#a1a1aa]">
+              <span className="text-[12px] font-semibold text-[var(--text-secondary)]">
                 Lighting
               </span>
               <select
@@ -239,7 +239,7 @@ export function SceneFactoryView({
             type="button"
             onClick={handlePreview}
             disabled={loadingPreview}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-[#38bdf8] text-[#09090b] text-[13px] font-medium hover:opacity-90 disabled:opacity-50 transition-opacity duration-120 shrink-0"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-[var(--blue)] text-white text-[13px] font-medium hover:opacity-90 disabled:opacity-50 transition-opacity duration-120 shrink-0"
           >
             <Sparkles className="h-4 w-4" />
             <span>{loadingPreview ? "Rendering 2.5D Scene..." : "Render Preview Scene"}</span>
@@ -251,10 +251,10 @@ export function SceneFactoryView({
 
       {/* 2. Main Split: Visual Stage (8 cols) + Ground-Truth Manifest Well (4 cols) */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <LabCard className="lg:col-span-8 rounded-md flex flex-col gap-4">
+        <LabCard className="lg:col-span-8 rounded-[10px] flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <h2 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#a1a1aa]">
+              <h2 className="text-[12px] font-semibold text-[var(--text-secondary)]">
                 Rendered Output & Pixel-Verified Stage
               </h2>
               {preview && (
@@ -267,12 +267,12 @@ export function SceneFactoryView({
 
             {preview && (
               <div className="flex items-center gap-3 text-xs">
-                <div className="inline-flex rounded bg-[#0d0f14] border border-white/[0.08] p-0.5 font-mono text-[11px]">
+                <div className="inline-flex rounded-md bg-[var(--bg-1)] border border-[var(--hairline)] p-0.5 font-mono text-[12px]">
                   <button
                     type="button"
                     onClick={() => setShowMarked(false)}
-                    className={`px-2.5 py-1 rounded-sm transition ${
-                      !showMarked ? "bg-[#181c26] text-zinc-100" : "text-zinc-400 hover:text-zinc-200"
+                    className={`px-2.5 py-1 rounded-md transition ${
+                      !showMarked ? "bg-[var(--bg-3)] text-[var(--text-primary)]" : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                     }`}
                   >
                     Clean
@@ -280,20 +280,20 @@ export function SceneFactoryView({
                   <button
                     type="button"
                     onClick={() => setShowMarked(true)}
-                    className={`px-2.5 py-1 rounded-sm transition ${
-                      showMarked ? "bg-[#181c26] text-zinc-100" : "text-zinc-400 hover:text-zinc-200"
+                    className={`px-2.5 py-1 rounded-md transition ${
+                      showMarked ? "bg-[var(--bg-3)] text-[var(--text-primary)]" : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                     }`}
                   >
                     Marked [A/B]
                   </button>
                 </div>
 
-                <label className="inline-flex items-center gap-1.5 text-zinc-300 cursor-pointer select-none">
+                <label className="inline-flex items-center gap-1.5 text-[var(--text-strong)] cursor-pointer select-none">
                   <input
                     type="checkbox"
                     checked={showBoxes}
                     onChange={(e) => setShowBoxes(e.target.checked)}
-                    className="rounded border-white/20 bg-[#0d0f14] text-[#38bdf8] focus:ring-0"
+                    className="rounded-md border-[var(--hairline-strong)] bg-[var(--bg-1)] text-[var(--blue)] focus:ring-0"
                   />
                   Object BBoxes
                 </label>
@@ -314,49 +314,49 @@ export function SceneFactoryView({
 
           {preview ? (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <div className="lab-well rounded px-3 py-2">
-                <span className="block text-[10px] font-mono uppercase text-[#8b8b96]">Objects</span>
-                <span className="font-mono text-xs text-zinc-100 tabular-nums">{sceneObjects.length}</span>
+              <div className="lab-well rounded-md px-3 py-2">
+                <span className="block text-[11px] font-mono text-[var(--text-muted)]">Objects</span>
+                <span className="font-mono text-xs text-[var(--text-primary)] tabular-nums">{sceneObjects.length}</span>
               </div>
-              <div className="lab-well rounded px-3 py-2">
-                <span className="block text-[10px] font-mono uppercase text-[#8b8b96]">Relationships</span>
-                <span className="font-mono text-xs text-zinc-100 tabular-nums">{relationshipsCount}</span>
+              <div className="lab-well rounded-md px-3 py-2">
+                <span className="block text-[11px] font-mono text-[var(--text-muted)]">Relationships</span>
+                <span className="font-mono text-xs text-[var(--text-primary)] tabular-nums">{relationshipsCount}</span>
               </div>
-              <div className="lab-well rounded px-3 py-2">
-                <span className="block text-[10px] font-mono uppercase text-[#8b8b96]">Visual dHash</span>
-                <span className="font-mono text-xs text-[#38bdf8] truncate block">
+              <div className="lab-well rounded-md px-3 py-2">
+                <span className="block text-[11px] font-mono text-[var(--text-muted)]">Visual dHash</span>
+                <span className="font-mono text-xs text-[var(--blue)] truncate block">
                   {String(meta.visual_hash ?? "—")}
                 </span>
               </div>
-              <div className="lab-well rounded px-3 py-2">
-                <span className="block text-[10px] font-mono uppercase text-[#8b8b96]">Min Object Vis</span>
-                <span className="font-mono text-xs text-[#34d399] tabular-nums">
+              <div className="lab-well rounded-md px-3 py-2">
+                <span className="block text-[11px] font-mono text-[var(--text-muted)]">Min Object Vis</span>
+                <span className="font-mono text-xs text-[var(--green-text)] tabular-nums">
                   {(minVisibility * 100).toFixed(1)}%
                 </span>
               </div>
             </div>
           ) : (
-            <p className="text-xs text-[#8b8b96]">
-              Click <span className="text-zinc-200 font-medium">Render Preview Scene</span> above to synthesize a 2.5D industrial scene and inspect its pixel-verified annotations.
+            <p className="text-xs text-[var(--text-muted)]">
+              Click <span className="text-[var(--text-primary)] font-medium">Render Preview Scene</span> above to synthesize a 2.5D industrial scene and inspect its pixel-verified annotations.
             </p>
           )}
         </LabCard>
 
         {/* Ground-Truth Manifest Well */}
-        <LabCard className="lg:col-span-4 rounded-md flex flex-col gap-4">
+        <LabCard className="lg:col-span-4 rounded-[10px] flex flex-col gap-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#a1a1aa]">
+            <h2 className="text-[12px] font-semibold text-[var(--text-secondary)]">
               Ground-Truth Manifest
             </h2>
             <div className="flex items-center gap-2">
-              <span className="font-mono text-[10px] text-[#38bdf8] tabular-nums">1280×720px</span>
+              <span className="font-mono text-[11px] text-[var(--blue)] tabular-nums">1280×720px</span>
               {preview && (
                 <button
                   type="button"
                   onClick={handleCopyManifest}
-                  className="inline-flex items-center gap-1 rounded border border-white/10 bg-[#0d0f14] px-2 py-0.5 font-mono text-[10px] text-zinc-300 hover:bg-[#181c26]"
+                  className="inline-flex items-center gap-1 rounded-md border border-[var(--hairline)] bg-[var(--bg-1)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-strong)] hover:bg-[var(--bg-3)]"
                 >
-                  {copiedJson ? <Check className="h-3 w-3 text-[#34d399]" /> : <Copy className="h-3 w-3" />}
+                  {copiedJson ? <Check className="h-3 w-3 text-[var(--green-text)]" /> : <Copy className="h-3 w-3" />}
                   {copiedJson ? "Copied" : "Copy"}
                 </button>
               )}
@@ -371,31 +371,31 @@ export function SceneFactoryView({
                     key={obj.object_id}
                     onMouseEnter={() => setHighlightedBox(idx)}
                     onMouseLeave={() => setHighlightedBox(null)}
-                    className={`flex items-center justify-between rounded px-2.5 py-1.5 font-mono text-[11px] border transition ${
+                    className={`flex items-center justify-between rounded-md px-2.5 py-1.5 font-mono text-[12px] border transition ${
                       highlightedBox === idx
-                        ? "border-[#38bdf8]/50 bg-[#38bdf8]/10 text-zinc-100"
-                        : "border-white/[0.05] bg-[#0d0f14] text-[#a1a1aa]"
+                        ? "border-[var(--blue)]/50 bg-[var(--blue)]/10 text-[var(--text-primary)]"
+                        : "border-[var(--hairline)] bg-[var(--bg-1)] text-[var(--text-secondary)]"
                     }`}
                   >
                     <span className="truncate">{obj.object_id}</span>
-                    <span className="text-zinc-400">
+                    <span className="text-[var(--text-secondary)]">
                       vis {((obj.region_visibility?.whole ?? 1) * 100).toFixed(0)}%
                     </span>
                   </div>
                 ))}
               </div>
 
-              <details className="lab-well rounded p-3">
-                <summary className="cursor-pointer font-mono text-[11px] text-[#38bdf8]">
+              <details className="lab-well rounded-md p-3">
+                <summary className="cursor-pointer font-mono text-[12px] text-[var(--blue)]">
                   Inspect Raw Scene JSON ({sceneObjects.length} objects)
                 </summary>
-                <pre className="mt-2 max-h-60 overflow-auto font-mono text-[10px] text-[#a1a1aa] leading-relaxed">
+                <pre className="mt-2 max-h-60 overflow-auto font-mono text-[11px] text-[var(--text-secondary)] leading-relaxed">
                   {JSON.stringify(preview.scene, null, 2)}
                 </pre>
               </details>
             </>
           ) : (
-            <div className="lab-well rounded p-5 text-center font-mono text-[11px] text-[#8b8b96]">
+            <div className="lab-well rounded-md p-5 text-center font-mono text-[12px] text-[var(--text-muted)]">
               Manifest JSON and per-object pixel visibility ratios appear after rendering a scene.
             </div>
           )}
@@ -404,7 +404,7 @@ export function SceneFactoryView({
 
       {/* 3. Batch Dataset Factory + Registry */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <LabCard className="lg:col-span-5 rounded-md flex flex-col gap-4">
+        <LabCard className="lg:col-span-5 rounded-[10px] flex flex-col gap-4">
           <SectionHeader
             title="Batch Dataset Factory"
             subtitle="Generate stratified scenes + counterfactual triplets + quality audit"
@@ -412,7 +412,7 @@ export function SceneFactoryView({
 
           <div className="space-y-3 text-xs">
             <label className="block">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#a1a1aa]">
+              <span className="text-[12px] font-semibold text-[var(--text-secondary)]">
                 Dataset ID
               </span>
               <input
@@ -423,7 +423,7 @@ export function SceneFactoryView({
             </label>
             <div className="grid grid-cols-2 gap-3">
               <label className="block">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#a1a1aa]">
+                <span className="text-[12px] font-semibold text-[var(--text-secondary)]">
                   Scenes / Difficulty
                 </span>
                 <input
@@ -436,7 +436,7 @@ export function SceneFactoryView({
                 />
               </label>
               <label className="block">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#a1a1aa]">
+                <span className="text-[12px] font-semibold text-[var(--text-secondary)]">
                   CF Triplets
                 </span>
                 <input
@@ -455,41 +455,41 @@ export function SceneFactoryView({
             type="button"
             onClick={handleBuildDataset}
             disabled={building || !datasetId.trim()}
-            className="inline-flex items-center justify-center gap-2 rounded bg-[#34d399] hover:opacity-90 disabled:opacity-50 px-4 py-2 text-[13px] font-semibold text-[#09090b] transition-opacity duration-120"
+            className="inline-flex items-center justify-center gap-2 rounded-md bg-[var(--green)] hover:opacity-90 disabled:opacity-50 px-4 py-2 text-[13px] font-semibold text-white transition-opacity duration-120"
           >
             <Layers className="h-4 w-4" />
             <span>{building ? "Building & Validating..." : "Build Validated Dataset"}</span>
           </button>
 
           {building && (
-            <div className="lab-well rounded p-3 space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
-                <span className="text-[#34d399]">
+            <div className="lab-well rounded-md p-3 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[12px]">
+                <span className="text-[var(--green-text)]">
                   {buildJob?.message || "Queuing dataset build…"}
                 </span>
-                <span className="text-zinc-300 tabular-nums">
+                <span className="text-[var(--text-strong)] tabular-nums">
                   {Math.round((buildJob?.progress ?? 0) * 100)}%
                 </span>
               </div>
-              <div className="w-full h-1.5 bg-[#12151c] rounded-full overflow-hidden">
+              <div className="w-full h-1.5 bg-[var(--bg-2)] rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-[#34d399] rounded-full transition-all duration-300"
+                  className="h-full bg-[var(--green)] rounded-full transition-all duration-300"
                   style={{ width: `${Math.max(4, (buildJob?.progress ?? 0) * 100)}%` }}
                 />
               </div>
-              <p className="font-mono text-[10px] text-[#8b8b96]">
+              <p className="font-mono text-[11px] text-[var(--text-muted)]">
                 Job {buildJob?.job_id ?? "pending"} • continues in the background if you leave this page.
               </p>
             </div>
           )}
 
           {statusMsg && !building && (
-            <p className="lab-well rounded px-3 py-2 font-mono text-[11px] text-[#38bdf8]">{statusMsg}</p>
+            <p className="lab-well rounded-md px-3 py-2 font-mono text-[12px] text-[var(--blue)]">{statusMsg}</p>
           )}
           {buildError && <ErrorBanner message={buildError} onRetry={handleBuildDataset} />}
         </LabCard>
 
-        <LabCard className="lg:col-span-7 rounded-md flex flex-col gap-4">
+        <LabCard className="lg:col-span-7 rounded-[10px] flex flex-col gap-4">
           <SectionHeader
             title="Generated Datasets Registry"
             subtitle="Validated task bundles ready for blinded model evaluation or ZIP export"
@@ -501,40 +501,40 @@ export function SceneFactoryView({
               description="Use the Batch Dataset Factory to generate a validated benchmark suite."
             />
           ) : (
-            <div className="w-full overflow-x-auto rounded-md border border-white/[0.08]">
+            <div className="w-full overflow-x-auto rounded-[10px] border border-[var(--hairline)]">
               <table className="w-full text-left border-collapse">
-                <thead className="bg-[#0d0f14] border-b border-white/[0.08]">
+                <thead className="bg-[var(--bg-1)] border-b border-[var(--hairline)]">
                   <tr>
-                    <th className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-[#a1a1aa]">Dataset ID</th>
-                    <th className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-[#a1a1aa] text-right">Scenes</th>
-                    <th className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-[#a1a1aa] text-right">Accepted</th>
-                    <th className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-[#a1a1aa]">Yield</th>
-                    <th className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-[#a1a1aa] text-right">Export</th>
+                    <th className="px-3 py-2.5 text-[11px] font-semibold text-[var(--text-secondary)]">Dataset ID</th>
+                    <th className="px-3 py-2.5 text-[11px] font-semibold text-[var(--text-secondary)] text-right">Scenes</th>
+                    <th className="px-3 py-2.5 text-[11px] font-semibold text-[var(--text-secondary)] text-right">Accepted</th>
+                    <th className="px-3 py-2.5 text-[11px] font-semibold text-[var(--text-secondary)]">Yield</th>
+                    <th className="px-3 py-2.5 text-[11px] font-semibold text-[var(--text-secondary)] text-right">Export</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.06]">
+                <tbody className="divide-y divide-[var(--hairline)]">
                   {datasets.map((ds) => {
                     const pct = (ds.acceptance_rate * 100).toFixed(1);
                     return (
-                      <tr key={ds.dataset_id} className="hover:bg-[#181c26] transition-colors duration-120">
-                        <td className="px-3 py-3 font-mono text-xs font-medium text-zinc-100">{ds.dataset_id}</td>
-                        <td className="px-3 py-3 font-mono text-xs text-[#a1a1aa] text-right tabular-nums">{ds.total_scenes}</td>
-                        <td className="px-3 py-3 font-mono text-xs text-[#34d399] text-right tabular-nums">
+                      <tr key={ds.dataset_id} className="hover:bg-[var(--bg-3)] transition-colors duration-120">
+                        <td className="px-3 py-3 font-mono text-xs font-medium text-[var(--text-primary)]">{ds.dataset_id}</td>
+                        <td className="px-3 py-3 font-mono text-xs text-[var(--text-secondary)] text-right tabular-nums">{ds.total_scenes}</td>
+                        <td className="px-3 py-3 font-mono text-xs text-[var(--green-text)] text-right tabular-nums">
                           {ds.accepted_tasks}
-                          <span className="text-[#8b8b96]"> / {ds.accepted_tasks + ds.rejected_tasks}</span>
+                          <span className="text-[var(--text-muted)]"> / {ds.accepted_tasks + ds.rejected_tasks}</span>
                         </td>
                         <td className="px-3 py-3">
                           <div className="flex items-center gap-2">
-                            <div className="w-14 h-1.5 bg-[#0d0f14] rounded-full overflow-hidden">
-                              <div className="h-full bg-[#34d399]" style={{ width: `${pct}%` }} />
+                            <div className="w-14 h-1.5 bg-[var(--bg-1)] rounded-full overflow-hidden">
+                              <div className="h-full bg-[var(--green)]" style={{ width: `${pct}%` }} />
                             </div>
-                            <span className="font-mono text-[11px] text-zinc-200 tabular-nums">{pct}%</span>
+                            <span className="font-mono text-[12px] text-[var(--text-primary)] tabular-nums">{pct}%</span>
                           </div>
                         </td>
                         <td className="px-3 py-3 text-right">
                           <a
                             href={assetUrl(`/api/datasets/${ds.dataset_id}/export`)}
-                            className="inline-flex items-center gap-1 rounded border border-white/10 bg-[#0d0f14] hover:bg-[#181c26] px-2.5 py-1 font-mono text-[11px] text-[#38bdf8] transition"
+                            className="inline-flex items-center gap-1 rounded-md border border-[var(--hairline)] bg-[var(--bg-1)] hover:bg-[var(--bg-3)] px-2.5 py-1 font-mono text-[12px] text-[var(--blue)] transition"
                           >
                             <Download className="h-3 w-3" />
                             Download ZIP

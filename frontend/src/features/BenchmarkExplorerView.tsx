@@ -107,12 +107,12 @@ export function BenchmarkExplorerView({
   return (
     <div className="flex flex-col gap-5">
       {/* 1. Horizontal Category Tabs + Filter Toolbar */}
-      <LabCard padding="sm" className="rounded-md flex flex-col gap-3">
+      <LabCard padding="sm" className="rounded-[10px] flex flex-col gap-3">
         <div className="flex items-center gap-1 overflow-x-auto pb-1">
           <div
             role="tablist"
             aria-label="Benchmark categories"
-            className="inline-flex items-center gap-1 p-1 rounded bg-[#0d0f14] border border-white/[0.08]"
+            className="inline-flex items-center gap-1 p-1 rounded-md bg-[var(--bg-1)] border border-[var(--hairline)]"
           >
             {CATEGORY_TABS.map((tab) => {
               const active = category === tab.id;
@@ -123,10 +123,10 @@ export function BenchmarkExplorerView({
                   role="tab"
                   aria-selected={active}
                   onClick={() => handleFilterChange(setCategory, tab.id)}
-                  className={`px-2.5 py-1 rounded-sm text-xs font-medium whitespace-nowrap transition-colors duration-120 ${
+                  className={`px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors duration-120 ${
                     active
-                      ? "bg-[#181c26] text-zinc-100 border border-white/10"
-                      : "text-[#a1a1aa] hover:text-zinc-100 border border-transparent"
+                      ? "bg-[var(--bg-3)] text-[var(--text-primary)] border border-[var(--hairline)]"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent"
                   }`}
                 >
                   {tab.label}
@@ -158,9 +158,9 @@ export function BenchmarkExplorerView({
             className="lab-select px-3 py-1.5 text-xs"
           >
             <option value="">All Difficulties</option>
-            <option value="easy">EASY</option>
-            <option value="medium">MEDIUM</option>
-            <option value="hard">HARD</option>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
           </select>
 
           <select
@@ -175,17 +175,17 @@ export function BenchmarkExplorerView({
           </select>
 
           <div className="relative flex-1 min-w-[200px]">
-            <Search className="h-3.5 w-3.5 text-[#8b8b96] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="h-3.5 w-3.5 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search current page by Task ID, scene, or question..."
-              className="lab-input w-full pl-8 pr-3 py-1.5 font-mono text-[11px]"
+              className="lab-input w-full pl-8 pr-3 py-1.5 font-mono text-[12px]"
             />
           </div>
 
-          <div className="ml-auto flex items-center gap-2 font-mono text-[11px] text-[#a1a1aa] tabular-nums">
+          <div className="ml-auto flex items-center gap-2 font-mono text-[12px] text-[var(--text-secondary)] tabular-nums">
             <span>
               {pageStart}–{pageEnd} of {total}
             </span>
@@ -194,7 +194,7 @@ export function BenchmarkExplorerView({
               onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
               disabled={!hasPrev || loading}
               aria-label="Previous page"
-              className="rounded border border-white/10 bg-[#0d0f14] p-1 hover:bg-[#181c26] disabled:opacity-40 transition"
+              className="rounded-md border border-[var(--hairline)] bg-[var(--bg-1)] p-1 hover:bg-[var(--bg-3)] disabled:opacity-40 transition"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
             </button>
@@ -203,7 +203,7 @@ export function BenchmarkExplorerView({
               onClick={() => setOffset(offset + PAGE_SIZE)}
               disabled={!hasNext || loading}
               aria-label="Next page"
-              className="rounded border border-white/10 bg-[#0d0f14] p-1 hover:bg-[#181c26] disabled:opacity-40 transition"
+              className="rounded-md border border-[var(--hairline)] bg-[var(--bg-1)] p-1 hover:bg-[var(--bg-3)] disabled:opacity-40 transition"
             >
               <ChevronRight className="h-3.5 w-3.5" />
             </button>
@@ -224,18 +224,18 @@ export function BenchmarkExplorerView({
               description="Try switching validation status or clearing the search filter."
             />
           ) : (
-            <div className="w-full overflow-x-auto rounded-md border border-white/[0.08] bg-[#12151c]">
+            <div className="w-full overflow-x-auto rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-2)]">
               <table className="w-full text-left border-collapse">
-                <thead className="bg-[#0d0f14] border-b border-white/[0.08]">
+                <thead className="bg-[var(--bg-1)] border-b border-[var(--hairline)]">
                   <tr>
-                    <th className="px-3 py-3 text-[10px] font-semibold uppercase tracking-wider text-[#a1a1aa]">Task ID</th>
-                    <th className="px-3 py-3 text-[10px] font-semibold uppercase tracking-wider text-[#a1a1aa]">Category</th>
-                    <th className="px-3 py-3 text-[10px] font-semibold uppercase tracking-wider text-[#a1a1aa]">Tier</th>
-                    <th className="px-3 py-3 text-[10px] font-semibold uppercase tracking-wider text-[#a1a1aa] text-right">Evidence</th>
-                    <th className="px-3 py-3 text-[10px] font-semibold uppercase tracking-wider text-[#a1a1aa] text-right">Audit</th>
+                    <th className="px-3 py-3 text-[11px] font-semibold text-[var(--text-secondary)]">Task ID</th>
+                    <th className="px-3 py-3 text-[11px] font-semibold text-[var(--text-secondary)]">Category</th>
+                    <th className="px-3 py-3 text-[11px] font-semibold text-[var(--text-secondary)]">Tier</th>
+                    <th className="px-3 py-3 text-[11px] font-semibold text-[var(--text-secondary)] text-right">Evidence</th>
+                    <th className="px-3 py-3 text-[11px] font-semibold text-[var(--text-secondary)] text-right">Audit</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.06]">
+                <tbody className="divide-y divide-[var(--hairline)]">
                   {visibleTasks.map((t) => {
                     const isSelected = selected?.task_id === t.task_id;
                     const diffVariant =
@@ -248,18 +248,18 @@ export function BenchmarkExplorerView({
                           setHoveredBox(null);
                         }}
                         className={`cursor-pointer transition-colors duration-120 ${
-                          isSelected ? "bg-[#181c26]" : "hover:bg-[#181c26]/60"
+                          isSelected ? "bg-[var(--bg-3)]" : "hover:bg-[var(--bg-3)]/60"
                         }`}
                       >
-                        <td className="px-3 py-2.5 font-mono text-[11px] tabular-nums">
-                          <div className={isSelected ? "text-[#38bdf8] font-medium" : "text-zinc-200"}>
+                        <td className="px-3 py-2.5 font-mono text-[12px] tabular-nums">
+                          <div className={isSelected ? "text-[var(--blue)] font-medium" : "text-[var(--text-primary)]"}>
                             {t.task_id}
                           </div>
-                          <div className="text-[11px] font-sans text-[#8b8b96] line-clamp-1 mt-0.5">
+                          <div className="text-[12px] font-sans text-[var(--text-muted)] line-clamp-1 mt-0.5">
                             {t.question}
                           </div>
                         </td>
-                        <td className="px-3 py-2.5 text-xs text-zinc-300 whitespace-nowrap">
+                        <td className="px-3 py-2.5 text-xs text-[var(--text-strong)] whitespace-nowrap">
                           {t.category.replaceAll("_", " ")}
                         </td>
                         <td className="px-3 py-2.5 whitespace-nowrap">
@@ -272,7 +272,7 @@ export function BenchmarkExplorerView({
                             )}
                           </div>
                         </td>
-                        <td className="px-3 py-2.5 font-mono text-[11px] text-[#a1a1aa] text-right tabular-nums">
+                        <td className="px-3 py-2.5 font-mono text-[12px] text-[var(--text-secondary)] text-right tabular-nums">
                           {t.evidence_bboxes.length} box{t.evidence_bboxes.length === 1 ? "" : "es"}
                         </td>
                         <td className="px-3 py-2.5 text-right whitespace-nowrap">
@@ -290,15 +290,15 @@ export function BenchmarkExplorerView({
         </div>
 
         {/* Sticky Evidence Inspector */}
-        <LabCard className="lg:col-span-5 lg:sticky lg:top-20 rounded-md flex flex-col gap-4">
+        <LabCard className="lg:col-span-5 lg:sticky lg:top-20 rounded-[10px] flex flex-col gap-4">
           {selected ? (
             <>
               <header className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <h2 className="font-mono text-[13px] font-medium text-zinc-100 truncate">
+                  <h2 className="font-mono text-[13px] font-medium text-[var(--text-primary)] truncate">
                     {selected.task_id}
                   </h2>
-                  <p className="text-xs text-[#8b8b96] mt-0.5 font-mono">
+                  <p className="text-xs text-[var(--text-muted)] mt-0.5 font-mono">
                     {selected.scene_id} • {selected.difficulty.toUpperCase()}
                   </p>
                 </div>
@@ -306,12 +306,12 @@ export function BenchmarkExplorerView({
                   {selected.is_counterfactual && (
                     <StatusBadge variant="violet">{selected.counterfactual_variant || "CF"}</StatusBadge>
                   )}
-                  <label className="inline-flex items-center gap-1.5 text-[11px] text-zinc-300 cursor-pointer select-none ml-1">
+                  <label className="inline-flex items-center gap-1.5 text-[12px] text-[var(--text-strong)] cursor-pointer select-none ml-1">
                     <input
                       type="checkbox"
                       checked={showBbox}
                       onChange={(e) => setShowBbox(e.target.checked)}
-                      className="rounded border-white/20 bg-[#0d0f14] text-[#38bdf8] focus:ring-0"
+                      className="rounded-md border-[var(--hairline-strong)] bg-[var(--bg-1)] text-[var(--blue)] focus:ring-0"
                     />
                     Evidence Boxes
                   </label>
@@ -330,24 +330,24 @@ export function BenchmarkExplorerView({
               />
 
               <div className="space-y-1.5">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#a1a1aa]">
+                <span className="text-[12px] font-semibold text-[var(--text-secondary)]">
                   Evaluation Prompt
                 </span>
-                <p className="lab-well rounded p-3 text-xs text-zinc-100 leading-relaxed">
+                <p className="lab-well rounded-md p-3 text-xs text-[var(--text-primary)] leading-relaxed">
                   {selected.question}
                 </p>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <div className="lab-well rounded p-3">
-                  <span className="text-[10px] font-mono uppercase text-[#8b8b96] block">Reference Answer</span>
-                  <span className="mt-1 block font-mono text-base font-semibold text-[#34d399]">
+                <div className="lab-well rounded-md p-3">
+                  <span className="text-[11px] font-mono text-[var(--text-muted)] block">Reference Answer</span>
+                  <span className="mt-1 block font-mono text-base font-semibold text-[var(--green-text)]">
                     {String(selected.reference_answer)}
                   </span>
                 </div>
-                <div className="lab-well rounded p-3">
-                  <span className="text-[10px] font-mono uppercase text-[#8b8b96] block">Independent Verifier</span>
-                  <span className="mt-1 block font-mono text-base font-semibold text-[#38bdf8]">
+                <div className="lab-well rounded-md p-3">
+                  <span className="text-[11px] font-mono text-[var(--text-muted)] block">Independent Verifier</span>
+                  <span className="mt-1 block font-mono text-base font-semibold text-[var(--blue)]">
                     {String(selected.validation.independent_answer ?? "—")}
                   </span>
                 </div>
@@ -355,17 +355,17 @@ export function BenchmarkExplorerView({
 
               {selected.evidence_object_ids.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[10px] font-mono uppercase text-[#8b8b96] mr-1">Evidence:</span>
+                  <span className="text-[11px] font-mono text-[var(--text-muted)] mr-1">Evidence:</span>
                   {selected.evidence_object_ids.map((oid, idx) => (
                     <button
                       key={oid}
                       type="button"
                       onMouseEnter={() => setHoveredBox(idx)}
                       onMouseLeave={() => setHoveredBox(null)}
-                      className={`rounded px-2 py-0.5 font-mono text-[10px] border transition ${
+                      className={`rounded-md px-2 py-0.5 font-mono text-[11px] border transition ${
                         hoveredBox === idx
-                          ? "border-[#38bdf8] bg-[#38bdf8]/15 text-[#38bdf8]"
-                          : "border-white/10 bg-[#0d0f14] text-[#a1a1aa]"
+                          ? "border-[var(--blue)] bg-[var(--blue)]/15 text-[var(--blue)]"
+                          : "border-[var(--hairline)] bg-[var(--bg-1)] text-[var(--text-secondary)]"
                       }`}
                     >
                       EV #{idx + 1}: {oid}
@@ -385,18 +385,18 @@ export function BenchmarkExplorerView({
               )}
 
               {selected.validation.rejection_reasons.length > 0 && (
-                <div className="rounded border border-rose-500/35 bg-rose-950/30 p-3 font-mono text-[11px] text-rose-200">
+                <div className="rounded-md border border-[var(--red)]/35 bg-[var(--red)]/10 p-3 font-mono text-[12px] text-[var(--red-text)]">
                   Rejected for: {selected.validation.rejection_reasons.join(", ")}
                 </div>
               )}
 
               {onNavigate && (
-                <div className="flex items-center justify-between pt-3 border-t border-white/[0.06] font-mono text-[11px]">
-                  <span className="text-[#8b8b96]">Answer type: {selected.answer_type}</span>
+                <div className="flex items-center justify-between pt-3 border-t border-[var(--hairline)] font-mono text-[12px]">
+                  <span className="text-[var(--text-muted)]">Answer type: {selected.answer_type}</span>
                   <button
                     type="button"
                     onClick={() => onNavigate("eval_lab")}
-                    className="inline-flex items-center gap-1 text-[#38bdf8] hover:underline"
+                    className="inline-flex items-center gap-1 text-[var(--blue)] hover:underline"
                   >
                     Run in Eval Lab <ArrowRight className="h-3 w-3" />
                   </button>

@@ -5,12 +5,12 @@ import React from "react";
 export type BadgeVariant = "neutral" | "info" | "success" | "warning" | "danger" | "violet";
 
 const VARIANT_CLASSES: Record<BadgeVariant, string> = {
-  neutral: "bg-zinc-800/80 text-zinc-300 border-zinc-700/80",
-  info: "bg-sky-500/12 text-sky-300 border-sky-500/25",
-  success: "bg-emerald-500/12 text-emerald-300 border-emerald-500/25",
-  warning: "bg-amber-500/12 text-amber-300 border-amber-500/25",
-  danger: "bg-rose-500/12 text-rose-300 border-rose-500/25",
-  violet: "bg-violet-500/12 text-violet-300 border-violet-500/25",
+  neutral: "bg-[var(--fill)] text-[var(--text-strong)] border-[var(--hairline-strong)]",
+  info: "bg-[var(--blue)]/12 text-[var(--blue)] border-[var(--blue)]/25",
+  success: "bg-[var(--green)]/12 text-[var(--green-text)] border-[var(--green)]/25",
+  warning: "bg-[var(--orange)]/12 text-[var(--orange-text)] border-[var(--orange)]/25",
+  danger: "bg-[var(--red)]/12 text-[var(--red-text)] border-[var(--red)]/25",
+  violet: "bg-[var(--purple)]/12 text-[var(--purple-text)] border-[var(--purple)]/25",
 };
 
 export function StatusBadge({
@@ -24,7 +24,7 @@ export function StatusBadge({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-mono font-medium tracking-wide ${VARIANT_CLASSES[variant]} ${className}`}
+      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${VARIANT_CLASSES[variant]} ${className}`}
     >
       {children}
     </span>

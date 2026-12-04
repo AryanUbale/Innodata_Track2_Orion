@@ -11,14 +11,14 @@ interface LabCardProps {
 const PAD_MAP = {
   none: "",
   sm: "p-4",
-  md: "p-5",
-  lg: "p-6",
+  md: "p-6",
+  lg: "p-7",
 };
 
 export function LabCard({ children, className = "", padding = "md" }: LabCardProps) {
   return (
     <div
-      className={`rounded-xl border border-white/[0.08] bg-[#12151c] shadow-[0_1px_0_0_rgba(255,255,255,0.03)_inset] ${PAD_MAP[padding]} ${className}`}
+      className={`rounded-[18px] bg-[var(--bg-2)] shadow-[var(--shadow-card)] ring-1 ring-black/[0.03] transition-shadow duration-300 ${PAD_MAP[padding]} ${className}`}
     >
       {children}
     </div>
@@ -36,8 +36,8 @@ export function SectionHeader({ title, subtitle, action, className = "" }: Secti
   return (
     <div className={`flex flex-wrap items-center justify-between gap-3 ${className}`}>
       <div>
-        <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-zinc-300">{title}</h2>
-        {subtitle && <p className="mt-0.5 text-xs text-zinc-500">{subtitle}</p>}
+        <h2 className="text-[17px] font-semibold tracking-tight text-[var(--text-primary)]">{title}</h2>
+        {subtitle && <p className="mt-0.5 text-[13px] text-[var(--text-secondary)]">{subtitle}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}
     </div>
@@ -53,24 +53,24 @@ interface KpiCardProps {
 }
 
 const ACCENT_CLASSES = {
-  default: "text-zinc-100",
-  sky: "text-sky-400",
-  emerald: "text-emerald-400",
-  amber: "text-amber-400",
-  rose: "text-rose-400",
+  default: "text-[var(--text-primary)]",
+  sky: "text-[var(--blue)]",
+  emerald: "text-[var(--green-text)]",
+  amber: "text-[var(--orange-text)]",
+  rose: "text-[var(--red-text)]",
 };
 
 export function KpiCard({ label, value, sub, icon, accent = "default" }: KpiCardProps) {
   return (
-    <LabCard className="transition-colors hover:border-white/[0.14]">
+    <LabCard className="hover:shadow-[var(--shadow-hover)]">
       <div className="flex items-start justify-between gap-2">
-        <p className="text-[11px] font-medium uppercase tracking-[0.07em] text-zinc-400">{label}</p>
-        {icon && <span className="text-zinc-500">{icon}</span>}
+        <p className="text-[13px] font-medium text-[var(--text-secondary)]">{label}</p>
+        {icon && <span className="text-[var(--text-muted)]">{icon}</span>}
       </div>
-      <p className={`mt-2.5 text-2xl font-semibold tracking-tight font-mono tabular-nums ${ACCENT_CLASSES[accent]}`}>
+      <p className={`mt-3 text-[34px] leading-none font-semibold tracking-[-0.03em] tabular-nums ${ACCENT_CLASSES[accent]}`}>
         {value}
       </p>
-      <p className="mt-1.5 text-xs text-zinc-500">{sub}</p>
+      <p className="mt-2 text-[13px] text-[var(--text-muted)]">{sub}</p>
     </LabCard>
   );
 }

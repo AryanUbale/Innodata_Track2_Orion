@@ -66,15 +66,15 @@ export function AppShell({
   const sidebarContent = (isMobile: boolean) => (
     <div className="flex h-full flex-col justify-between">
       <div>
-        <div className="h-16 px-4 border-b border-white/[0.08] flex items-center justify-between gap-2">
+        <div className="h-[68px] px-4 flex items-center justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="h-8 w-8 shrink-0 rounded bg-sky-500/12 border border-sky-500/25 flex items-center justify-center">
-              <ShieldCheck className="h-4 w-4 text-sky-400" />
+            <div className="h-9 w-9 shrink-0 rounded-[10px] bg-gradient-to-b from-[#2f8cff] to-[#0062d6] shadow-[0_2px_6px_rgba(0,113,227,0.35)] flex items-center justify-center">
+              <ShieldCheck className="h-[18px] w-[18px] text-white" strokeWidth={2.25} />
             </div>
             {(!collapsed || isMobile) && (
               <div className="min-w-0">
-                <div className="text-xs font-medium tracking-wide text-zinc-100 truncate">SITEGUARD AI</div>
-                <div className="text-[10px] font-mono text-[#8b8b96] truncate">Benchmark Lab</div>
+                <div className="text-[15px] font-semibold tracking-tight text-[var(--text-primary)] truncate">SiteGuard</div>
+                <div className="text-[12px] text-[var(--text-muted)] truncate">Benchmark Lab</div>
               </div>
             )}
           </div>
@@ -83,7 +83,7 @@ export function AppShell({
               type="button"
               onClick={() => setMobileOpen(false)}
               aria-label="Close navigation"
-              className="w-7 h-7 rounded flex items-center justify-center text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-100 transition"
+              className="w-7 h-7 rounded-md flex items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--fill)] hover:text-[var(--text-primary)] transition"
             >
               <X className="h-4 w-4" />
             </button>
@@ -93,20 +93,20 @@ export function AppShell({
               onClick={() => setCollapsed((c) => !c)}
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              className="hidden md:flex w-7 h-7 rounded items-center justify-center text-[#8b8b96] hover:bg-white/[0.06] hover:text-zinc-100 transition-colors duration-120"
+              className="hidden md:flex w-7 h-7 rounded-md items-center justify-center text-[var(--text-muted)] hover:bg-[var(--fill)] hover:text-[var(--text-primary)] transition-colors duration-120"
             >
               {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
             </button>
           )}
         </div>
 
-        <nav aria-label="Primary navigation" className="p-3 flex flex-col gap-5">
+        <nav aria-label="Primary navigation" className="px-3 pt-2 flex flex-col gap-5">
           {GROUPS.map((group) => {
             const items = NAV_ITEMS.filter((i) => i.group === group);
             return (
               <div key={group} className="flex flex-col gap-1">
                 {(!collapsed || isMobile) && (
-                  <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8b8b96]">
+                  <div className="px-3 pb-1 text-[11px] font-semibold text-[var(--text-muted)]">
                     {group}
                   </div>
                 )}
@@ -119,16 +119,13 @@ export function AppShell({
                       type="button"
                       onClick={() => handleSelect(item.id)}
                       title={collapsed && !isMobile ? item.label : undefined}
-                      className={`group relative w-full flex items-center gap-3 rounded px-3 py-2 text-[13px] font-medium transition-colors duration-120 ${
+                      className={`group relative w-full flex items-center gap-3 rounded-[10px] px-3 py-2 text-[14px] transition-colors duration-150 ${
                         active
-                          ? "bg-white/[0.06] text-zinc-100 border border-white/10"
-                          : "text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-100 border border-transparent"
+                          ? "bg-[var(--blue)]/10 text-[var(--blue)] font-semibold"
+                          : "text-[var(--text-strong)] font-medium hover:bg-[var(--fill-strong)]"
                       }`}
                     >
-                      {active && (
-                        <span className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-r bg-[#38bdf8]" />
-                      )}
-                      <Icon className={`h-4 w-4 shrink-0 ${active ? "text-[#38bdf8]" : "text-zinc-400 group-hover:text-zinc-200"}`} />
+                                            <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? "text-[var(--blue)]" : "text-[var(--text-secondary)]"}`} strokeWidth={active ? 2.25 : 1.75} />
                       {(!collapsed || isMobile) && <span className="truncate">{item.label}</span>}
                     </button>
                   );
@@ -139,57 +136,57 @@ export function AppShell({
         </nav>
       </div>
 
-      <div className="p-4 border-t border-white/[0.08] flex flex-col gap-1">
+      <div className="m-3 rounded-[14px] bg-[var(--fill)] p-3 flex flex-col gap-1">
         <div className="flex items-center gap-2">
           <span
             className={`h-2 w-2 shrink-0 rounded-full ${
-              apiOnline ? "bg-[#34d399]" : "bg-[#fb7185]"
+              apiOnline ? "bg-[var(--green)]" : "bg-[var(--red)]"
             }`}
           />
           {(!collapsed || isMobile) && (
-            <span className="font-mono text-[10px] text-zinc-200 truncate">
-              {apiOnline ? "FastAPI Connected" : "Backend Offline"}
+            <span className="text-[13px] font-medium text-[var(--text-primary)] truncate">
+              {apiOnline ? "Backend connected" : "Backend offline"}
             </span>
           )}
         </div>
         {(!collapsed || isMobile) && (
-          <p className="text-[11px] text-[#8b8b96] truncate">Testing What AI Actually Sees.</p>
+          <p className="text-[12px] text-[var(--text-muted)] truncate">Testing What AI Actually Sees.</p>
         )}
       </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-[#09090b] text-[#f4f4f5]">
+    <div className="min-h-screen flex flex-col md:flex-row bg-[var(--bg-0)] text-[var(--text-primary)]">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded focus:bg-[#38bdf8] focus:px-3 focus:py-2 focus:text-xs focus:font-semibold focus:text-[#09090b]"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-[var(--blue)] focus:px-3 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
       >
         Skip to main content
       </a>
       {/* Mobile Sticky Top Bar */}
-      <div className="md:hidden sticky top-0 z-30 flex items-center justify-between border-b border-white/[0.08] bg-[#0d0f14]/95 backdrop-blur px-4 py-3">
+      <div className="md:hidden sticky top-0 z-30 flex items-center justify-between border-b border-[var(--hairline)] glass px-4 py-3">
         <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
             aria-label="Open navigation"
-            className="rounded border border-white/10 bg-[#12151c] p-1.5 text-zinc-200"
+            className="rounded-full bg-[var(--fill)] p-2 text-[var(--text-primary)]"
           >
             <Menu className="h-4 w-4" />
           </button>
-          <span className="text-xs font-semibold tracking-wider text-zinc-100">SITEGUARD AI</span>
+          <span className="text-[15px] font-semibold tracking-tight text-[var(--text-primary)]">SiteGuard</span>
         </div>
         <StatusBadge variant={apiOnline ? "success" : "danger"}>
-          {apiOnline ? "LIVE" : "OFFLINE"}
+          {apiOnline ? "Live" : "Offline"}
         </StatusBadge>
       </div>
 
       {/* Mobile Slide-Over Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-40 md:hidden flex">
-          <div className="fixed inset-0 bg-black/75 backdrop-blur-xs" onClick={() => setMobileOpen(false)} />
-          <aside className="relative z-50 w-64 bg-[#0d0f14] border-r border-white/[0.08]">
+          <div className="fixed inset-0 bg-black/25 backdrop-blur-sm" onClick={() => setMobileOpen(false)} />
+          <aside className="relative z-50 w-72 glass shadow-[var(--shadow-modal)]">
             {sidebarContent(true)}
           </aside>
         </div>
@@ -197,8 +194,8 @@ export function AppShell({
 
       {/* Desktop Persistent Sidebar */}
       <aside
-        className={`hidden md:flex shrink-0 flex-col border-r border-white/[0.08] bg-[#0d0f14] transition-all duration-200 ${
-          collapsed ? "w-[68px]" : "w-[240px]"
+        className={`hidden md:flex sticky top-0 h-screen shrink-0 flex-col border-r border-[var(--hairline)] glass transition-all duration-300 ${
+          collapsed ? "w-[72px]" : "w-[256px]"
         }`}
       >
         {sidebarContent(false)}
@@ -206,12 +203,12 @@ export function AppShell({
 
       {/* Main Workspace Column */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-20 h-16 border-b border-white/[0.08] bg-[#0d0f14]/90 backdrop-blur-md px-5 md:px-8 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-20 h-[68px] border-b border-[var(--hairline)] glass px-5 md:px-10 flex items-center justify-between gap-4">
           <div className="flex flex-col min-w-0">
-            <span className="font-mono text-[11px] text-[#8b8b96] truncate">
-              {activeItem?.group} / {activeItem?.label}
+            <span className="text-[12px] font-medium text-[var(--text-muted)] truncate">
+              {activeItem?.group}
             </span>
-            <h1 className="text-[18px] leading-6 font-semibold tracking-[-0.015em] text-zinc-100 truncate">
+            <h1 className="text-[22px] leading-7 font-semibold tracking-[-0.025em] text-[var(--text-primary)] truncate">
               {activeItem?.label}
             </h1>
           </div>
@@ -220,14 +217,14 @@ export function AppShell({
             <div className="hidden sm:flex items-center gap-2.5">
               {typeof totalTasks === "number" && (
                 <StatusBadge variant="success" className="tabular-nums">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#34d399]" />
-                  {totalTasks} VERIFIED TASKS
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--green)]" />
+                  {totalTasks.toLocaleString()} verified tasks
                 </StatusBadge>
               )}
               {typeof realRunsCount === "number" && (
                 <StatusBadge variant="info" className="tabular-nums">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8]" />
-                  {realRunsCount} LIVE RUNS
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--blue)]" />
+                  {realRunsCount} live runs
                 </StatusBadge>
               )}
             </div>
@@ -235,15 +232,15 @@ export function AppShell({
               type="button"
               onClick={onRefresh}
               disabled={refreshing}
-              className="inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded bg-[#12151c] text-zinc-100 border border-white/10 hover:bg-[#181c26] hover:border-white/15 disabled:opacity-60 text-xs font-medium transition-colors duration-120"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-[var(--blue)] text-white hover:bg-[var(--blue-hover)] active:scale-[0.98] disabled:opacity-60 text-[13px] font-medium transition-all duration-150 shadow-[0_1px_3px_rgba(0,113,227,0.3)]"
             >
-              <RefreshCw className={`h-3.5 w-3.5 text-zinc-400 ${refreshing ? "animate-spin text-sky-400" : ""}`} />
-              <span>{refreshing ? "Syncing..." : lastSyncedAt ? `Synced ${lastSyncedAt}` : "Refresh Telemetry"}</span>
+              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
+              <span>{refreshing ? "Syncing..." : lastSyncedAt ? `Synced ${lastSyncedAt}` : "Refresh"}</span>
             </button>
           </div>
         </header>
 
-        <main id="main-content" className="flex-1 w-full max-w-[1280px] mx-auto px-5 md:px-8 py-6">
+        <main id="main-content" className="flex-1 w-full max-w-[1320px] mx-auto px-5 md:px-10 py-8">
           <div key={activeTab} className="animate-lab-enter">
             {children}
           </div>

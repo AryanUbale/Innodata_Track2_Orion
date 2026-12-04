@@ -1,56 +1,118 @@
 @import "tailwindcss";
 
+/* Apple style: numbers and IDs use the system font with tabular figures, not a code font */
+@theme {
+  --font-mono: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), "Helvetica Neue", Arial, sans-serif;
+}
+
+/*
+ * SiteGuard design tokens: an Apple-style light theme.
+ * Neutral greys from macOS/iOS, the system accent colours, generous radii,
+ * soft layered shadows and frosted-glass chrome.
+ */
 :root {
-  color-scheme: dark;
-  --bg-0: #09090b;
-  --bg-1: #0d0f14;
-  --bg-2: #12151c;
-  --bg-3: #181c26;
-  --border-hairline: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.14);
-  --text-primary: #f4f4f5;
-  --text-secondary: #a1a1aa;
-  --text-muted: #8b8b96;
-  --accent-sky: #38bdf8;
-  --accent-emerald: #34d399;
-  --accent-amber: #fbbf24;
-  --accent-rose: #fb7185;
-  --accent-violet: #a78bfa;
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg-0: #f5f5f7;            /* page */
+  --bg-1: #f5f5f7;            /* wells inside cards */
+  --bg-2: #ffffff;            /* cards */
+  --bg-3: #ececf0;            /* raised controls, hover */
+  --glass: rgba(255, 255, 255, 0.72);
+  --fill: rgba(0, 0, 0, 0.04);
+  --fill-strong: rgba(0, 0, 0, 0.08);
+  --hairline: rgba(0, 0, 0, 0.08);
+  --hairline-strong: rgba(0, 0, 0, 0.14);
+
+  /* Text */
+  --text-primary: #1d1d1f;
+  --text-strong: #3a3a3c;
+  --text-secondary: #6e6e73;
+  --text-muted: #86868b;
+
+  /* System accents (fills) and AA-contrast text variants */
+  --blue: #0071e3;
+  --blue-hover: #0077ed;
+  --green: #34c759;
+  --green-text: #1f8a3b;
+  --orange: #ff9f0a;
+  --orange-text: #b35c00;
+  --red: #ff3b30;
+  --red-text: #d70015;
+  --purple: #af52de;
+  --purple-text: #8944ab;
+
+  /* Elevation */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.04);
+  --shadow-hover: 0 2px 4px rgba(0, 0, 0, 0.05), 0 12px 32px rgba(0, 0, 0, 0.08);
+  --shadow-modal: 0 24px 80px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(0, 0, 0, 0.05);
+
+  /* Legacy names still referenced in a few components */
+  --border-hairline: var(--hairline);
+  --border-strong: var(--hairline-strong);
+  --accent-sky: var(--blue);
+  --accent-emerald: var(--green);
+  --accent-amber: var(--orange);
+  --accent-rose: var(--red);
+  --accent-violet: var(--purple);
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 body {
   background-color: var(--bg-0);
   color: var(--text-primary);
-  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", var(--font-inter),
+    "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: -0.01em;
+  font-feature-settings: "cv11", "ss01";
+}
+
+h1, h2, h3 {
+  letter-spacing: -0.022em;
+}
+
+.font-mono {
+  font-variant-numeric: tabular-nums;
 }
 
 code,
-pre,
-.font-mono {
-  font-family: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+pre {
+  font-family: "SF Mono", ui-monospace, var(--font-jetbrains-mono), Menlo, Monaco, Consolas, monospace;
+  letter-spacing: 0;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Stitch surface elevation & hairline highlight */
+/* Cards and wells */
 .lab-surface {
   background-color: var(--bg-2);
-  border: 1px solid var(--border-hairline);
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.03);
+  border-radius: 18px;
+  box-shadow: var(--shadow-card);
 }
 
 .lab-well {
   background-color: var(--bg-1);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--hairline);
 }
 
-/* Purposeful page-enter motion matching Stitch 200ms cubic-bezier */
+/* Frosted glass, as in macOS toolbars and sidebars */
+.glass {
+  background-color: var(--glass);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+
 @keyframes labFadeIn {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -59,7 +121,7 @@ pre,
 }
 
 .animate-lab-enter {
-  animation: labFadeIn 200ms cubic-bezier(0.2, 0, 0, 1) both;
+  animation: labFadeIn 320ms cubic-bezier(0.25, 0.1, 0.25, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -71,10 +133,10 @@ pre,
   }
 }
 
-/* Subtle lab scrollbars */
+/* Thin, quiet scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
@@ -82,27 +144,38 @@ pre,
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.16);
+  border: 2px solid transparent;
+  background-clip: padding-box;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.22);
+  background-color: rgba(0, 0, 0, 0.28);
 }
 
-/* Unified dark form controls */
+/* Form controls */
 .lab-input,
 .lab-select {
-  background-color: var(--bg-1);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: var(--bg-2);
+  border: 1px solid var(--hairline-strong);
   color: var(--text-primary);
-  border-radius: 6px;
-  transition: border-color 120ms ease-out, box-shadow 120ms ease-out;
+  border-radius: 10px;
+  transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
 }
 
 .lab-input:focus,
 .lab-select:focus {
   outline: none;
-  border-color: var(--accent-sky);
-  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.16);
+  border-color: var(--blue);
+  box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.18);
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  cursor: not-allowed;
 }

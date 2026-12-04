@@ -40,7 +40,7 @@ export function BboxOverlayImage({
 
   if (!src) {
     return (
-      <div className="aspect-video w-full rounded-md border border-white/[0.08] bg-[#0d0f14] flex items-center justify-center text-xs font-mono text-zinc-500">
+      <div className="aspect-video w-full rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-1)] flex items-center justify-center text-xs font-mono text-[var(--text-muted)]">
         No scene image rendered yet
       </div>
     );
@@ -76,8 +76,8 @@ export function BboxOverlayImage({
                 width={bw}
                 height={bh}
                 rx={4}
-                fill={isHot ? "rgba(56, 189, 248, 0.18)" : "rgba(56, 189, 248, 0.08)"}
-                stroke="#38bdf8"
+                fill={isHot ? "rgba(0, 113, 227, 0.18)" : "rgba(0, 113, 227, 0.08)"}
+                stroke="#0071E3"
                 strokeWidth={isHot ? 3.5 : 2.5}
                 strokeDasharray={isHot ? undefined : "8 5"}
               />
@@ -87,17 +87,17 @@ export function BboxOverlayImage({
                 width={tagW}
                 height={20}
                 rx={3}
-                fill="#09090b"
-                stroke="#38bdf8"
+                fill="#FFFFFF"
+                stroke="#0071E3"
                 strokeWidth={1.2}
               />
               <text
                 x={x1 + tagW / 2}
                 y={tagY + 14}
                 textAnchor="middle"
-                fill="#38bdf8"
+                fill="#0071E3"
                 fontSize="12"
-                fontFamily="var(--font-jetbrains-mono), monospace"
+                fontFamily="-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif"
                 fontWeight="600"
               >
                 {tagText}
@@ -111,7 +111,7 @@ export function BboxOverlayImage({
 
   return (
     <>
-      <div className="relative w-full aspect-video overflow-hidden rounded-md border border-white/[0.08] bg-[#09090b] group">
+      <div className="relative w-full aspect-video overflow-hidden rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-0)] group">
         <img
           src={assetUrl(src)}
           alt={alt}
@@ -119,8 +119,8 @@ export function BboxOverlayImage({
           className="w-full h-full object-contain block"
         />
         {!imageLoaded && (
-          <div className="absolute inset-0 flex items-center justify-center bg-[#0d0f14]">
-            <span className="text-[11px] font-mono text-zinc-500 animate-pulse">Loading image…</span>
+          <div className="absolute inset-0 flex items-center justify-center bg-[var(--bg-1)]">
+            <span className="text-[12px] font-mono text-[var(--text-muted)] animate-pulse">Loading image…</span>
           </div>
         )}
         {renderOverlaySvg(showBoxes, Boolean(onHoverBox))}
@@ -134,14 +134,14 @@ export function BboxOverlayImage({
             }}
             aria-label={`Expand ${alt}`}
             title="Inspect full resolution"
-            className="absolute top-2.5 left-2.5 w-7 h-7 rounded bg-[#09090b]/85 border border-white/15 text-zinc-200 hover:bg-[#181c26] hover:border-sky-400/50 flex items-center justify-center transition"
+            className="absolute top-2.5 left-2.5 w-7 h-7 rounded-md bg-[var(--bg-0)]/85 border border-[var(--hairline-strong)] text-[var(--text-primary)] hover:bg-[var(--bg-3)] hover:border-[var(--blue)]/50 flex items-center justify-center transition"
           >
             <Maximize2 className="h-3.5 w-3.5" />
           </button>
         )}
 
         {label && (
-          <div className="absolute bottom-2.5 left-2.5 rounded bg-[#09090b]/85 border border-white/15 px-2 py-0.5 text-[10px] font-mono text-zinc-300 backdrop-blur-xs">
+          <div className="absolute bottom-2.5 left-2.5 rounded-md bg-[var(--bg-0)]/85 border border-[var(--hairline-strong)] px-2 py-0.5 text-[11px] font-mono text-[var(--text-strong)] backdrop-blur-xs">
             {label}
           </div>
         )}
@@ -155,19 +155,19 @@ export function BboxOverlayImage({
         <div className="space-y-3">
           {bboxes.length > 0 && (
             <div className="flex items-center justify-between text-xs">
-              <span className="font-mono text-zinc-400">
+              <span className="font-mono text-[var(--text-secondary)]">
                 {bboxes.length} evidence region{bboxes.length === 1 ? "" : "s"} (1280×720px coordinate space)
               </span>
               <button
                 type="button"
                 onClick={() => setModalBoxesVisible((v) => !v)}
-                className="rounded px-2.5 py-1 bg-sky-500/15 border border-sky-500/30 text-sky-300 font-mono text-[11px] hover:bg-sky-500/25 transition"
+                className="rounded-md px-2.5 py-1 bg-[var(--blue)]/15 border border-[var(--blue)]/30 text-[var(--blue)] font-mono text-[12px] hover:bg-[var(--blue)]/25 transition"
               >
                 {modalBoxesVisible ? "Hide EV Boxes" : "Show EV Boxes"}
               </button>
             </div>
           )}
-          <div className="relative w-full aspect-video rounded-md border border-white/[0.08] bg-[#09090b] overflow-hidden">
+          <div className="relative w-full aspect-video rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-0)] overflow-hidden">
             <img src={assetUrl(src)} alt={alt} className="w-full h-full object-contain block" />
             {renderOverlaySvg(modalBoxesVisible, false)}
           </div>
