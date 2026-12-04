@@ -1,0 +1,309 @@
+{
+  "config": {
+    "run_id": "v2_flashlite_cctv",
+    "dataset_id": "siteguard_v2",
+    "provider": "gemini",
+    "model_name": "gemini-3.5-flash-lite",
+    "is_mock": false,
+    "categories": null,
+    "difficulties": null,
+    "max_tasks": 150,
+    "temperature": 0.0,
+    "blind": false,
+    "perturbation": "cctv",
+    "created_at": "2026-12-04T06:23:05.828644+00:00"
+  },
+  "status": "completed",
+  "total_tasks": 150,
+  "evaluated_tasks": 150,
+  "failed_api_calls": 0,
+  "overall_accuracy": 0.6867,
+  "ci_95_low": 0.6067,
+  "ci_95_high": 0.76,
+  "category_accuracy": {
+    "attribute_recognition": 0.8571,
+    "multi_step_reasoning": 0.5714,
+    "object_counting": 0.7778,
+    "object_relationships": 0.7778,
+    "occlusion_and_visibility": 0.4444,
+    "safety_violation_detection": 0.4444,
+    "scene_understanding": 0.8333,
+    "spatial_reasoning": 0.7778
+  },
+  "difficulty_accuracy": {
+    "easy": 0.76,
+    "hard": 0.58,
+    "medium": 0.72
+  },
+  "accuracy_by_occlusion": {
+    "clear (>=0.85)": 0.6593,
+    "occluded (<0.85)": 0.7288
+  },
+  "accuracy_by_object_count": {
+    "high (15+ objects)": 0.65,
+    "low (<=10 objects)": 0.7222,
+    "medium (11-14 objects)": 0.8571
+  },
+  "error_distribution": {
+    "multi_step_reasoning_failure": 9,
+    "spatial_reasoning_failure": 8,
+    "occlusion_related_error": 10,
+    "safety_violation_misclassification": 10,
+    "false_object_identification": 3,
+    "missed_object": 2,
+    "counting_error": 2,
+    "incorrect_attribute": 3
+  },
+  "avg_latency_ms": 2518.02,
+  "total_cost_usd": 0.021321,
+  "precision_binary": 0.8235,
+  "recall_binary": 0.7568,
+  "f1_binary": 0.7887,
+  "baselines": {
+    "n_tasks": 150,
+    "random": {
+      "overall": 0.357,
+      "by_category": {
+        "attribute_recognition": 0.5,
+        "multi_step_reasoning": 0.2857,
+        "object_counting": 0.2639,
+        "object_relationships": 0.25,
+        "occlusion_and_visibility": 0.3333,
+        "safety_violation_detection": 0.3167,
+        "scene_understanding": 0.5,
+        "spatial_reasoning": 0.3942
+      }
+    },
+    "majority": {
+      "overall": 0.52,
+      "by_category": {
+        "attribute_recognition": 0.6667,
+        "multi_step_reasoning": 0.381,
+        "object_counting": 0.5,
+        "object_relationships": 0.5556,
+        "occlusion_and_visibility": 0.6667,
+        "safety_violation_detection": 0.6667,
+        "scene_understanding": 0.4444,
+        "spatial_reasoning": 0.2778
+      },
+      "by_question_family": {
+        "how many visible forklifts are in this workplace scene?": {
+          "n": 46,
+          "majority_answer": "1",
+          "majority_share": 0.5435,
+          "answer_distribution": {
+            "1": 25,
+            "2": 21
+          }
+        },
+        "how many visible pallets are in this workplace scene?": {
+          "n": 48,
+          "majority_answer": "2",
+          "majority_share": 0.3958,
+          "answer_distribution": {
+            "2": 19,
+            "3": 13,
+            "4": 9,
+            "1": 7
+          }
+        },
+        "how many visible workers are both standing inside the yellow-marked forklift lane and not wearing a safety helmet?": {
+          "n": 60,
+          "majority_answer": "0",
+          "majority_share": 0.4833,
+          "answer_distribution": {
+            "0": 29,
+            "1": 26,
+            "2": 5
+          }
+        },
+        "how many visible workers are both standing inside the yellow-marked forklift lane and wearing a high-visibility vest?": {
+          "n": 51,
+          "majority_answer": "1",
+          "majority_share": 0.3922,
+          "answer_distribution": {
+            "1": 20,
+            "0": 17,
+            "2": 13,
+            "3": 1
+          }
+        },
+        "how many visible workers are committing a ppe violation by not wearing a safety helmet?": {
+          "n": 103,
+          "majority_answer": "1",
+          "majority_share": 0.3495,
+          "answer_distribution": {
+            "1": 36,
+            "2": 31,
+            "3": 15,
+            "0": 15,
+            "4": 6
+          }
+        },
+        "how many visible workers are in this workplace scene?": {
+          "n": 76,
+          "majority_answer": "3",
+          "majority_share": 0.3158,
+          "answer_distribution": {
+            "3": 24,
+            "5": 17,
+            "2": 11,
+            "4": 9,
+            "7": 9,
+            "6": 6
+          }
+        },
+        "is a wall-mounted fire extinguisher present and unobstructed in this facility scene?": {
+          "n": 210,
+          "majority_answer": "yes",
+          "majority_share": 0.5,
+          "answer_distribution": {
+            "yes": 105,
+            "no": 105
+          }
+        },
+        "is the emergency exit obstructed by any cargo, pallet, or equipment?": {
+          "n": 42,
+          "majority_answer": "yes",
+          "majority_share": 0.5476,
+          "answer_distribution": {
+            "yes": 23,
+            "no": 19
+          }
+        },
+        "is worker [x] to the left or right of the forklift in the image?": {
+          "n": 173,
+          "majority_answer": "right",
+          "majority_share": 0.5376,
+          "answer_distribution": {
+            "right": 93,
+            "left": 80
+          }
+        },
+        "is worker [x] wearing a high-visibility reflective vest?": {
+          "n": 88,
+          "majority_answer": "yes",
+          "majority_share": 0.5455,
+          "answer_distribution": {
+            "yes": 48,
+            "no": 40
+          }
+        },
+        "is worker [x] wearing a safety helmet?": {
+          "n": 75,
+          "majority_answer": "yes",
+          "majority_share": 0.5467,
+          "answer_distribution": {
+            "yes": 41,
+            "no": 34
+          }
+        },
+        "look at worker [x]. is this worker wearing protective gloves? answer 'yes', 'no', or 'cannot be determined' if their hands are hidden from view.": {
+          "n": 210,
+          "majority_answer": "no",
+          "majority_share": 0.4714,
+          "answer_distribution": {
+            "no": 99,
+            "yes": 88,
+            "cannot be determined": 23
+          }
+        },
+        "which labeled worker is closest to the forklift?": {
+          "n": 134,
+          "majority_answer": "a",
+          "majority_share": 0.291,
+          "answer_distribution": {
+            "a": 39,
+            "b": 39,
+            "c": 27,
+            "d": 13,
+            "e": 8,
+            "f": 6,
+            "g": 2
+          }
+        },
+        "which major equipment or cargo item is worker [x] standing closest to?": {
+          "n": 145,
+          "majority_answer": "forklift",
+          "majority_share": 0.2828,
+          "answer_distribution": {
+            "forklift": 41,
+            "pallet": 38,
+            "none": 33,
+            "storage rack": 33
+          }
+        }
+      }
+    }
+  },
+  "lift_over_majority": 0.1667,
+  "lift_over_random": 0.3297,
+  "difficulty_curves": {
+    "evidence_visibility": [
+      {
+        "bin": "<40%",
+        "n": 0,
+        "accuracy": null
+      },
+      {
+        "bin": "40-60%",
+        "n": 12,
+        "accuracy": 0.5
+      },
+      {
+        "bin": "60-80%",
+        "n": 41,
+        "accuracy": 0.7805
+      },
+      {
+        "bin": "80-95%",
+        "n": 7,
+        "accuracy": 0.8571
+      },
+      {
+        "bin": ">=95%",
+        "n": 90,
+        "accuracy": 0.6556
+      }
+    ],
+    "objects_in_scene": [
+      {
+        "bin": "<=11",
+        "n": 41,
+        "accuracy": 0.7561
+      },
+      {
+        "bin": "12-16",
+        "n": 27,
+        "accuracy": 0.7778
+      },
+      {
+        "bin": "17-19",
+        "n": 32,
+        "accuracy": 0.6875
+      },
+      {
+        "bin": "20-22",
+        "n": 9,
+        "accuracy": 0.7778
+      },
+      {
+        "bin": "23+",
+        "n": 41,
+        "accuracy": 0.5366
+      }
+    ],
+    "ppe_lookalikes": [
+      {
+        "bin": "no look-alike",
+        "n": 49,
+        "accuracy": 0.6531
+      },
+      {
+        "bin": "look-alike PPE present",
+        "n": 11,
+        "accuracy": 0.5455
+      }
+    ]
+  }
+}
