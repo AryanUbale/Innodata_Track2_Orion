@@ -192,12 +192,30 @@ export const api = {
   insights: (includeMock = false) =>
     request<InsightsData>(`/api/analytics/insights?include_mock=${includeMock}`),
   settings: () => request<SettingsStatus>("/api/settings/status"),
-  inspectImage: (payload: { image_base64: string; provider: string; model_name?: string }) =>
-    request<ImageInspection>(
-      "/api/inspect/image",
-      { method: "POST", body: JSON.stringify(payload) },
-      300_000
-    ),
+  inspectImage: async (payload: {
+    image_base64: string;
+    provider: string;
+    model_name?: string;
+    robustness_test?: boolean;
+  }) => {
+    try {
+      return await request<ImageInspection>(
+        "/api/inspect/image",
+        { method: "POST", body: JSON.stringify(payload) },
+        300_000
+      );
+    } catch (error) {
+      // A bare 404 here means the backend predates this feature (frontend deployed, backend not).
+      if (error instanceof ApiError && error.status === 404) {
+        throw new ApiError(
+          "The backend does not have the Image Inspector endpoint yet. Redeploy the backend " +
+            "(e.g. the Railway service) from the latest main branch, then try again.",
+          404
+        );
+      }
+      throw error;
+    }
+  },
 };
 
 export type { QualityReport };

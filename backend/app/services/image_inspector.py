@@ -21,10 +21,15 @@ import re
 import uuid
 from typing import Any
 
+from concurrent.futures import ThreadPoolExecutor
+
+import numpy as np
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 from app.core.config import get_settings
 from app.evaluators.runner import get_adapter
+from app.model_adapters.base import AdapterResponse, VisionModelAdapter
+from app.renderers.perturbations import apply_perturbation
 
 CANVAS_W, CANVAS_H = 1280, 720
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
@@ -33,22 +38,33 @@ PAD_COLOR = (28, 28, 30)
 DETECTION_LABELS = (
     "worker",
     "forklift",
+    "vehicle",
     "pallet",
     "storage_rack",
     "fire_extinguisher",
     "emergency_exit",
+    "scaffolding",
     "hazard",
     "other",
 )
 TRISTATE = ("yes", "no", "cannot_determine")
 RISK_LEVELS = ("low", "medium", "high")
+VISIBILITY = ("full", "partial", "mostly_hidden")
 
 # Same eight capability families the benchmark evaluates, phrased for a real photo.
 CHECKS: list[tuple[str, str]] = [
     ("object_counting", "How many workers, forklifts and pallets are visible?"),
-    ("attribute_recognition", "How many visible workers wear BOTH a hard hat and a high-visibility vest?"),
+    (
+        "attribute_recognition",
+        "How many visible workers wear BOTH a real hard hat and a real high-visibility vest "
+        "(not look-alikes such as knit caps or plain yellow shirts)?",
+    ),
     ("spatial_reasoning", "Which worker is closest to a forklift or moving vehicle? Answer with the worker id, or 'None'."),
-    ("safety_violation_detection", "How many workers are missing a hard hat or a hi-vis vest, and is any emergency exit blocked?"),
+    (
+        "safety_violation_detection",
+        "How many workers are missing a hard hat or a hi-vis vest, and is any emergency exit or walkway "
+        "clearance zone blocked (including low objects on the floor)?",
+    ),
     ("object_relationships", "Is any worker standing in a vehicle path or directly next to operating equipment?"),
     ("scene_understanding", "Is a fire extinguisher visible, and is it accessible (not blocked)?"),
     ("occlusion_and_visibility", "Are any workers too occluded to judge their PPE? Say 'Cannot be determined' where it applies."),
@@ -67,15 +83,27 @@ def _build_prompt() -> str:
         "forklifts, P1... pallets, R1... racks, E1... extinguishers, X1... exits, H1... other hazards), "
         f"a label from: {labels}, and a bounding box \"box_2d\" as [ymin, xmin, ymax, xmax] "
         "normalized to 0-1000 over the full image.\n"
-        "   For workers also give \"helmet\", \"vest\" and \"hands_visible\" as yes / no / cannot_determine.\n"
+        "   For workers also give \"helmet\", \"vest\" and \"hands_visible\" as yes / no / cannot_determine, "
+        "\"visibility\" as full / partial / mostly_hidden, and \"ppe_lookalike\" true when they wear "
+        "something that resembles PPE but is not.\n"
+        "   PPE rules (look-alikes are the most common mistake, be strict):\n"
+        "   - A hard hat is a rigid protective shell with a brim or peak. Knit caps, beanies, baseball caps, "
+        "hoods and hair are NOT hard hats.\n"
+        "   - A hi-vis vest is fluorescent and has retroreflective stripes. A plain yellow or orange shirt or "
+        "jacket without stripes is NOT a hi-vis vest.\n"
+        "   - If the head or torso is hidden, blurred or too small to judge, use cannot_determine. "
+        "Count partially hidden workers (behind racks, pallets, machinery) too.\n"
         "2. Answer each of these checks:\n"
         f"{checks}\n"
-        "3. List concrete safety violations with a severity of low / medium / high.\n"
+        "3. List concrete safety violations with a severity of low / medium / high: missing PPE, workers in "
+        "vehicle paths, blocked exits or extinguishers, trip hazards and loose material in walkways, "
+        "unguarded edges or openings, unsafe work at height.\n"
         "4. Give an overall risk level (low / medium / high) and a 1-2 sentence summary.\n\n"
         "Respond ONLY with valid JSON in exactly this shape:\n"
         "{\n"
         '  "detections": [{"id": "W1", "label": "worker", "box_2d": [ymin, xmin, ymax, xmax], '
-        '"helmet": "yes", "vest": "no", "hands_visible": "yes", "notes": "short note"}],\n'
+        '"helmet": "yes", "vest": "no", "hands_visible": "yes", "visibility": "full", '
+        '"ppe_lookalike": false, "notes": "short note"}],\n'
         '  "counts": {"workers": 0, "forklifts": 0, "pallets": 0, "storage_racks": 0, '
         '"fire_extinguishers": 0, "emergency_exits": 0},\n'
         '  "checks": [{"category": "object_counting", "answer": "short answer", "reasoning": "1 sentence"}],\n'
@@ -203,6 +231,10 @@ def normalize_report(parsed: dict[str, Any]) -> dict[str, Any]:
             det["helmet"] = _tristate(d.get("helmet"))
             det["vest"] = _tristate(d.get("vest"))
             det["hands_visible"] = _tristate(d.get("hands_visible"))
+            vis = str(d.get("visibility") or "").strip().lower().replace(" ", "_")
+            det["visibility"] = vis if vis in VISIBILITY else None
+            look = d.get("ppe_lookalike")
+            det["ppe_lookalike"] = look if isinstance(look, bool) else str(look).strip().lower() in ("true", "yes")
         detections.append(det)
 
     counts_raw = parsed.get("counts") if isinstance(parsed.get("counts"), dict) else {}
@@ -264,6 +296,8 @@ def normalize_report(parsed: dict[str, Any]) -> dict[str, Any]:
         "compliant": compliant,
         "missing_ppe": missing,
         "undetermined": len(workers) - compliant - missing,
+        "lookalikes": sum(1 for w in workers if w.get("ppe_lookalike")),
+        "occluded": sum(1 for w in workers if w.get("visibility") in ("partial", "mostly_hidden")),
     }
 
     return {
@@ -290,10 +324,116 @@ def _demo_report() -> dict[str, Any]:
     return report
 
 
-def inspect_image(image_base64: str, provider: str, model_name: str | None = None) -> dict[str, Any]:
-    """Save the upload, run one structured safety audit with the chosen model, return the report."""
+def image_quality(img: Image.Image) -> dict[str, Any]:
+    """Measure the camera conditions that the benchmark's perturbation tests simulate.
+
+    Pure pixel statistics, no model: brightness, contrast, sharpness (variance of the
+    Laplacian) and resolution, each with a plain-language warning when it is poor
+    enough to make a vision model less reliable.
+    """
+    gray = img.convert("L")
+    if max(gray.size) > 1280:
+        scale = 1280 / max(gray.size)
+        gray = gray.resize((max(1, round(gray.width * scale)), max(1, round(gray.height * scale))), Image.BILINEAR)
+    a = np.asarray(gray, dtype=np.float32)
+    brightness = float(a.mean())
+    contrast = float(a.std())
+    if a.shape[0] >= 3 and a.shape[1] >= 3:
+        lap = a[:-2, 1:-1] + a[2:, 1:-1] + a[1:-1, :-2] + a[1:-1, 2:] - 4.0 * a[1:-1, 1:-1]
+        sharpness = float(lap.var())
+    else:
+        sharpness = 0.0
+    w, h = img.size
+
+    warnings: list[str] = []
+    if brightness < 60:
+        warnings.append("Low light: dark images hide PPE colours and reflective stripes.")
+    elif brightness > 205:
+        warnings.append("Overexposed: bright glare can wash out hi-vis colours.")
+    if contrast < 30:
+        warnings.append("Low contrast: objects blend into the background.")
+    if sharpness < 60:
+        warnings.append("Blurry: small details such as helmet brims and vest stripes may be lost.")
+    if min(w, h) < 480:
+        warnings.append("Low resolution: distant workers may be only a few pixels tall.")
+
+    score = 100
+    score -= 25 if brightness < 60 or brightness > 205 else 0
+    score -= 15 if contrast < 30 else 0
+    score -= 30 if sharpness < 60 else 0
+    score -= 20 if min(w, h) < 480 else 0
+    return {
+        "width": w,
+        "height": h,
+        "brightness": round(brightness, 1),
+        "contrast": round(contrast, 1),
+        "sharpness": round(sharpness, 1),
+        "score": max(0, score),
+        "rating": "good" if score >= 80 else "fair" if score >= 50 else "poor",
+        "warnings": warnings,
+    }
+
+
+def _run_audit(adapter: VisionModelAdapter, image_path: Any) -> tuple[AdapterResponse, dict[str, Any] | None, str | None]:
+    resp = adapter.predict(image_path, _build_prompt(), temperature=0.0)
+    if resp.error:
+        return resp, None, resp.error
+    parsed = _extract_json(resp.raw_text)
+    if parsed is None:
+        return resp, None, "The model reply was not valid JSON. See raw_text."
+    return resp, normalize_report(parsed), None
+
+
+def _answer_key(answer: str | None) -> str:
+    """Reduce a free-text answer to what matters for comparison: its numbers, or its yes/no."""
+    if not answer:
+        return ""
+    low = answer.strip().lower()
+    nums = re.findall(r"\d+", low)
+    if nums:
+        return ",".join(nums)
+    for word in ("cannot", "yes", "no", "none"):
+        if re.match(rf"\W*{word}\b", low):
+            return word
+    return re.sub(r"[^a-z0-9]+", " ", low).strip()
+
+
+def compare_reports(clean: dict[str, Any], degraded: dict[str, Any]) -> dict[str, Any]:
+    """Which conclusions survive CCTV-style degradation of the same photo."""
+    items: list[dict[str, Any]] = []
+
+    def add(item: str, a: Any, b: Any, same: bool | None = None) -> None:
+        items.append({"item": item, "clean": a, "degraded": b, "changed": not (a == b if same is None else same)})
+
+    for key, label in (("workers", "Workers counted"), ("forklifts", "Forklifts counted"), ("pallets", "Pallets counted")):
+        add(label, clean["counts"].get(key, 0), degraded["counts"].get(key, 0))
+    add("Workers with full PPE", clean["ppe"]["compliant"], degraded["ppe"]["compliant"])
+    add("Workers missing PPE", clean["ppe"]["missing_ppe"], degraded["ppe"]["missing_ppe"])
+    add("Overall risk", clean["overall_risk"], degraded["overall_risk"])
+    add("Violations found", len(clean["violations"]), len(degraded["violations"]))
+    deg_checks = {c["category"]: c for c in degraded["checks"]}
+    for c in clean["checks"]:
+        d = deg_checks.get(c["category"], {})
+        add(c["category"], c.get("answer"), d.get("answer"), _answer_key(c.get("answer")) == _answer_key(d.get("answer")))
+
+    unchanged = sum(1 for i in items if not i["changed"])
+    return {"items": items, "stable": unchanged, "total": len(items), "stable_ratio": round(unchanged / len(items), 3)}
+
+
+def inspect_image(
+    image_base64: str,
+    provider: str,
+    model_name: str | None = None,
+    robustness_test: bool = False,
+) -> dict[str, Any]:
+    """Save the upload, run the structured safety audit with the chosen model, return the report.
+
+    With ``robustness_test`` the same audit also runs on a CCTV-degraded copy of the photo
+    (the benchmark's camera-realism perturbation), and the two sets of answers are compared.
+    """
     img = _decode_image(image_base64)
     original_size = [img.width, img.height]
+    quality = image_quality(img)
     canvas, content_rect = _letterbox(img)
 
     settings = get_settings()
@@ -313,6 +453,8 @@ def inspect_image(image_base64: str, provider: str, model_name: str | None = Non
         "provider": adapter.provider_name,
         "model_name": adapter.model_name,
         "is_mock": adapter.is_mock,
+        "quality": quality,
+        "robustness": None,
         "latency_ms": None,
         "input_tokens": None,
         "output_tokens": None,
@@ -324,7 +466,18 @@ def inspect_image(image_base64: str, provider: str, model_name: str | None = Non
     if adapter.is_mock:
         result = {**base, **_demo_report(), "latency_ms": 0.0}
     else:
-        resp = adapter.predict(image_path, _build_prompt(), temperature=0.0)
+        degraded_path = None
+        if robustness_test:
+            degraded_path = upload_dir / f"{inspection_id}_cctv.png"
+            apply_perturbation(canvas, "cctv", key=inspection_id).save(degraded_path, format="PNG", optimize=True)
+
+        # Run both audits at once so the robustness test barely adds waiting time.
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            clean_future = pool.submit(_run_audit, adapter, image_path)
+            degraded_future = pool.submit(_run_audit, adapter, degraded_path) if degraded_path else None
+            resp, report, error = clean_future.result()
+            degraded = degraded_future.result() if degraded_future else None
+
         base.update(
             latency_ms=resp.latency_ms,
             input_tokens=resp.input_tokens,
@@ -332,19 +485,26 @@ def inspect_image(image_base64: str, provider: str, model_name: str | None = Non
             estimated_cost_usd=resp.estimated_cost_usd,
             raw_text=(resp.raw_text or "")[:20_000] or None,
         )
-        if resp.error:
-            result = {**base, **normalize_report({}), "error": resp.error, "overall_risk": None}
+        if report is None:
+            result = {**base, **normalize_report({}), "error": error, "overall_risk": None}
         else:
-            parsed = _extract_json(resp.raw_text)
-            if parsed is None:
-                result = {
-                    **base,
-                    **normalize_report({}),
-                    "overall_risk": None,
-                    "error": "The model reply was not valid JSON. See raw_text.",
-                }
-            else:
-                result = {**base, **normalize_report(parsed)}
+            result = {**base, **report}
+
+        if degraded is not None and degraded_path is not None:
+            d_resp, d_report, d_error = degraded
+            robustness: dict[str, Any] = {
+                "perturbation": "cctv",
+                "image_url": f"/static/datasets/uploads/{degraded_path.name}",
+                "latency_ms": d_resp.latency_ms,
+                "error": d_error,
+                "items": [],
+                "stable": 0,
+                "total": 0,
+                "stable_ratio": None,
+            }
+            if d_report is not None and report is not None:
+                robustness.update(compare_reports(report, d_report))
+            result["robustness"] = robustness
 
     (upload_dir / f"{inspection_id}.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     return result

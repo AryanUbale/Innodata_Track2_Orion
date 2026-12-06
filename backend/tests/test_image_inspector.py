@@ -53,7 +53,9 @@ def test_normalize_report_converts_boxes_and_tallies_ppe() -> None:
     assert w3["box"] is None and w3["helmet"] == "cannot_determine"
     assert f1["box"] == [128.0, 72.0, 640.0, 360.0]  # 0-1 fractions are rescaled
     assert report["counts"]["workers"] == 3 and report["counts"]["forklifts"] == 1
-    assert report["ppe"] == {"workers_detected": 3, "compliant": 1, "missing_ppe": 1, "undetermined": 1}
+    assert report["ppe"] == {
+        "workers_detected": 3, "compliant": 1, "missing_ppe": 1, "undetermined": 1, "lookalikes": 0, "occluded": 0
+    }
     assert [c["category"] for c in report["checks"]] == [c for c, _ in CHECKS]
     assert report["violations"][0]["severity"] == "high"
     assert report["overall_risk"] == "high"
@@ -108,3 +110,55 @@ def test_inspect_rejects_non_image(tmp_path: Path, monkeypatch) -> None:
     res = client.post("/api/inspect/image", json={"image_base64": bad, "provider": "mock_demo"})
     assert res.status_code == 400
     assert "image" in res.json()["detail"].lower()
+
+
+def test_image_quality_flags_dark_blurry_small_photos() -> None:
+    from PIL import ImageFilter
+
+    from app.services.image_inspector import image_quality
+
+    rng_img = Image.effect_noise((800, 600), 80).convert("RGB")
+    good = image_quality(rng_img)
+    assert good["rating"] == "good" and good["warnings"] == []
+
+    bad = image_quality(Image.new("RGB", (320, 240), (20, 20, 20)).filter(ImageFilter.GaussianBlur(3)))
+    assert bad["rating"] == "poor"
+    text = " ".join(bad["warnings"]).lower()
+    assert "low light" in text and "blurry" in text and "low resolution" in text
+
+
+def test_robustness_test_compares_clean_and_cctv_answers(tmp_path: Path, monkeypatch) -> None:
+    _isolate(monkeypatch, tmp_path)
+
+    def reply(workers: int, risk: str) -> str:
+        return json.dumps(
+            {
+                "detections": [],
+                "counts": {"workers": workers, "forklifts": 1},
+                "checks": [{"category": "object_counting", "answer": f"{workers} workers, 1 forklift"}],
+                "violations": [],
+                "overall_risk": risk,
+            }
+        )
+
+    class FakeAdapter:
+        provider_name, model_name, is_mock = "gemini", "fake", False
+
+        def predict(self, image_path, prompt, temperature=0.0):
+            degraded = image_path.name.endswith("_cctv.png")
+            return AdapterResponse(raw_text=reply(2 if degraded else 3, "medium"), latency_ms=5.0)
+
+    monkeypatch.setattr(image_inspector, "get_adapter", lambda p, m=None: FakeAdapter())
+    out = image_inspector.inspect_image(_png_b64(), provider="gemini", robustness_test=True)
+    rob = out["robustness"]
+    assert rob["error"] is None and rob["image_url"].endswith("_cctv.png")
+    changed = {i["item"] for i in rob["items"] if i["changed"]}
+    assert changed == {"Workers counted", "object_counting"}
+    assert rob["stable"] == rob["total"] - 2
+    assert out["quality"]["width"] == 400
+
+
+def test_prompt_spells_out_ppe_lookalike_rules() -> None:
+    prompt = image_inspector._build_prompt()
+    assert "Knit caps" in prompt and "retroreflective stripes" in prompt
+    assert '"visibility"' in prompt and '"ppe_lookalike"' in prompt

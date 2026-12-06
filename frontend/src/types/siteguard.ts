@@ -182,6 +182,30 @@ export interface InspectionDetection {
   helmet?: Tristate;
   vest?: Tristate;
   hands_visible?: Tristate;
+  visibility?: "full" | "partial" | "mostly_hidden" | null;
+  ppe_lookalike?: boolean;
+}
+
+export interface ImageQuality {
+  width: number;
+  height: number;
+  brightness: number;
+  contrast: number;
+  sharpness: number;
+  score: number;
+  rating: "good" | "fair" | "poor";
+  warnings: string[];
+}
+
+export interface RobustnessReport {
+  perturbation: string;
+  image_url: string;
+  latency_ms: number | null;
+  error: string | null;
+  items: { item: string; clean: unknown; degraded: unknown; changed: boolean }[];
+  stable: number;
+  total: number;
+  stable_ratio: number | null;
 }
 
 export interface InspectionCheck {
@@ -207,6 +231,8 @@ export interface ImageInspection {
   provider: string;
   model_name: string;
   is_mock: boolean;
+  quality: ImageQuality;
+  robustness: RobustnessReport | null;
   latency_ms: number | null;
   input_tokens: number | null;
   output_tokens: number | null;
@@ -216,7 +242,14 @@ export interface ImageInspection {
   summary: string | null;
   overall_risk: RiskLevel | null;
   counts: Record<string, number>;
-  ppe: { workers_detected: number; compliant: number; missing_ppe: number; undetermined: number };
+  ppe: {
+    workers_detected: number;
+    compliant: number;
+    missing_ppe: number;
+    undetermined: number;
+    lookalikes: number;
+    occluded: number;
+  };
   detections: InspectionDetection[];
   checks: InspectionCheck[];
   violations: InspectionViolation[];

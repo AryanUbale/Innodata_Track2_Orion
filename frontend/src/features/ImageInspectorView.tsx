@@ -1,11 +1,19 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, HardHat, ImageUp, ScanSearch, ShieldAlert, Users, X } from "lucide-react";
+import { AlertTriangle, Camera, HardHat, ImageUp, ScanSearch, ShieldAlert, Users, X } from "lucide-react";
 import { BboxOverlayImage } from "@/components/BboxOverlayImage";
 import { ErrorBanner, LabCard, SectionHeader, StatusBadge, useToast, type BadgeVariant } from "@/components/ui";
-import { api } from "@/services/api";
-import type { ImageInspection, InspectionDetection, RiskLevel, SettingsStatus, Tristate } from "@/types/siteguard";
+import { api, assetUrl } from "@/services/api";
+import type {
+  ImageInspection,
+  ImageQuality,
+  InspectionDetection,
+  RiskLevel,
+  RobustnessReport,
+  SettingsStatus,
+  Tristate,
+} from "@/types/siteguard";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const PROVIDER_LABELS: Record<string, string> = {
@@ -25,6 +33,17 @@ const CATEGORY_LABELS: Record<string, string> = {
   multi_step_reasoning: "Multi-step reasoning",
 };
 const RISK_BADGE: Record<RiskLevel, BadgeVariant> = { low: "success", medium: "warning", high: "danger" };
+const QUALITY_BADGE: Record<ImageQuality["rating"], BadgeVariant> = { good: "success", fair: "warning", poor: "danger" };
+const VISIBILITY_TEXT: Record<string, string> = { full: "Full", partial: "Partial", mostly_hidden: "Mostly hidden" };
+
+function itemLabel(item: string): string {
+  return CATEGORY_LABELS[item] ?? item;
+}
+
+function valueText(v: unknown): string {
+  if (v === null || v === undefined || v === "") return "—";
+  return String(v);
+}
 
 const COLOR_OK = "#16a34a";
 const COLOR_BAD = "#e11d74";
@@ -77,6 +96,7 @@ export function ImageInspectorView() {
   const [result, setResult] = useState<ImageInspection | null>(null);
   const [showBoxes, setShowBoxes] = useState(true);
   const [highlighted, setHighlighted] = useState<number | null>(null);
+  const [robustnessTest, setRobustnessTest] = useState(false);
 
   useEffect(() => {
     api
@@ -123,7 +143,7 @@ export function ImageInspectorView() {
     setError(null);
     try {
       const image_base64 = await readAsDataUrl(file);
-      const res = await api.inspectImage({ image_base64, provider });
+      const res = await api.inspectImage({ image_base64, provider, robustness_test: robustnessTest });
       setResult(res);
       if (res.error) setError(res.error);
       else notify(`Inspection complete: ${res.detections.length} objects found`, "success");
@@ -216,6 +236,23 @@ export function ImageInspectorView() {
             <span className="truncate">{running ? "Inspecting…" : "Run Safety Inspection"}</span>
           </button>
         </div>
+
+        <label className="inline-flex items-start gap-2 text-[12px] text-[var(--text-strong)] cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={robustnessTest}
+            onChange={(e) => setRobustnessTest(e.target.checked)}
+            disabled={provider === "mock_demo"}
+            className="mt-0.5 h-3.5 w-3.5 rounded border-[var(--hairline-strong)]"
+          />
+          <span>
+            <span className="font-semibold">CCTV robustness test</span>
+            <span className="text-[var(--text-muted)]">
+              {" "}— also inspect a degraded copy (blur, low resolution, compression, noise) and show which answers
+              change. Uses a second model call.
+            </span>
+          </span>
+        </label>
 
         {provider === "mock_demo" && (
           <p className="text-[12px] text-[var(--text-muted)]">
@@ -357,6 +394,12 @@ export function ImageInspectorView() {
                     <span className="text-[11px] text-[var(--text-muted)]">Unclear</span>
                   </div>
                 </div>
+                {(result.ppe.lookalikes > 0 || result.ppe.occluded > 0) && (
+                  <p className="text-[12px] text-[var(--text-secondary)]">
+                    {result.ppe.lookalikes > 0 && `${result.ppe.lookalikes} wearing PPE look-alikes. `}
+                    {result.ppe.occluded > 0 && `${result.ppe.occluded} partly hidden.`}
+                  </p>
+                )}
                 <p className="text-[11px] text-[var(--text-muted)]">
                   {result.is_mock ? "Demo output — no model was called." : "Model opinion, not verified ground truth."}
                   {result.latency_ms != null && ` · ${(result.latency_ms / 1000).toFixed(1)}s`}
@@ -367,6 +410,8 @@ export function ImageInspectorView() {
               <p className="text-[13px] text-[var(--text-muted)]">Upload a photo and run the inspection to see results.</p>
             )}
           </LabCard>
+
+          {result?.quality && <QualityCard quality={result.quality} />}
 
           {result && result.violations.length > 0 && (
             <LabCard className="flex flex-col gap-3">
@@ -421,7 +466,8 @@ export function ImageInspectorView() {
                       <th className="py-1.5 pr-2 font-medium">ID</th>
                       <th className="py-1.5 pr-2 font-medium">Hard hat</th>
                       <th className="py-1.5 pr-2 font-medium">Hi-vis vest</th>
-                      <th className="py-1.5 font-medium">Hands</th>
+                      <th className="py-1.5 pr-2 font-medium">Hands</th>
+                      <th className="py-1.5 font-medium">Visible</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -438,7 +484,13 @@ export function ImageInspectorView() {
                           <td className="py-2 pr-2 font-mono font-semibold" style={{ color: boxColor(w) }}>{w.id}</td>
                           <td className="py-2 pr-2"><StatusBadge variant={tristateVariant(w.helmet)}>{tristateText(w.helmet)}</StatusBadge></td>
                           <td className="py-2 pr-2"><StatusBadge variant={tristateVariant(w.vest)}>{tristateText(w.vest)}</StatusBadge></td>
-                          <td className="py-2"><StatusBadge variant={tristateVariant(w.hands_visible)}>{tristateText(w.hands_visible)}</StatusBadge></td>
+                          <td className="py-2 pr-2"><StatusBadge variant={tristateVariant(w.hands_visible)}>{tristateText(w.hands_visible)}</StatusBadge></td>
+                          <td className="py-2">
+                            <span className="text-[var(--text-secondary)]">{w.visibility ? VISIBILITY_TEXT[w.visibility] : "—"}</span>
+                            {w.ppe_lookalike && (
+                              <StatusBadge variant="violet" className="ml-1">look-alike</StatusBadge>
+                            )}
+                          </td>
                         </tr>
                       );
                     })}
@@ -449,6 +501,107 @@ export function ImageInspectorView() {
           </LabCard>
         </section>
       )}
+
+      {result?.robustness && <RobustnessCard report={result.robustness} cleanUrl={result.image_url} />}
     </div>
+  );
+}
+
+function QualityCard({ quality }: { quality: ImageQuality }) {
+  const stats: [string, string][] = [
+    ["Resolution", `${quality.width}×${quality.height}`],
+    ["Brightness", `${Math.round((quality.brightness / 255) * 100)}%`],
+    ["Contrast", quality.contrast.toFixed(0)],
+    ["Sharpness", quality.sharpness.toFixed(0)],
+  ];
+  return (
+    <LabCard className="flex flex-col gap-3">
+      <SectionHeader
+        title="Photo Quality"
+        subtitle="Camera conditions that make vision models less reliable"
+        action={<StatusBadge variant={QUALITY_BADGE[quality.rating]}>{quality.rating.toUpperCase()} · {quality.score}</StatusBadge>}
+      />
+      <div className="grid grid-cols-2 gap-2">
+        {stats.map(([label, value]) => (
+          <div key={label} className="lab-well rounded-[12px] px-3 py-2">
+            <span className="block text-[11px] text-[var(--text-muted)]">{label}</span>
+            <span className="font-mono text-[13px] font-semibold tabular-nums">{value}</span>
+          </div>
+        ))}
+      </div>
+      {quality.warnings.length > 0 ? (
+        <ul className="flex flex-col gap-1.5">
+          {quality.warnings.map((w) => (
+            <li key={w} className="flex gap-2 text-[12px] text-[var(--orange-text)]">
+              <AlertTriangle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
+              {w}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-[12px] text-[var(--text-muted)]">No quality problems detected.</p>
+      )}
+    </LabCard>
+  );
+}
+
+function RobustnessCard({ report, cleanUrl }: { report: RobustnessReport; cleanUrl: string }) {
+  const pct = report.stable_ratio == null ? null : Math.round(report.stable_ratio * 100);
+  const variant: BadgeVariant = pct == null ? "neutral" : pct >= 85 ? "success" : pct >= 60 ? "warning" : "danger";
+  return (
+    <LabCard className="flex flex-col gap-4">
+      <SectionHeader
+        eyebrow="Camera-realism stress test"
+        title="Does the Model Still See It on a CCTV Feed?"
+        subtitle="Same photo, degraded like a cheap security camera; answers compared side by side"
+        action={
+          pct != null && (
+            <StatusBadge variant={variant}>
+              <Camera className="h-3 w-3" />
+              {report.stable}/{report.total} answers unchanged ({pct}%)
+            </StatusBadge>
+          )
+        }
+      />
+      {report.error && <ErrorBanner message={`Degraded run failed: ${report.error}`} />}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div className="lg:col-span-5 grid grid-cols-2 gap-2">
+          {[
+            ["Original", cleanUrl],
+            ["CCTV-degraded", report.image_url],
+          ].map(([label, url]) => (
+            <figure key={label} className="flex flex-col gap-1">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={assetUrl(url)} alt={label} className="w-full aspect-video object-contain rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-0)]" />
+              <figcaption className="text-[11px] text-[var(--text-muted)]">{label}</figcaption>
+            </figure>
+          ))}
+        </div>
+        <div className="lg:col-span-7 overflow-x-auto">
+          <table className="w-full text-[12px]">
+            <thead>
+              <tr className="text-left text-[var(--text-muted)]">
+                <th className="py-1.5 pr-2 font-medium">Check</th>
+                <th className="py-1.5 pr-2 font-medium">Original</th>
+                <th className="py-1.5 pr-2 font-medium">CCTV</th>
+                <th className="py-1.5 font-medium"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {report.items.map((i) => (
+                <tr key={i.item} className="border-t border-[var(--hairline)] align-top">
+                  <td className="py-2 pr-2 font-medium whitespace-nowrap">{itemLabel(i.item)}</td>
+                  <td className="py-2 pr-2 text-[var(--text-secondary)]">{valueText(i.clean)}</td>
+                  <td className="py-2 pr-2 text-[var(--text-secondary)]">{valueText(i.degraded)}</td>
+                  <td className="py-2">
+                    <StatusBadge variant={i.changed ? "danger" : "success"}>{i.changed ? "changed" : "same"}</StatusBadge>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </LabCard>
   );
 }

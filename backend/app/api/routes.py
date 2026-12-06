@@ -68,6 +68,7 @@ class ImageInspectRequest(BaseModel):
     image_base64: str = Field(min_length=16, max_length=14_500_000)  # ~10 MB file as base64
     provider: str = Field(default="gemini", pattern=_PROVIDER_PATTERN)
     model_name: str | None = Field(default=None, max_length=128)
+    robustness_test: bool = False  # also inspect a CCTV-degraded copy and compare answers
 
 
 class EvalRunRequest(BaseModel):
@@ -345,7 +346,12 @@ def trigger_evaluation(req: EvalRunRequest) -> dict[str, Any]:
 )
 def inspect_uploaded_image(req: ImageInspectRequest) -> dict[str, Any]:
     """Run the benchmark's eight safety checks on a user-uploaded photo (no ground truth)."""
-    return inspect_image(req.image_base64, provider=req.provider, model_name=req.model_name)
+    return inspect_image(
+        req.image_base64,
+        provider=req.provider,
+        model_name=req.model_name,
+        robustness_test=req.robustness_test,
+    )
 
 
 @router.get("/evaluations/{run_id}")
