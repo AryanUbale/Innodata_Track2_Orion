@@ -28,6 +28,8 @@ def generate_research_insights(dataset_id: str | None = None, include_mock: bool
             params.append(dataset_id)
         if not include_mock:
             run_sql += " AND is_mock = 0"
+        # Human baseline runs are a reference point, not a model under test.
+        run_sql += " AND provider != 'human'"
         runs = conn.execute(run_sql, params).fetchall()
 
         summaries = [

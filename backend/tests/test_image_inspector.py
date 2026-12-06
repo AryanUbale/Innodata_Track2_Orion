@@ -6,6 +6,7 @@ import base64
 import io
 import json
 import sys
+import time
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -65,8 +66,15 @@ def test_inspect_endpoint_demo_mode_saves_letterboxed_upload(tmp_path: Path, mon
     _isolate(monkeypatch, tmp_path)
     client = TestClient(app)
     res = client.post("/api/inspect/image", json={"image_base64": _png_b64(), "provider": "mock_demo"})
-    assert res.status_code == 200, res.text
-    body = res.json()
+    assert res.status_code == 202, res.text
+    job = res.json()
+    assert job["kind"] == "inspection" and "image_base64" not in json.dumps(job)
+    deadline = time.time() + 30
+    while job["status"] not in ("completed", "failed") and time.time() < deadline:
+        time.sleep(0.05)
+        job = client.get(f"/api/jobs/{job['job_id']}").json()
+    assert job["status"] == "completed", job
+    body = job["result"]
     assert body["is_mock"] is True
     assert body["overall_risk"] is None
     assert body["canvas"] == [1280, 720]
@@ -93,6 +101,7 @@ def test_inspect_with_live_adapter_parses_fenced_json(tmp_path: Path, monkeypatc
 
         def predict(self, image_path, prompt, temperature=0.0):
             assert image_path.exists() and "box_2d" in prompt
+            assert Image.open(image_path).size == (400, 600)  # model sees the photo, not the padded canvas
             return AdapterResponse(raw_text=f"```json\n{json.dumps(reply)}\n```", latency_ms=12.0)
 
     monkeypatch.setattr(image_inspector, "get_adapter", lambda p, m=None: FakeAdapter())
@@ -100,7 +109,9 @@ def test_inspect_with_live_adapter_parses_fenced_json(tmp_path: Path, monkeypatc
     assert out["error"] is None
     assert out["ppe"]["missing_ppe"] == 1
     assert out["summary"] == "One worker without PPE."
-    assert out["detections"][0]["box"] == [128.0, 72.0, 512.0, 648.0]
+    # 400x600 photo is pillarboxed to x 400..880 on the canvas; box maps into that area.
+    assert out["content_rect"] == [400, 0, 880, 720]
+    assert out["detections"][0]["box"] == [448.0, 72.0, 592.0, 648.0]
 
 
 def test_inspect_rejects_non_image(tmp_path: Path, monkeypatch) -> None:
@@ -145,7 +156,7 @@ def test_robustness_test_compares_clean_and_cctv_answers(tmp_path: Path, monkeyp
         provider_name, model_name, is_mock = "gemini", "fake", False
 
         def predict(self, image_path, prompt, temperature=0.0):
-            degraded = image_path.name.endswith("_cctv.png")
+            degraded = image_path.name.endswith("_cctv_model.png")
             return AdapterResponse(raw_text=reply(2 if degraded else 3, "medium"), latency_ms=5.0)
 
     monkeypatch.setattr(image_inspector, "get_adapter", lambda p, m=None: FakeAdapter())

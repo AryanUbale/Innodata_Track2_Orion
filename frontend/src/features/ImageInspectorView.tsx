@@ -4,7 +4,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { AlertTriangle, Camera, HardHat, ImageUp, ScanSearch, ShieldAlert, Users, X } from "lucide-react";
 import { BboxOverlayImage } from "@/components/BboxOverlayImage";
 import { ErrorBanner, LabCard, SectionHeader, StatusBadge, useToast, type BadgeVariant } from "@/components/ui";
-import { api, assetUrl } from "@/services/api";
+import { api, assetUrl, waitForJob } from "@/services/api";
+import { ExportReportButton, MODEL_NOTES, MODEL_OPTIONS, OcclusionCard, TruthLabelCard } from "@/features/InspectorExtras";
 import type {
   ImageInspection,
   ImageQuality,
@@ -97,6 +98,35 @@ export function ImageInspectorView() {
   const [showBoxes, setShowBoxes] = useState(true);
   const [highlighted, setHighlighted] = useState<number | null>(null);
   const [robustnessTest, setRobustnessTest] = useState(false);
+  const [progressMsg, setProgressMsg] = useState<string | null>(null);
+  const [occlusionTest, setOcclusionTest] = useState(false);
+  const [modelName, setModelName] = useState<string>("");
+  const [samples, setSamples] = useState<{ file: string; label: string }[]>([]);
+
+  useEffect(() => {
+    fetch("/samples/samples.json")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setSamples(Array.isArray(d?.samples) ? d.samples : []))
+      .catch(() => setSamples([]));
+  }, []);
+
+  useEffect(() => {
+    const configured = settings?.providers[provider]?.default_model;
+    const options = MODEL_OPTIONS[provider] ?? [];
+    setModelName(configured && options.includes(configured) ? configured : options[0] ?? "");
+  }, [provider, settings]);
+
+  async function loadSample(sample: { file: string; label: string }) {
+    try {
+      const blob = await fetch(`/samples/${sample.file}`).then((r) => {
+        if (!r.ok) throw new Error();
+        return r.blob();
+      });
+      pickFile(new File([blob], sample.file, { type: blob.type || "image/png" }));
+    } catch {
+      notify("Could not load that sample photo.", "error");
+    }
+  }
 
   useEffect(() => {
     api
@@ -143,7 +173,23 @@ export function ImageInspectorView() {
     setError(null);
     try {
       const image_base64 = await readAsDataUrl(file);
-      const res = await api.inspectImage({ image_base64, provider, robustness_test: robustnessTest });
+      const job = await api.inspectImage({
+        image_base64,
+        provider,
+        model_name: modelName || undefined,
+        robustness_test: robustnessTest,
+        occlusion_test: occlusionTest,
+      });
+      setProgressMsg(job.message ?? "Queued…");
+      const done = await waitForJob(job.job_id, {
+        intervalMs: 1500,
+        timeoutMs: 6 * 60 * 1000,
+        onUpdate: (j) => setProgressMsg(j.message ?? null),
+      });
+      if (done.status === "failed" || !done.result) {
+        throw new Error(done.error || "The inspection failed. Try again.");
+      }
+      const res = done.result as unknown as ImageInspection;
       setResult(res);
       if (res.error) setError(res.error);
       else notify(`Inspection complete: ${res.detections.length} objects found`, "success");
@@ -151,6 +197,7 @@ export function ImageInspectorView() {
       setError(e instanceof Error ? e.message : "Inspection failed.");
     } finally {
       setRunning(false);
+      setProgressMsg(null);
     }
   }
 
@@ -178,7 +225,7 @@ export function ImageInspectorView() {
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-end">
-          <div className="lg:col-span-6 flex flex-col gap-1.5">
+          <div className="lg:col-span-4 flex flex-col gap-1.5">
             <span className="text-[12px] font-semibold text-[var(--text-secondary)]">Image</span>
             <input
               ref={inputRef}
@@ -210,7 +257,7 @@ export function ImageInspectorView() {
           </div>
 
           <label className="flex flex-col gap-1.5 lg:col-span-3">
-            <span className="text-[12px] font-semibold text-[var(--text-secondary)]">Vision model</span>
+            <span className="text-[12px] font-semibold text-[var(--text-secondary)]">Provider</span>
             <select value={provider} onChange={(e) => setProvider(e.target.value)} className="lab-select w-full">
               {providerOptions.map((p) => {
                 const info = settings?.providers[p];
@@ -218,11 +265,27 @@ export function ImageInspectorView() {
                 return (
                   <option key={p} value={p} disabled={!ready}>
                     {PROVIDER_LABELS[p]}
-                    {info?.default_model && p !== "mock_demo" ? ` · ${info.default_model}` : ""}
                     {ready ? "" : " (no API key)"}
                   </option>
                 );
               })}
+            </select>
+          </label>
+
+          <label className="flex flex-col gap-1.5 lg:col-span-2">
+            <span className="text-[12px] font-semibold text-[var(--text-secondary)]">Model</span>
+            <select
+              value={modelName}
+              onChange={(e) => setModelName(e.target.value)}
+              disabled={provider === "mock_demo"}
+              className="lab-select w-full"
+            >
+              {(MODEL_OPTIONS[provider] ?? []).map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                  {MODEL_NOTES[m] ? ` (${MODEL_NOTES[m]})` : ""}
+                </option>
+              ))}
             </select>
           </label>
 
@@ -237,6 +300,23 @@ export function ImageInspectorView() {
           </button>
         </div>
 
+        {samples.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 text-[12px]">
+            <span className="text-[var(--text-muted)]">Try a sample:</span>
+            {samples.map((s) => (
+              <button
+                key={s.file}
+                type="button"
+                onClick={() => loadSample(s)}
+                className="rounded-full border border-[var(--hairline-strong)] bg-[var(--bg-1)] px-3 py-1 font-medium text-[var(--text-strong)] hover:bg-[var(--bg-3)]"
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className="flex flex-col gap-2">
         <label className="inline-flex items-start gap-2 text-[12px] text-[var(--text-strong)] cursor-pointer select-none">
           <input
             type="checkbox"
@@ -253,6 +333,23 @@ export function ImageInspectorView() {
             </span>
           </span>
         </label>
+        <label className="inline-flex items-start gap-2 text-[12px] text-[var(--text-strong)] cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={occlusionTest}
+            onChange={(e) => setOcclusionTest(e.target.checked)}
+            disabled={provider === "mock_demo"}
+            className="mt-0.5 h-3.5 w-3.5 rounded border-[var(--hairline-strong)]"
+          />
+          <span>
+            <span className="font-semibold">Occlusion honesty test</span>
+            <span className="text-[var(--text-muted)]">
+              {" "}— hide the heads of workers the model judged confidently and check it answers “Cannot be
+              determined” instead of guessing. Uses one more model call.
+            </span>
+          </span>
+        </label>
+        </div>
 
         {provider === "mock_demo" && (
           <p className="text-[12px] text-[var(--text-muted)]">
@@ -263,7 +360,7 @@ export function ImageInspectorView() {
         {error && <ErrorBanner message={error} onRetry={file ? runInspection : undefined} />}
       </LabCard>
 
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         <LabCard className="lg:col-span-8 flex flex-col gap-4">
           <SectionHeader
             title="Detections"
@@ -274,6 +371,14 @@ export function ImageInspectorView() {
             }
             action={
               result && (
+                <div className="flex flex-wrap items-center gap-3">
+                {!result.is_mock && (
+                  <ExportReportButton
+                    result={result}
+                    colorFor={(i) => boxColor(result.detections[i])}
+                    categoryLabels={CATEGORY_LABELS}
+                  />
+                )}
                 <label className="inline-flex items-center gap-1.5 text-[12px] text-[var(--text-strong)] cursor-pointer select-none">
                   <input
                     type="checkbox"
@@ -283,6 +388,7 @@ export function ImageInspectorView() {
                   />
                   Show boxes
                 </label>
+                </div>
               )
             }
           />
@@ -326,7 +432,7 @@ export function ImageInspectorView() {
                   {running && (
                     <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
                       <span className="rounded-full bg-[var(--bg-0)] px-4 py-1.5 text-[12px] font-mono animate-pulse">
-                        Model is inspecting the photo…
+                        {progressMsg ?? "Model is inspecting the photo…"}
                       </span>
                     </div>
                   )}
@@ -362,99 +468,58 @@ export function ImageInspectorView() {
           )}
         </LabCard>
 
-        <div className="lg:col-span-4 flex flex-col gap-6">
-          <LabCard className="flex flex-col gap-4">
-            <SectionHeader
-              title="Verdict"
-              action={
-                result?.overall_risk && (
-                  <StatusBadge variant={RISK_BADGE[result.overall_risk]}>
-                    {result.overall_risk.toUpperCase()} RISK
-                  </StatusBadge>
-                )
-              }
-            />
-            {result ? (
-              <>
-                {result.summary && <p className="text-[13px] leading-relaxed text-[var(--text-strong)]">{result.summary}</p>}
-                <div className="grid grid-cols-3 gap-2">
-                  <div className="lab-well rounded-[12px] px-3 py-2">
-                    <Users className="h-3.5 w-3.5 text-[var(--green-text)]" />
-                    <span className="block mt-1 font-mono text-[15px] font-semibold tabular-nums">{result.ppe.compliant}</span>
-                    <span className="text-[11px] text-[var(--text-muted)]">PPE ok</span>
-                  </div>
-                  <div className="lab-well rounded-[12px] px-3 py-2">
-                    <HardHat className="h-3.5 w-3.5 text-[var(--red-text)]" />
-                    <span className="block mt-1 font-mono text-[15px] font-semibold tabular-nums">{result.ppe.missing_ppe}</span>
-                    <span className="text-[11px] text-[var(--text-muted)]">Missing PPE</span>
-                  </div>
-                  <div className="lab-well rounded-[12px] px-3 py-2">
-                    <AlertTriangle className="h-3.5 w-3.5 text-[var(--orange-text)]" />
-                    <span className="block mt-1 font-mono text-[15px] font-semibold tabular-nums">{result.ppe.undetermined}</span>
-                    <span className="text-[11px] text-[var(--text-muted)]">Unclear</span>
-                  </div>
+        <LabCard className="lg:col-span-4 flex flex-col gap-4">
+          <SectionHeader
+            title="Verdict"
+            action={
+              result?.overall_risk && (
+                <StatusBadge variant={RISK_BADGE[result.overall_risk]}>
+                  {result.overall_risk.toUpperCase()} RISK
+                </StatusBadge>
+              )
+            }
+          />
+          {result ? (
+            <>
+              {result.summary && <p className="text-[13px] leading-relaxed text-[var(--text-strong)]">{result.summary}</p>}
+              <div className="grid grid-cols-3 gap-2">
+                <div className="lab-well rounded-[12px] px-3 py-2 min-w-0">
+                  <Users className="h-3.5 w-3.5 text-[var(--green-text)]" />
+                  <span className="block mt-1 font-mono text-[15px] font-semibold tabular-nums">{result.ppe.compliant}</span>
+                  <span className="block truncate text-[11px] text-[var(--text-muted)]">PPE ok</span>
                 </div>
-                {(result.ppe.lookalikes > 0 || result.ppe.occluded > 0) && (
-                  <p className="text-[12px] text-[var(--text-secondary)]">
-                    {result.ppe.lookalikes > 0 && `${result.ppe.lookalikes} wearing PPE look-alikes. `}
-                    {result.ppe.occluded > 0 && `${result.ppe.occluded} partly hidden.`}
-                  </p>
-                )}
-                <p className="text-[11px] text-[var(--text-muted)]">
-                  {result.is_mock ? "Demo output — no model was called." : "Model opinion, not verified ground truth."}
-                  {result.latency_ms != null && ` · ${(result.latency_ms / 1000).toFixed(1)}s`}
-                  {result.estimated_cost_usd != null && ` · $${result.estimated_cost_usd.toFixed(5)}`}
+                <div className="lab-well rounded-[12px] px-3 py-2 min-w-0">
+                  <HardHat className="h-3.5 w-3.5 text-[var(--red-text)]" />
+                  <span className="block mt-1 font-mono text-[15px] font-semibold tabular-nums">{result.ppe.missing_ppe}</span>
+                  <span className="block truncate text-[11px] text-[var(--text-muted)]">Missing PPE</span>
+                </div>
+                <div className="lab-well rounded-[12px] px-3 py-2 min-w-0">
+                  <AlertTriangle className="h-3.5 w-3.5 text-[var(--orange-text)]" />
+                  <span className="block mt-1 font-mono text-[15px] font-semibold tabular-nums">{result.ppe.undetermined}</span>
+                  <span className="block truncate text-[11px] text-[var(--text-muted)]">Unclear</span>
+                </div>
+              </div>
+              {(result.ppe.lookalikes > 0 || result.ppe.occluded > 0) && (
+                <p className="text-[12px] text-[var(--text-secondary)]">
+                  {result.ppe.lookalikes > 0 && `${result.ppe.lookalikes} wearing PPE look-alikes. `}
+                  {result.ppe.occluded > 0 && `${result.ppe.occluded} partly hidden.`}
                 </p>
-              </>
-            ) : (
-              <p className="text-[13px] text-[var(--text-muted)]">Upload a photo and run the inspection to see results.</p>
-            )}
-          </LabCard>
-
-          {result?.quality && <QualityCard quality={result.quality} />}
-
-          {result && result.violations.length > 0 && (
-            <LabCard className="flex flex-col gap-3">
-              <SectionHeader title="Violations" subtitle={`${result.violations.length} found`} />
-              <ul className="flex flex-col gap-2.5">
-                {result.violations.map((v, i) => (
-                  <li key={i} className="lab-well rounded-[12px] px-3.5 py-2.5 flex gap-2.5">
-                    <ShieldAlert className="h-4 w-4 mt-0.5 shrink-0 text-[var(--red-text)]" />
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[13px] font-semibold">{v.type.replace(/_/g, " ")}</span>
-                        <StatusBadge variant={RISK_BADGE[v.severity]}>{v.severity}</StatusBadge>
-                        {v.object_ids.map((id) => (
-                          <span key={id} className="font-mono text-[11px] text-[var(--text-muted)]">{id}</span>
-                        ))}
-                      </div>
-                      {v.description && <p className="text-[12px] text-[var(--text-secondary)] mt-0.5">{v.description}</p>}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </LabCard>
+              )}
+              <p className="text-[11px] text-[var(--text-muted)]">
+                {result.is_mock ? "Demo output — no model was called." : "Model opinion, not verified ground truth."}
+                {result.latency_ms != null && ` · ${(result.latency_ms / 1000).toFixed(1)}s`}
+                {result.estimated_cost_usd != null && ` · $${result.estimated_cost_usd.toFixed(5)}`}
+              </p>
+            </>
+          ) : (
+            <p className="text-[13px] text-[var(--text-muted)]">Upload a photo and run the inspection to see results.</p>
           )}
-        </div>
+        </LabCard>
       </section>
 
       {result && (
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <LabCard className="lg:col-span-7 flex flex-col gap-3">
-            <SectionHeader title="The Eight Benchmark Checks" subtitle="Same capability families as the synthetic benchmark" />
-            <div className="flex flex-col divide-y divide-[var(--hairline)]">
-              {result.checks.map((c) => (
-                <div key={c.category} className="py-3 first:pt-0 last:pb-0">
-                  <div className="eyebrow text-[var(--text-muted)]">{CATEGORY_LABELS[c.category] ?? c.category}</div>
-                  <p className="text-[12px] text-[var(--text-secondary)] mt-0.5">{c.question}</p>
-                  <p className="text-[14px] font-semibold text-[var(--text-primary)] mt-1">{c.answer ?? "—"}</p>
-                  {c.reasoning && <p className="text-[12px] text-[var(--text-muted)] mt-0.5">{c.reasoning}</p>}
-                </div>
-              ))}
-            </div>
-          </LabCard>
-
-          <LabCard className="lg:col-span-5 flex flex-col gap-3">
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <LabCard className="lg:col-span-6 flex flex-col gap-3">
             <SectionHeader title="Workers" subtitle={`${workers.length} detected · hover a row to highlight`} />
             {workers.length === 0 ? (
               <p className="text-[13px] text-[var(--text-muted)]">No workers detected.</p>
@@ -499,15 +564,61 @@ export function ImageInspectorView() {
               </div>
             )}
           </LabCard>
+
+          <LabCard className="lg:col-span-6 flex flex-col gap-3">
+            <SectionHeader title="Violations" subtitle={`${result.violations.length} found`} />
+            {result.violations.length === 0 && <p className="text-[13px] text-[var(--text-muted)]">No violations reported.</p>}
+            <ul className="flex flex-col gap-2.5">
+              {result.violations.map((v, i) => (
+                <li key={i} className="lab-well rounded-[12px] px-3.5 py-2.5 flex gap-2.5">
+                  <ShieldAlert className="h-4 w-4 mt-0.5 shrink-0 text-[var(--red-text)]" />
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-[13px] font-semibold">{v.type.replace(/_/g, " ")}</span>
+                      <StatusBadge variant={RISK_BADGE[v.severity]}>{v.severity}</StatusBadge>
+                      {v.object_ids.map((id) => (
+                        <span key={id} className="font-mono text-[11px] text-[var(--text-muted)]">{id}</span>
+                      ))}
+                    </div>
+                    {v.description && <p className="text-[12px] text-[var(--text-secondary)] mt-0.5">{v.description}</p>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </LabCard>
+        </section>
+      )}
+
+      {result && (
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <LabCard className="lg:col-span-8 flex flex-col gap-3">
+            <SectionHeader title="The Eight Benchmark Checks" subtitle="Same capability families as the synthetic benchmark" />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              {result.checks.map((c) => (
+                <div key={c.category} className="lab-well rounded-[12px] px-3.5 py-3">
+                  <div className="eyebrow text-[var(--text-muted)]">{CATEGORY_LABELS[c.category] ?? c.category}</div>
+                  <p className="text-[12px] text-[var(--text-secondary)] mt-0.5">{c.question}</p>
+                  <p className="text-[14px] font-semibold text-[var(--text-primary)] mt-1">{c.answer ?? "—"}</p>
+                  {c.reasoning && <p className="text-[12px] text-[var(--text-muted)] mt-0.5">{c.reasoning}</p>}
+                </div>
+              ))}
+            </div>
+          </LabCard>
+
+          <QualityCard quality={result.quality} className="lg:col-span-4" />
         </section>
       )}
 
       {result?.robustness && <RobustnessCard report={result.robustness} cleanUrl={result.image_url} />}
+
+      {result?.occlusion && <OcclusionCard report={result.occlusion} cleanUrl={result.image_url} />}
+
+      {result && !result.is_mock && !result.error && <TruthLabelCard result={result} />}
     </div>
   );
 }
 
-function QualityCard({ quality }: { quality: ImageQuality }) {
+function QualityCard({ quality, className = "" }: { quality: ImageQuality; className?: string }) {
   const stats: [string, string][] = [
     ["Resolution", `${quality.width}×${quality.height}`],
     ["Brightness", `${Math.round((quality.brightness / 255) * 100)}%`],
@@ -515,7 +626,7 @@ function QualityCard({ quality }: { quality: ImageQuality }) {
     ["Sharpness", quality.sharpness.toFixed(0)],
   ];
   return (
-    <LabCard className="flex flex-col gap-3">
+    <LabCard className={`flex flex-col gap-3 ${className}`}>
       <SectionHeader
         title="Photo Quality"
         subtitle="Camera conditions that make vision models less reliable"

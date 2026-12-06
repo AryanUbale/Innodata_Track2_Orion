@@ -191,6 +191,8 @@ def run_evaluation(
     progress_callback: Callable[[float, str], None] | None = None,
     blind: bool = False,
     perturbation: str | None = None,
+    task_ids: list[str] | None = None,
+    adapter: VisionModelAdapter | None = None,
 ) -> EvalRunSummary:
     """Execute a blinded evaluation run against verified benchmark tasks.
 
@@ -204,7 +206,8 @@ def run_evaluation(
         raise ValueError(f"Unknown perturbation '{perturbation}'. Choose from: {', '.join(PERTURBATIONS)}")
     if blind and perturbation:
         raise ValueError("A blind run sends no image, so it cannot also use an image perturbation.")
-    adapter = get_adapter(provider, model_name)
+    if adapter is None:
+        adapter = get_adapter(provider, model_name)
 
     with get_conn() as conn:
         task_rows = conn.execute(
@@ -232,6 +235,9 @@ def run_evaluation(
     if difficulties:
         diff_set = set(difficulties)
         tasks = [t for t in tasks if t.difficulty in diff_set]
+    if task_ids is not None:
+        wanted = set(task_ids)
+        tasks = [t for t in tasks if t.task_id in wanted]
 
     # Deterministic round-robin stratification across (category, difficulty)
     tasks.sort(key=lambda t: t.task_id)

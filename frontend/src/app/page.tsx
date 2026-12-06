@@ -6,7 +6,9 @@ import { ErrorBanner, ToastProvider, useToast } from "@/components/ui";
 import { api, getApiBaseUrl } from "@/services/api";
 import { BenchmarkExplorerView } from "@/features/BenchmarkExplorerView";
 import { EvalLabView } from "@/features/EvalLabView";
+import { HumanBaselineView } from "@/features/HumanBaselineView";
 import { ImageInspectorView } from "@/features/ImageInspectorView";
+import { RealValidationView } from "@/features/RealValidationView";
 import { ModelComparisonView } from "@/features/ModelComparisonView";
 import { OverviewView } from "@/features/OverviewView";
 import { ResearchInsightsView } from "@/features/ResearchInsightsView";
@@ -21,6 +23,8 @@ const VALID_TABS = new Set([
   "inspector",
   "eval_lab",
   "comparison",
+  "validation",
+  "human",
   "insights",
   "settings",
 ]);
@@ -145,6 +149,15 @@ function DashboardWorkspace() {
       )}
       {activeTab === "comparison" && (
         <ModelComparisonView runs={runs} onInspectRun={handleInspectRun} />
+      )}
+      {activeTab === "validation" && <RealValidationView onNavigate={(tab) => navigate(tab)} />}
+      {activeTab === "human" && (
+        <HumanBaselineView
+          datasets={datasets}
+          runs={runs}
+          onRefresh={() => refreshAll(false)}
+          onInspectRun={handleInspectRun}
+        />
       )}
       {activeTab === "insights" && <ResearchInsightsView />}
       {activeTab === "settings" && <SettingsView />}

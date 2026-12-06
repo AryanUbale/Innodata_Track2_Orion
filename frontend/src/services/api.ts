@@ -2,6 +2,7 @@ import type {
   BenchmarkTask,
   DatasetSummary,
   EvalRunSummary,
+  HumanTask,
   ImageInspection,
   InsightsData,
   Job,
@@ -9,6 +10,9 @@ import type {
   OverviewData,
   PredictionRecord,
   QualityReport,
+  RealLabels,
+  RealLabelScore,
+  RealValidationSummary,
   SettingsStatus,
 } from "@/types/siteguard";
 
@@ -197,13 +201,11 @@ export const api = {
     provider: string;
     model_name?: string;
     robustness_test?: boolean;
+    occlusion_test?: boolean;
   }) => {
     try {
-      return await request<ImageInspection>(
-        "/api/inspect/image",
-        { method: "POST", body: JSON.stringify(payload) },
-        300_000
-      );
+      // Returns a job handle; poll it with waitForJob and read the report from job.result.
+      return await request<Job>("/api/inspect/image", { method: "POST", body: JSON.stringify(payload) }, 90_000);
     } catch (error) {
       // A bare 404 here means the backend predates this feature (frontend deployed, backend not).
       if (error instanceof ApiError && error.status === 404) {
@@ -216,6 +218,25 @@ export const api = {
       throw error;
     }
   },
+};
+
+export const validationApi = {
+  saveLabels: (inspectionId: string, labels: RealLabels) =>
+    request<RealLabelScore>(`/api/validation/real/${encodeURIComponent(inspectionId)}/labels`, {
+      method: "POST",
+      body: JSON.stringify(labels),
+    }),
+  summary: () => request<RealValidationSummary>("/api/validation/real"),
+  exportSet: () => request<unknown[]>("/api/validation/real/export"),
+};
+
+export const humanApi = {
+  tasks: (datasetId: string, n: number) =>
+    request<{ dataset_id: string; items: HumanTask[] }>(
+      `/api/human/tasks?dataset_id=${encodeURIComponent(datasetId)}&n=${n}`
+    ),
+  submit: (payload: { dataset_id: string; annotator: string; answers: { task_id: string; answer: string }[] }) =>
+    request<EvalRunSummary>("/api/human/runs", { method: "POST", body: JSON.stringify(payload) }, 120_000),
 };
 
 export type { QualityReport };

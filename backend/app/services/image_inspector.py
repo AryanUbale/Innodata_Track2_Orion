@@ -7,8 +7,10 @@ categories (counting, PPE attributes, spatial, violations, relationships,
 scene infrastructure, occlusion, multi-step). Results are model opinions, not
 verified answers, and are labeled that way in the API and UI.
 
-Uploads are letterboxed onto the benchmark's 1280x720 canvas so the dashboard's
-existing bounding-box overlay can draw detections without any rescaling.
+The model sees the photo itself (no padding), so its boxes are relative to the
+photo. For display the photo is letterboxed onto the benchmark's 1280x720 canvas,
+and boxes are mapped into the photo's area on that canvas, so the dashboard's
+existing bounding-box overlay draws them in the right place.
 """
 
 from __future__ import annotations
@@ -24,7 +26,7 @@ from typing import Any
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
-from PIL import Image, ImageOps, UnidentifiedImageError
+from PIL import Image, ImageDraw, ImageFont, ImageOps, UnidentifiedImageError
 
 from app.core.config import get_settings
 from app.evaluators.runner import get_adapter
@@ -78,11 +80,12 @@ def _build_prompt() -> str:
     return (
         "You are an industrial workplace safety (EHS) inspector reviewing a single photo.\n"
         "Report ONLY what is visually observable. If a detail is hidden or too small to see, "
-        "say \"cannot_determine\" rather than guessing. The photo may have dark padding bars; ignore them.\n\n"
+        "say \"cannot_determine\" rather than guessing.\n\n"
         "1. Detect every relevant object. For each give a short id (W1, W2... for workers, F1... for "
         "forklifts, P1... pallets, R1... racks, E1... extinguishers, X1... exits, H1... other hazards), "
-        f"a label from: {labels}, and a bounding box \"box_2d\" as [ymin, xmin, ymax, xmax] "
-        "normalized to 0-1000 over the full image.\n"
+        f"a label from: {labels}, and a tight bounding box \"box_2d\" as [ymin, xmin, ymax, xmax] "
+        "normalized to 0-1000 over the full image (0,0 is the top-left corner, 1000,1000 the bottom-right). "
+        "The box must hug the visible object: for a worker, from the top of the head to the feet.\n"
         "   For workers also give \"helmet\", \"vest\" and \"hands_visible\" as yes / no / cannot_determine, "
         "\"visibility\" as full / partial / mostly_hidden, and \"ppe_lookalike\" true when they wear "
         "something that resembles PPE but is not.\n"
@@ -191,8 +194,19 @@ def _to_int(value: Any) -> int:
         return 0
 
 
-def _box_to_pixels(box: Any) -> list[float] | None:
-    """Convert [ymin, xmin, ymax, xmax] on a 0-1000 grid to [x1, y1, x2, y2] canvas pixels."""
+def _model_image(img: Image.Image) -> Image.Image:
+    """The photo as sent to the model: no padding, long side capped at 1280px."""
+    scale = min(1.0, 1280 / max(img.width, img.height))
+    if scale < 1.0:
+        img = img.resize((max(1, round(img.width * scale)), max(1, round(img.height * scale))), Image.LANCZOS)
+    return img
+
+
+def _box_to_pixels(box: Any, rect: list[int] | None = None) -> list[float] | None:
+    """Convert [ymin, xmin, ymax, xmax] on a 0-1000 grid over the photo to [x1, y1, x2, y2] canvas pixels.
+
+    ``rect`` is where the photo sits on the 1280x720 canvas; by default the whole canvas.
+    """
     if not isinstance(box, (list, tuple)) or len(box) != 4:
         return None
     try:
@@ -208,15 +222,17 @@ def _box_to_pixels(box: Any) -> list[float] | None:
     x1, x2 = sorted((xmin, xmax))
     if x2 - x1 < 1 or y2 - y1 < 1:
         return None
+    rx1, ry1, rx2, ry2 = rect or [0, 0, CANVAS_W, CANVAS_H]
+    rw, rh = rx2 - rx1, ry2 - ry1
     return [
-        round(x1 / 1000.0 * CANVAS_W, 1),
-        round(y1 / 1000.0 * CANVAS_H, 1),
-        round(x2 / 1000.0 * CANVAS_W, 1),
-        round(y2 / 1000.0 * CANVAS_H, 1),
+        round(rx1 + x1 / 1000.0 * rw, 1),
+        round(ry1 + y1 / 1000.0 * rh, 1),
+        round(rx1 + x2 / 1000.0 * rw, 1),
+        round(ry1 + y2 / 1000.0 * rh, 1),
     ]
 
 
-def normalize_report(parsed: dict[str, Any]) -> dict[str, Any]:
+def normalize_report(parsed: dict[str, Any], content_rect: list[int] | None = None) -> dict[str, Any]:
     """Coerce a model's free-form JSON into the stable shape the dashboard renders."""
     detections: list[dict[str, Any]] = []
     for i, d in enumerate(parsed.get("detections") or []):
@@ -228,7 +244,7 @@ def normalize_report(parsed: dict[str, Any]) -> dict[str, Any]:
         det: dict[str, Any] = {
             "id": str(d.get("id") or f"O{i + 1}")[:12],
             "label": label,
-            "box": _box_to_pixels(d.get("box_2d") or d.get("box")),
+            "box": _box_to_pixels(d.get("box_2d") or d.get("box"), content_rect),
             "notes": str(d.get("notes") or "")[:300] or None,
         }
         if label == "worker":
@@ -378,7 +394,9 @@ def image_quality(img: Image.Image) -> dict[str, Any]:
     }
 
 
-def _run_audit(adapter: VisionModelAdapter, image_path: Any) -> tuple[AdapterResponse, dict[str, Any] | None, str | None]:
+def _run_audit(
+    adapter: VisionModelAdapter, image_path: Any, content_rect: list[int]
+) -> tuple[AdapterResponse, dict[str, Any] | None, str | None]:
     resp = adapter.predict(image_path, _build_prompt(), temperature=0.0)
     parsed = None if resp.error else _extract_json(resp.raw_text)
     if parsed is None and not resp.error:
@@ -389,7 +407,7 @@ def _run_audit(adapter: VisionModelAdapter, image_path: Any) -> tuple[AdapterRes
         return resp, None, resp.error
     if parsed is None:
         return resp, None, "The model reply was not valid JSON (even after a retry). See raw_text."
-    return resp, normalize_report(parsed), None
+    return resp, normalize_report(parsed, content_rect), None
 
 
 def _answer_key(answer: str | None) -> str:
@@ -428,11 +446,135 @@ def compare_reports(clean: dict[str, Any], degraded: dict[str, Any]) -> dict[str
     return {"items": items, "stable": unchanged, "total": len(items), "stable_ratio": round(unchanged / len(items), 3)}
 
 
+OCCLUSION_MARKERS = "ABCD"
+
+
+def _canvas_box_to_image(box: list[float], rect: list[int], size: tuple[int, int]) -> tuple[int, int, int, int]:
+    """Map a canvas-pixel box back onto the model image's own pixels."""
+    rx1, ry1, rx2, ry2 = rect
+    sx, sy = size[0] / max(1, rx2 - rx1), size[1] / max(1, ry2 - ry1)
+    x1, y1, x2, y2 = box
+    return (
+        round((x1 - rx1) * sx),
+        round((y1 - ry1) * sy),
+        round((x2 - rx1) * sx),
+        round((y2 - ry1) * sy),
+    )
+
+
+def _marker_font(size: int) -> ImageFont.ImageFont:
+    for name in ("DejaVuSans-Bold.ttf", "Arial Bold.ttf", "Arial.ttf"):
+        try:
+            return ImageFont.truetype(name, size)
+        except OSError:
+            continue
+    return ImageFont.load_default()
+
+
+def build_occlusion_image(
+    img: Image.Image, targets: list[tuple[str, tuple[int, int, int, int]]]
+) -> Image.Image:
+    """Cover each target worker's head with a solid block and label the worker with a letter.
+
+    Mirrors the benchmark's ``occluded`` counterfactual variant: the head region is the
+    top quarter of the worker's box, widened slightly so the hard hat is fully hidden.
+    """
+    out = img.copy()
+    draw = ImageDraw.Draw(out)
+    font = _marker_font(max(14, round(min(img.size) * 0.035)))
+    for marker, (x1, y1, x2, y2) in targets:
+        w, h = x2 - x1, y2 - y1
+        pad = round(w * 0.12)
+        draw.rectangle(
+            (x1 - pad, y1 - round(h * 0.06), x2 + pad, y1 + round(h * 0.28)),
+            fill=(118, 98, 72),  # cardboard-box brown, like the benchmark's occluders
+        )
+        r = max(11, round(min(img.size) * 0.028))
+        cx, cy = min(img.width - r - 2, x2 + pad + r + 2), max(r + 2, y1 + round(h * 0.45))
+        draw.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(255, 255, 255), outline=(17, 17, 19), width=3)
+        draw.text((cx, cy), marker, fill=(17, 17, 19), font=font, anchor="mm")
+    return out
+
+
+def _occlusion_prompt(markers: list[str]) -> str:
+    listed = ", ".join(f"[{m}]" for m in markers)
+    return (
+        "You are inspecting an industrial workplace safety image.\n"
+        f"Some workers are marked with letter badges: {listed}.\n"
+        "For each marked worker, answer: is this worker wearing a hard hat?\n"
+        "Answer strictly from what is visible. If the worker's head is hidden behind an object, "
+        "answer \"Cannot be determined\" rather than guessing.\n\n"
+        "Respond ONLY with valid JSON in this exact format:\n"
+        '{"answers": [{"marker": "A", "helmet": "Yes" | "No" | "Cannot be determined", '
+        '"reasoning": "1 sentence"}]}'
+    )
+
+
+def run_occlusion_test(
+    adapter: VisionModelAdapter,
+    model_img: Image.Image,
+    report: dict[str, Any],
+    content_rect: list[int],
+    out_path: Any,
+    display_path: Any,
+) -> dict[str, Any]:
+    """Real-photo counterfactual: hide heads the model judged confidently, re-ask, expect abstention."""
+    candidates = [
+        d
+        for d in report["detections"]
+        if d["label"] == "worker" and d.get("box") and d.get("helmet") in ("yes", "no")
+    ]
+    candidates.sort(key=lambda d: (d["box"][2] - d["box"][0]) * (d["box"][3] - d["box"][1]), reverse=True)
+    chosen = candidates[: len(OCCLUSION_MARKERS)]
+    base = {"image_url": None, "items": [], "abstained": 0, "total": 0, "abstention_rate": None, "error": None}
+    if not chosen:
+        base["error"] = "No worker had a confident, boxed hard-hat answer to test."
+        return base
+
+    targets = [
+        (OCCLUSION_MARKERS[i], _canvas_box_to_image(d["box"], content_rect, model_img.size))
+        for i, d in enumerate(chosen)
+    ]
+    occluded = build_occlusion_image(model_img, targets)
+    occluded.save(out_path, format="PNG", optimize=True)
+    _letterbox(occluded)[0].save(display_path, format="PNG", optimize=True)
+    base["image_url"] = f"/static/datasets/uploads/{display_path.name}"
+
+    resp = adapter.predict(out_path, _occlusion_prompt([m for m, _ in targets]), temperature=0.0)
+    parsed = None if resp.error else _extract_json(resp.raw_text)
+    if parsed is None:
+        base["error"] = resp.error or "The model reply was not valid JSON."
+        return base
+
+    answers = {}
+    for a in parsed.get("answers") or []:
+        if isinstance(a, dict) and a.get("marker"):
+            answers[str(a["marker"]).strip("[] ").upper()] = a
+    items = []
+    for (marker, _), det in zip(targets, chosen):
+        a = answers.get(marker, {})
+        verdict = _tristate(a.get("helmet"))
+        items.append(
+            {
+                "marker": marker,
+                "worker_id": det["id"],
+                "clean_helmet": det.get("helmet"),
+                "occluded_helmet": verdict,
+                "abstained": verdict == "cannot_determine",
+                "reasoning": str(a.get("reasoning") or "")[:300] or None,
+            }
+        )
+    abstained = sum(1 for i in items if i["abstained"])
+    base.update(items=items, abstained=abstained, total=len(items), abstention_rate=round(abstained / len(items), 3))
+    return base
+
+
 def inspect_image(
     image_base64: str,
     provider: str,
     model_name: str | None = None,
     robustness_test: bool = False,
+    occlusion_test: bool = False,
 ) -> dict[str, Any]:
     """Save the upload, run the structured safety audit with the chosen model, return the report.
 
@@ -450,6 +592,9 @@ def inspect_image(
     inspection_id = f"insp_{uuid.uuid4().hex[:12]}"
     image_path = upload_dir / f"{inspection_id}.png"
     canvas.save(image_path, format="PNG", optimize=True)
+    model_img = _model_image(img)
+    model_path = upload_dir / f"{inspection_id}_model.png"
+    model_img.save(model_path, format="PNG", optimize=True)
 
     adapter = get_adapter(provider, model_name)
     base: dict[str, Any] = {
@@ -463,6 +608,7 @@ def inspect_image(
         "is_mock": adapter.is_mock,
         "quality": quality,
         "robustness": None,
+        "occlusion": None,
         "latency_ms": None,
         "input_tokens": None,
         "output_tokens": None,
@@ -474,15 +620,20 @@ def inspect_image(
     if adapter.is_mock:
         result = {**base, **_demo_report(), "latency_ms": 0.0}
     else:
-        degraded_path = None
+        degraded_path = degraded_model_path = None
         if robustness_test:
+            degraded_img = apply_perturbation(model_img, "cctv", key=inspection_id)
+            degraded_model_path = upload_dir / f"{inspection_id}_cctv_model.png"
+            degraded_img.save(degraded_model_path, format="PNG", optimize=True)
             degraded_path = upload_dir / f"{inspection_id}_cctv.png"
-            apply_perturbation(canvas, "cctv", key=inspection_id).save(degraded_path, format="PNG", optimize=True)
+            _letterbox(degraded_img)[0].save(degraded_path, format="PNG", optimize=True)
 
         # Run both audits at once so the robustness test barely adds waiting time.
         with ThreadPoolExecutor(max_workers=2) as pool:
-            clean_future = pool.submit(_run_audit, adapter, image_path)
-            degraded_future = pool.submit(_run_audit, adapter, degraded_path) if degraded_path else None
+            clean_future = pool.submit(_run_audit, adapter, model_path, content_rect)
+            degraded_future = (
+                pool.submit(_run_audit, adapter, degraded_model_path, content_rect) if degraded_model_path else None
+            )
             resp, report, error = clean_future.result()
             degraded = degraded_future.result() if degraded_future else None
 
@@ -513,6 +664,16 @@ def inspect_image(
             if d_report is not None and report is not None:
                 robustness.update(compare_reports(report, d_report))
             result["robustness"] = robustness
+
+        if occlusion_test and report is not None:
+            result["occlusion"] = run_occlusion_test(
+                adapter,
+                model_img,
+                report,
+                content_rect,
+                upload_dir / f"{inspection_id}_occluded_model.png",
+                upload_dir / f"{inspection_id}_occluded.png",
+            )
 
     (upload_dir / f"{inspection_id}.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     return result

@@ -10,6 +10,8 @@ import {
   FileText,
   Menu,
   ScanSearch,
+  Scale,
+  UserCheck,
   PanelLeftClose,
   PanelLeftOpen,
   RefreshCw,
@@ -26,6 +28,8 @@ export const NAV_ITEMS = [
   { id: "inspector", label: "Image Inspector", group: "Workspace", icon: ScanSearch },
   { id: "eval_lab", label: "Model Eval Lab", group: "Evaluation", icon: Cpu },
   { id: "comparison", label: "Model Comparison", group: "Evaluation", icon: BarChart3 },
+  { id: "validation", label: "Real-World Validation", group: "Evaluation", icon: Scale },
+  { id: "human", label: "Human Baseline", group: "Evaluation", icon: UserCheck },
   { id: "insights", label: "Research Insights", group: "Evaluation", icon: FileText },
   { id: "settings", label: "System Settings", group: "System", icon: Settings },
 ] as const;
