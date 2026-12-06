@@ -196,3 +196,25 @@ def test_malformed_reply_is_retried_once(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setattr(image_inspector, "get_adapter", lambda p, m=None: FlakyAdapter())
     out = image_inspector.inspect_image(_png_b64(), provider="gemini")
     assert calls["n"] == 2 and out["error"] is None and out["summary"] == "ok"
+
+
+def test_extract_json_repairs_unquoted_keys():
+    from app.services.image_inspector import _extract_json
+
+    raw = """{
+  "violations": [
+    {
+      "severity": "low",
+      description: "Pallets: near walkway, blocking it.",
+      object_ids: [
+        "P4"
+      ],
+    }
+  ],
+  "overall_risk": "high"
+}"""
+    parsed = _extract_json(raw)
+    assert parsed is not None
+    assert parsed["violations"][0]["description"] == "Pallets: near walkway, blocking it."
+    assert parsed["violations"][0]["object_ids"] == ["P4"]
+    assert parsed["overall_risk"] == "high"

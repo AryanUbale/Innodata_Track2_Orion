@@ -163,7 +163,9 @@ def _extract_json(raw_text: str) -> dict[str, Any] | None:
         body = text[start : end + 1]
         # Common slips in long model JSON: trailing commas and // comments.
         repaired = re.sub(r",\s*([}\]])", r"\1", re.sub(r"^\s*//.*$", "", body, flags=re.MULTILINE))
-        candidates += [body, repaired]
+        # Gemini sometimes drops the quotes around keys partway through (`description: "..."`).
+        quoted = re.sub(r'^(\s*)([A-Za-z_][A-Za-z0-9_]*)\s*:', r'\1"\2":', repaired, flags=re.MULTILINE)
+        candidates += [body, repaired, quoted]
     for candidate in candidates:
         try:
             parsed = json.loads(candidate)
