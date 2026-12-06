@@ -215,6 +215,13 @@ export const api = {
           404
         );
       }
+      if (error instanceof ApiError && (error.status === 413 || error.status === 502)) {
+        throw new ApiError(
+          "The upload was rejected before it reached the server, usually because the image is too large. " +
+            "Try a smaller photo or a screenshot of it.",
+          error.status
+        );
+      }
       throw error;
     }
   },

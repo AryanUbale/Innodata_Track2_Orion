@@ -16,7 +16,11 @@ import type {
   Tristate,
 } from "@/types/siteguard";
 
-const MAX_BYTES = 10 * 1024 * 1024;
+const MAX_BYTES = 40 * 1024 * 1024;
+// The upload goes through the Vercel proxy, which rejects bodies over ~4.5 MB with a 502.
+// Photos are shrunk in the browser so the request always stays well under that.
+const UPLOAD_LONG_SIDE = 2048;
+const UPLOAD_TARGET_BYTES = 3 * 1024 * 1024;
 const PROVIDER_LABELS: Record<string, string> = {
   gemini: "Google Gemini",
   openai: "OpenAI",
@@ -82,6 +86,45 @@ function readAsDataUrl(file: File): Promise<string> {
     reader.onerror = () => reject(reader.error ?? new Error("Could not read the file."));
     reader.readAsDataURL(file);
   });
+}
+
+function loadImage(file: File): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      resolve(img);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("Could not open that image. Try a JPG or PNG."));
+    };
+    img.src = url;
+  });
+}
+
+/** Returns a data URL small enough to pass the proxy: the original if it is already small, else a resized JPEG. */
+async function prepareUpload(file: File): Promise<string> {
+  const img = await loadImage(file);
+  const longSide = Math.max(img.naturalWidth, img.naturalHeight);
+  if (file.size <= 1.5 * 1024 * 1024 && longSide <= UPLOAD_LONG_SIDE) return readAsDataUrl(file);
+  const scale = Math.min(1, UPLOAD_LONG_SIDE / longSide);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+  canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return readAsDataUrl(file);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  let quality = 0.9;
+  let out = canvas.toDataURL("image/jpeg", quality);
+  while (out.length * 0.75 > UPLOAD_TARGET_BYTES && quality > 0.5) {
+    quality -= 0.1;
+    out = canvas.toDataURL("image/jpeg", quality);
+  }
+  return out;
 }
 
 export function ImageInspectorView() {
@@ -157,7 +200,7 @@ export function ImageInspectorView() {
         return;
       }
       if (f.size > MAX_BYTES) {
-        notify("That image is over 10 MB. Please pick a smaller one.", "error");
+        notify("That image is over 40 MB. Please pick a smaller one.", "error");
         return;
       }
       setFile(f);
@@ -172,7 +215,7 @@ export function ImageInspectorView() {
     setRunning(true);
     setError(null);
     try {
-      const image_base64 = await readAsDataUrl(file);
+      const image_base64 = await prepareUpload(file);
       const job = await api.inspectImage({
         image_base64,
         provider,
@@ -445,7 +488,7 @@ export function ImageInspectorView() {
                   <p className="text-[13px] font-medium text-[var(--text-secondary)]">
                     Drop a warehouse, factory or construction photo here
                   </p>
-                  <p className="text-[12px] text-[var(--text-muted)]">or click to browse · JPG, PNG, WebP up to 10 MB</p>
+                  <p className="text-[12px] text-[var(--text-muted)]">or click to browse · JPG, PNG, WebP up to 40 MB (large photos are resized before upload)</p>
                 </div>
               )}
             </div>
