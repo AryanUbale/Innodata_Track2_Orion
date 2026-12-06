@@ -162,3 +162,26 @@ def test_prompt_spells_out_ppe_lookalike_rules() -> None:
     prompt = image_inspector._build_prompt()
     assert "Knit caps" in prompt and "retroreflective stripes" in prompt
     assert '"visibility"' in prompt and '"ppe_lookalike"' in prompt
+
+
+def test_extract_json_repairs_trailing_commas() -> None:
+    raw = '{"detections": [{"id": "W1", "label": "worker",},], "overall_risk": "low",}'
+    parsed = image_inspector._extract_json(raw)
+    assert parsed is not None and parsed["detections"][0]["id"] == "W1"
+
+
+def test_malformed_reply_is_retried_once(tmp_path: Path, monkeypatch) -> None:
+    _isolate(monkeypatch, tmp_path)
+    calls = {"n": 0}
+
+    class FlakyAdapter:
+        provider_name, model_name, is_mock = "gemini", "fake", False
+
+        def predict(self, image_path, prompt, temperature=0.0):
+            calls["n"] += 1
+            text = '{"detections": [ {"id": "W1" "label"' if calls["n"] == 1 else '{"overall_risk": "low", "summary": "ok"}'
+            return AdapterResponse(raw_text=text, latency_ms=1.0)
+
+    monkeypatch.setattr(image_inspector, "get_adapter", lambda p, m=None: FlakyAdapter())
+    out = image_inspector.inspect_image(_png_b64(), provider="gemini")
+    assert calls["n"] == 2 and out["error"] is None and out["summary"] == "ok"

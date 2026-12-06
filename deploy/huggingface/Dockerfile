@@ -1,6 +1,8 @@
-# SiteGuard AI backend for a Hugging Face Docker Space.
-# Copy this file and README.md into the Space. It pulls the public GitHub repo,
-# rebuilds the siteguard_v2 dataset from its seed, and loads the saved Gemini runs.
+# SiteGuard AI backend image (used by Railway, and usable as a Hugging Face Docker Space).
+# Built from the repository root (Railway), it uses the code in the build context, so every
+# deploy ships the exact commit being deployed. Copied alone into a Hugging Face Space
+# (with README.md), it has no backend/ in its context and clones REPO instead.
+# Either way it rebuilds the siteguard_v2 dataset from its seed and loads the saved Gemini runs.
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -14,9 +16,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 RUN apt-get update && apt-get install -y --no-install-recommends git \
     && rm -rf /var/lib/apt/lists/*
 
-ARG REPO=https://github.com/AryanUbale/track2_temp.git
+ARG REPO=https://github.com/rayyanshk03/site-guard-ai.git
 ARG REF=main
-RUN git clone --depth 1 --branch ${REF} ${REPO} /src
+COPY . /src
+RUN if [ ! -d /src/backend ]; then rm -rf /src && git clone --depth 1 --branch "${REF}" "${REPO}" /src; fi
 
 WORKDIR /app
 RUN pip install -r /src/backend/requirements.txt && cp -r /src/backend/. /app/ \

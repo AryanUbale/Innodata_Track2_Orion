@@ -154,17 +154,21 @@ def _extract_json(raw_text: str) -> dict[str, Any] | None:
     fence = re.search(r"```(?:json)?\s*(\{.*\})\s*```", text, flags=re.DOTALL | re.IGNORECASE)
     if fence:
         text = fence.group(1)
-    try:
-        parsed = json.loads(text)
-    except json.JSONDecodeError:
-        start, end = text.find("{"), text.rfind("}")
-        if start == -1 or end <= start:
-            return None
+    start, end = text.find("{"), text.rfind("}")
+    candidates = [text]
+    if start != -1 and end > start:
+        body = text[start : end + 1]
+        # Common slips in long model JSON: trailing commas and // comments.
+        repaired = re.sub(r",\s*([}\]])", r"\1", re.sub(r"^\s*//.*$", "", body, flags=re.MULTILINE))
+        candidates += [body, repaired]
+    for candidate in candidates:
         try:
-            parsed = json.loads(text[start : end + 1])
+            parsed = json.loads(candidate)
         except json.JSONDecodeError:
-            return None
-    return parsed if isinstance(parsed, dict) else None
+            continue
+        if isinstance(parsed, dict):
+            return parsed
+    return None
 
 
 def _tristate(value: Any) -> str | None:
@@ -376,11 +380,15 @@ def image_quality(img: Image.Image) -> dict[str, Any]:
 
 def _run_audit(adapter: VisionModelAdapter, image_path: Any) -> tuple[AdapterResponse, dict[str, Any] | None, str | None]:
     resp = adapter.predict(image_path, _build_prompt(), temperature=0.0)
+    parsed = None if resp.error else _extract_json(resp.raw_text)
+    if parsed is None and not resp.error:
+        # Long structured replies occasionally come back malformed; one retry usually fixes it.
+        resp = adapter.predict(image_path, _build_prompt(), temperature=0.0)
+        parsed = None if resp.error else _extract_json(resp.raw_text)
     if resp.error:
         return resp, None, resp.error
-    parsed = _extract_json(resp.raw_text)
     if parsed is None:
-        return resp, None, "The model reply was not valid JSON. See raw_text."
+        return resp, None, "The model reply was not valid JSON (even after a retry). See raw_text."
     return resp, normalize_report(parsed), None
 
 
