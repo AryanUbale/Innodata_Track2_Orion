@@ -6,6 +6,7 @@ import { ErrorBanner, ToastProvider, useToast } from "@/components/ui";
 import { api, getApiBaseUrl } from "@/services/api";
 import { BenchmarkExplorerView } from "@/features/BenchmarkExplorerView";
 import { EvalLabView } from "@/features/EvalLabView";
+import { ImageInspectorView } from "@/features/ImageInspectorView";
 import { ModelComparisonView } from "@/features/ModelComparisonView";
 import { OverviewView } from "@/features/OverviewView";
 import { ResearchInsightsView } from "@/features/ResearchInsightsView";
@@ -17,6 +18,7 @@ const VALID_TABS = new Set([
   "overview",
   "factory",
   "explorer",
+  "inspector",
   "eval_lab",
   "comparison",
   "insights",
@@ -131,6 +133,7 @@ function DashboardWorkspace() {
       {activeTab === "explorer" && (
         <BenchmarkExplorerView datasets={datasets} onNavigate={(tab) => navigate(tab)} />
       )}
+      {activeTab === "inspector" && <ImageInspectorView />}
       {activeTab === "eval_lab" && (
         <EvalLabView
           datasets={datasets}

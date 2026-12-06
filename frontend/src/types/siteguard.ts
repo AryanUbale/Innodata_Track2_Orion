@@ -170,3 +170,54 @@ export interface JobListResponse {
   items: Job[];
   active: number;
 }
+
+export type Tristate = "yes" | "no" | "cannot_determine" | null;
+export type RiskLevel = "low" | "medium" | "high";
+
+export interface InspectionDetection {
+  id: string;
+  label: string;
+  box: number[] | null; // [x1, y1, x2, y2] on the 1280x720 canvas
+  notes?: string | null;
+  helmet?: Tristate;
+  vest?: Tristate;
+  hands_visible?: Tristate;
+}
+
+export interface InspectionCheck {
+  category: string;
+  question: string;
+  answer: string | null;
+  reasoning: string | null;
+}
+
+export interface InspectionViolation {
+  type: string;
+  severity: RiskLevel;
+  description: string;
+  object_ids: string[];
+}
+
+export interface ImageInspection {
+  inspection_id: string;
+  image_url: string;
+  canvas: [number, number];
+  content_rect: number[];
+  original_size: [number, number];
+  provider: string;
+  model_name: string;
+  is_mock: boolean;
+  latency_ms: number | null;
+  input_tokens: number | null;
+  output_tokens: number | null;
+  estimated_cost_usd: number | null;
+  error: string | null;
+  raw_text: string | null;
+  summary: string | null;
+  overall_risk: RiskLevel | null;
+  counts: Record<string, number>;
+  ppe: { workers_detected: number; compliant: number; missing_ppe: number; undetermined: number };
+  detections: InspectionDetection[];
+  checks: InspectionCheck[];
+  violations: InspectionViolation[];
+}

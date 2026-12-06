@@ -269,6 +269,7 @@ Expensive synthesis and evaluation endpoints return **HTTP 202** with a durable 
 | `POST` | `/api/evaluations/run` | Queue a blinded evaluation (`blind`, `perturbation`) → `job_id` |
 | `GET` | `/api/evaluations/{run_id}` | Summary + per-task prediction & evidence inspector |
 | `GET` | `/api/jobs/{job_id}` | Background job status, progress, and result |
+| `POST` | `/api/inspect/image` | Upload your own photo (base64) and run the eight safety checks with a chosen model; returns detections, PPE status, violations |
 | `GET` | `/api/analytics/insights` | Empirical findings grounded in non-mock persisted runs |
 
 ---

@@ -2,6 +2,7 @@ import type {
   BenchmarkTask,
   DatasetSummary,
   EvalRunSummary,
+  ImageInspection,
   InsightsData,
   Job,
   JobListResponse,
@@ -191,6 +192,12 @@ export const api = {
   insights: (includeMock = false) =>
     request<InsightsData>(`/api/analytics/insights?include_mock=${includeMock}`),
   settings: () => request<SettingsStatus>("/api/settings/status"),
+  inspectImage: (payload: { image_base64: string; provider: string; model_name?: string }) =>
+    request<ImageInspection>(
+      "/api/inspect/image",
+      { method: "POST", body: JSON.stringify(payload) },
+      300_000
+    ),
 };
 
 export type { QualityReport };

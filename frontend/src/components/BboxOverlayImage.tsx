@@ -10,6 +10,8 @@ interface Props {
   alt: string;
   bboxes?: number[][];
   boxLabels?: string[];
+  /** Optional per-box stroke colour; defaults to the lab violet. */
+  boxColors?: string[];
   showBoxes?: boolean;
   label?: string;
   expandable?: boolean;
@@ -23,6 +25,7 @@ export function BboxOverlayImage({
   alt,
   bboxes = [],
   boxLabels,
+  boxColors,
   showBoxes = true,
   label,
   expandable = true,
@@ -70,6 +73,7 @@ export function BboxOverlayImage({
           const tagW = Math.max(54, tagText.length * 8 + 16);
           const tagY = y1 >= 26 ? y1 - 22 : y1 + 4;
           const isHot = highlightedIndex === idx;
+          const color = boxColors?.[idx] ?? "#5B3DF5";
 
           return (
             <g
@@ -84,8 +88,9 @@ export function BboxOverlayImage({
                 width={bw}
                 height={bh}
                 rx={4}
-                fill={isHot ? "rgba(91, 61, 245, 0.18)" : "rgba(91, 61, 245, 0.08)"}
-                stroke="#5B3DF5"
+                fill={color}
+                fillOpacity={isHot ? 0.18 : 0.08}
+                stroke={color}
                 strokeWidth={isHot ? 3.5 : 2.5}
                 strokeDasharray={isHot ? undefined : "8 5"}
               />
@@ -96,14 +101,14 @@ export function BboxOverlayImage({
                 height={20}
                 rx={3}
                 fill="#FFFFFF"
-                stroke="#5B3DF5"
+                stroke={color}
                 strokeWidth={1.2}
               />
               <text
                 x={x1 + tagW / 2}
                 y={tagY + 14}
                 textAnchor="middle"
-                fill="#5B3DF5"
+                fill={color}
                 fontSize="12"
                 fontFamily="-apple-system, BlinkMacSystemFont, Instrument Sans, sans-serif"
                 fontWeight="600"

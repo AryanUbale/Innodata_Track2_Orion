@@ -31,6 +31,7 @@ from app.schemas.evaluation import EvalRunSummary, TaskPredictionRecord
 from app.schemas.scene import DifficultyLevel, EnvironmentType, LightingCondition, SceneRepresentation
 from app.schemas.task import TaskCategory, TaskQualityReport
 from app.services.dataset_factory import export_dataset_zip
+from app.services.image_inspector import inspect_image
 from app.services.jobs import (
     count_active_jobs,
     enqueue_dataset_build,
@@ -61,6 +62,12 @@ class ScenePreviewRequest(BaseModel):
     difficulty: DifficultyLevel = DifficultyLevel.MEDIUM
     environment: EnvironmentType = EnvironmentType.WAREHOUSE
     lighting: LightingCondition = LightingCondition.NORMAL
+
+
+class ImageInspectRequest(BaseModel):
+    image_base64: str = Field(min_length=16, max_length=14_500_000)  # ~10 MB file as base64
+    provider: str = Field(default="gemini", pattern=_PROVIDER_PATTERN)
+    model_name: str | None = Field(default=None, max_length=128)
 
 
 class EvalRunRequest(BaseModel):
@@ -330,6 +337,15 @@ def list_evaluations(include_mock: bool = True) -> list[dict[str, Any]]:
 def trigger_evaluation(req: EvalRunRequest) -> dict[str, Any]:
     """Queue a blinded evaluation run and return a job handle for polling."""
     return enqueue_evaluation(req.model_dump())
+
+
+@router.post(
+    "/inspect/image",
+    dependencies=[Depends(require_write_access), Depends(enforce_rate_limit)],
+)
+def inspect_uploaded_image(req: ImageInspectRequest) -> dict[str, Any]:
+    """Run the benchmark's eight safety checks on a user-uploaded photo (no ground truth)."""
+    return inspect_image(req.image_base64, provider=req.provider, model_name=req.model_name)
 
 
 @router.get("/evaluations/{run_id}")
