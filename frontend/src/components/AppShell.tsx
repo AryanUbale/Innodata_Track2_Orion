@@ -9,6 +9,9 @@ import {
   Factory,
   FileText,
   Menu,
+  ScanSearch,
+  Scale,
+  UserCheck,
   PanelLeftClose,
   PanelLeftOpen,
   RefreshCw,
@@ -22,8 +25,11 @@ export const NAV_ITEMS = [
   { id: "overview", label: "Overview", group: "Workspace", icon: Activity },
   { id: "factory", label: "Scene Factory", group: "Workspace", icon: Factory },
   { id: "explorer", label: "Benchmark Explorer", group: "Workspace", icon: Eye },
+  { id: "inspector", label: "Image Inspector", group: "Workspace", icon: ScanSearch },
   { id: "eval_lab", label: "Model Eval Lab", group: "Evaluation", icon: Cpu },
   { id: "comparison", label: "Model Comparison", group: "Evaluation", icon: BarChart3 },
+  { id: "validation", label: "Real-World Validation", group: "Evaluation", icon: Scale },
+  { id: "human", label: "Human Baseline", group: "Evaluation", icon: UserCheck },
   { id: "insights", label: "Research Insights", group: "Evaluation", icon: FileText },
   { id: "settings", label: "System Settings", group: "System", icon: Settings },
 ] as const;
@@ -68,13 +74,13 @@ export function AppShell({
       <div>
         <div className="h-[68px] px-4 flex items-center justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="h-9 w-9 shrink-0 rounded-[10px] bg-[var(--lime)] shadow-[0_0_24px_rgba(198,255,61,0.35)] flex items-center justify-center">
+            <div className="h-9 w-9 shrink-0 rounded-[11px] bg-gradient-to-br from-[#d2ff5c] to-[#b4ec2b] shadow-[0_4px_16px_-2px_rgba(198,255,61,0.28)] flex items-center justify-center">
               <ShieldCheck className="h-[18px] w-[18px] text-[#111113]" strokeWidth={2.5} />
             </div>
             {(!collapsed || isMobile) && (
               <div className="min-w-0">
                 <div className="font-display text-[18px] font-bold leading-none text-[var(--text-primary)] truncate">SiteGuard</div>
-                <div className="eyebrow mt-1 text-[var(--lime)] truncate">Benchmark Lab</div>
+                <div className="eyebrow mt-1 text-[#c6ff3d]/90 truncate">Benchmark Lab</div>
               </div>
             )}
           </div>
@@ -119,9 +125,9 @@ export function AppShell({
                       type="button"
                       onClick={() => handleSelect(item.id)}
                       title={collapsed && !isMobile ? item.label : undefined}
-                      className={`group relative w-full flex items-center gap-3 rounded-[10px] px-3 py-2 text-[14px] transition-colors duration-150 ${
+                      className={`group relative w-full flex items-center gap-3 rounded-[12px] px-3 py-2.5 text-[14px] transition-all duration-150 ${
                         active
-                          ? "bg-[var(--lime)] text-[#111113] font-semibold shadow-[0_0_20px_rgba(198,255,61,0.25)]"
+                          ? "bg-gradient-to-r from-[#ccff4d] to-[#b8ee2d] text-[#111113] font-semibold shadow-[0_6px_18px_-6px_rgba(198,255,61,0.4)]"
                           : "text-[var(--text-strong)] font-medium hover:bg-[var(--fill-strong)]"
                       }`}
                     >
@@ -136,8 +142,8 @@ export function AppShell({
         </nav>
       </div>
 
-      <div className="m-3 rounded-[14px] bg-[var(--fill)] p-3 flex flex-col gap-1 relative overflow-hidden">
-        <div className="hazard-tape absolute inset-x-0 top-0 h-1 opacity-80" />
+      <div className="m-3 rounded-[16px] bg-white/[0.05] border border-white/[0.08] p-3.5 flex flex-col gap-1 relative overflow-hidden">
+        <div className="hazard-tape absolute inset-x-0 top-0 h-[3px] opacity-65" />
         <div className="flex items-center gap-2">
           <span
             className={`h-2 w-2 shrink-0 rounded-full ${
@@ -195,8 +201,8 @@ export function AppShell({
 
       {/* Desktop Persistent Sidebar */}
       <aside
-        className={`hidden md:flex sticky top-0 h-screen shrink-0 flex-col ink-surface transition-all duration-300 ${
-          collapsed ? "w-[72px]" : "w-[256px]"
+        className={`hidden md:flex sticky top-3 m-3 mr-0 h-[calc(100dvh-24px)] shrink-0 flex-col ink-surface rounded-[24px] border border-white/[0.08] shadow-[0_20px_50px_-20px_rgba(17,17,19,0.34)] transition-all duration-300 overflow-hidden ${
+          collapsed ? "w-[74px]" : "w-[252px]"
         }`}
       >
         {sidebarContent(false)}

@@ -37,3 +37,4 @@ frontend/tsconfig.tsbuildinfo
 # OS
 .DS_Store
 Thumbs.db
+datasets/uploads/

@@ -8,6 +8,7 @@ import {
   ErrorBanner,
   LabCard,
   LoadingSkeleton,
+  SectionHeader,
   StatusBadge,
   useToast,
 } from "@/components/ui";
@@ -190,28 +191,23 @@ export function EvalLabView({
   return (
     <div className="flex flex-col gap-6">
       {/* 1. Experiment Configuration Strip */}
-      <LabCard className="rounded-[10px] flex flex-col gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-[12px] font-semibold text-[var(--text-secondary)]">
-              Launch Blinded Evaluation Experiment
-            </h2>
-            <p className="text-xs text-[var(--text-muted)] mt-0.5">
-              Models inspect only the PNG image & standardized JSON prompt. Runs are queued as durable background jobs.
-            </p>
-          </div>
-          {provider === "mock_demo" && (
-            <StatusBadge variant="warning">Isolated demo mode</StatusBadge>
-          )}
-        </div>
+      <LabCard className="flex flex-col gap-5">
+        <SectionHeader
+          eyebrow="Evaluation runner"
+          title="Launch Blinded Evaluation Experiment"
+          subtitle="Models inspect only the PNG image & standardized JSON prompt. Runs are queued as durable background jobs."
+          action={
+            provider === "mock_demo" ? <StatusBadge variant="warning">Isolated demo mode</StatusBadge> : undefined
+          }
+        />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end text-xs">
-          <label className="flex flex-col gap-1.5">
-            <span className="text-[11px] font-semibold text-[var(--text-secondary)]">Dataset</span>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 items-end">
+          <label className="flex flex-col gap-1.5 lg:col-span-2">
+            <span className="text-[12px] font-semibold text-[var(--text-secondary)]">Dataset</span>
             <select
               value={datasetId}
               onChange={(e) => setDatasetId(e.target.value)}
-              className="lab-select px-3 py-2 font-mono text-xs"
+              className="lab-select w-full"
             >
               {datasets.map((d) => (
                 <option key={d.dataset_id} value={d.dataset_id}>
@@ -221,12 +217,12 @@ export function EvalLabView({
             </select>
           </label>
 
-          <label className="flex flex-col gap-1.5">
-            <span className="text-[11px] font-semibold text-[var(--text-secondary)]">Provider</span>
+          <label className="flex flex-col gap-1.5 lg:col-span-2">
+            <span className="text-[12px] font-semibold text-[var(--text-secondary)]">Provider</span>
             <select
               value={provider}
               onChange={(e) => handleProviderChange(e.target.value)}
-              className="lab-select px-3 py-2 text-xs"
+              className="lab-select w-full"
             >
               <option value="gemini">Google Gemini (AI Studio)</option>
               <option value="openai">OpenAI Vision</option>
@@ -235,22 +231,22 @@ export function EvalLabView({
             </select>
           </label>
 
-          <label className="flex flex-col gap-1.5">
-            <span className="text-[11px] font-semibold text-[var(--text-secondary)]">Model ID</span>
+          <label className="flex flex-col gap-1.5 lg:col-span-2">
+            <span className="text-[12px] font-semibold text-[var(--text-secondary)]">Model ID</span>
             <input
               value={modelName}
               onChange={(e) => setModelName(e.target.value)}
               placeholder="gemini-3.5-flash-lite"
-              className="lab-input px-3 py-2 font-mono text-xs"
+              className="lab-input w-full"
             />
           </label>
 
-          <label className="flex flex-col gap-1.5">
-            <span className="text-[11px] font-semibold text-[var(--text-secondary)]">Category Filter</span>
+          <label className="flex flex-col gap-1.5 lg:col-span-2">
+            <span className="text-[12px] font-semibold text-[var(--text-secondary)]">Category Filter</span>
             <select
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value)}
-              className="lab-select px-3 py-2 text-xs"
+              className="lab-select w-full"
             >
               <option value="">All Categories</option>
               {ALL_CATEGORIES.map((c) => (
@@ -261,13 +257,13 @@ export function EvalLabView({
             </select>
           </label>
 
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-2.5 lg:col-span-2">
             <label className="flex flex-col gap-1.5">
-              <span className="text-[11px] font-semibold text-[var(--text-secondary)]">Diff</span>
+              <span className="text-[12px] font-semibold text-[var(--text-secondary)]">Diff</span>
               <select
                 value={filterDifficulty}
                 onChange={(e) => setFilterDifficulty(e.target.value)}
-                className="lab-select px-2 py-2 text-xs"
+                className="lab-select w-full"
               >
                 <option value="">All</option>
                 <option value="easy">Easy</option>
@@ -277,14 +273,14 @@ export function EvalLabView({
             </label>
 
             <label className="flex flex-col gap-1.5">
-              <span className="text-[11px] font-semibold text-[var(--text-secondary)]">Tasks</span>
+              <span className="text-[12px] font-semibold text-[var(--text-secondary)]">Tasks</span>
               <input
                 type="number"
                 min={1}
                 max={300}
                 value={maxTasks}
                 onChange={(e) => setMaxTasks(Number(e.target.value))}
-                className="lab-input px-2.5 py-2 font-mono text-xs tabular-nums"
+                className="lab-input w-full tabular-nums"
               />
             </label>
           </div>
@@ -293,28 +289,28 @@ export function EvalLabView({
             type="button"
             onClick={handleRun}
             disabled={running || !datasetId}
-            className="inline-flex items-center justify-center gap-2 rounded-md bg-[var(--blue)] hover:opacity-90 disabled:opacity-50 px-4 py-2 text-[13px] font-semibold text-white transition-opacity duration-120"
+            className="lg:col-span-2 h-[40px] inline-flex items-center justify-center gap-2 rounded-[12px] bg-[var(--blue)] hover:bg-[var(--blue-hover)] active:scale-[0.99] disabled:opacity-50 px-4 text-[13px] font-semibold text-white transition-all duration-150 shadow-xs"
           >
-            <Play className="h-3.5 w-3.5 fill-current" />
-            <span>{running ? `Running ${formatTimer(elapsedSec)}` : "Run Evaluation"}</span>
+            <Play className="h-3.5 w-3.5 fill-current shrink-0" />
+            <span className="truncate">{running ? `Running ${formatTimer(elapsedSec)}` : "Run Evaluation"}</span>
           </button>
         </div>
 
         {provider === "mock_demo" && (
-          <div className="flex items-center gap-2 rounded-md border border-[var(--orange)]/30 bg-[var(--orange)]/10 px-3 py-2 text-[12px] font-mono text-[var(--orange-text)]">
+          <div className="flex items-center gap-2 rounded-[12px] border border-[var(--orange)]/30 bg-[var(--orange)]/10 px-3.5 py-2.5 text-[12px] text-[var(--orange-text)]">
             <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[var(--orange-text)]" />
             Deterministic mock outputs are tagged is_mock=true and never mixed into real empirical research findings.
           </div>
         )}
 
         {running && (
-          <div className="lab-well rounded-md p-3 space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[12px]">
-              <span className="text-[var(--blue)]">
+          <div className="lab-well rounded-[12px] p-3.5 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+              <span className="font-medium text-[var(--blue)]">
                 {activeJob?.message ||
                   `Queuing blinded evaluation (${provider}/${modelName}, up to ${maxTasks} tasks)…`}
               </span>
-              <span className="text-[var(--text-strong)] tabular-nums">
+              <span className="text-[var(--text-strong)] font-semibold tabular-nums">
                 {Math.round((activeJob?.progress ?? 0) * 100)}% • {formatTimer(elapsedSec)}
               </span>
             </div>
@@ -324,7 +320,7 @@ export function EvalLabView({
                 style={{ width: `${Math.max(4, (activeJob?.progress ?? 0) * 100)}%` }}
               />
             </div>
-            <p className="font-mono text-[11px] text-[var(--text-muted)]">
+            <p className="text-[11px] text-[var(--text-muted)]">
               Job {activeJob?.job_id ?? "pending"} • survives page refreshes; polling automatically reconnects.
             </p>
           </div>
@@ -335,13 +331,13 @@ export function EvalLabView({
 
       {/* 2. Active Run Summary Telemetry Banner */}
       {activeRun && (
-        <LabCard padding="sm" className="rounded-[10px] flex flex-col gap-3">
+        <LabCard padding="sm" className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5">
               <StatusBadge variant={activeRun.config.is_mock ? "warning" : "info"}>
                 {activeRun.config.run_id}
               </StatusBadge>
-              <span className="font-mono text-xs text-[var(--text-primary)] tabular-nums">
+              <span className="text-[13px] font-medium text-[var(--text-primary)] tabular-nums">
                 {activeRun.evaluated_tasks} / {activeRun.total_tasks} Tasks Evaluated (
                 {(activeRun.overall_accuracy * 100).toFixed(1)}%)
               </span>
@@ -350,13 +346,13 @@ export function EvalLabView({
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 font-mono text-xs tabular-nums">
+            <div className="flex flex-wrap items-center gap-4 text-[12px] font-semibold tabular-nums">
               <span className="text-[var(--green-text)]">{passCount} PASS</span>
               <span className="text-[var(--red-text)]">{failCount} FAIL</span>
-              <span className="text-[var(--text-secondary)]">
+              <span className="text-[var(--text-secondary)] font-normal">
                 {activeRun.avg_latency_ms.toLocaleString(undefined, { maximumFractionDigits: 0 })} ms avg
               </span>
-              <span className="text-[var(--text-secondary)]">
+              <span className="text-[var(--text-secondary)] font-normal">
                 {activeRun.total_cost_usd != null ? `$${activeRun.total_cost_usd.toFixed(4)} USD` : "Cost N/A"}
               </span>
             </div>
@@ -371,12 +367,10 @@ export function EvalLabView({
       )}
 
       {/* 3. Prediction Inspector */}
-      <LabCard className="rounded-[10px] flex flex-col gap-4">
+      <LabCard className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
-            <h3 className="text-[12px] font-semibold text-[var(--text-secondary)]">
-              Prediction & Evidence Inspector
-            </h3>
+            <SectionHeader title="Prediction & Evidence Inspector" />
             <select
               value={selectedRunId}
               onChange={(e) => {
@@ -385,7 +379,7 @@ export function EvalLabView({
                 onSelectRun?.(e.target.value);
               }}
               aria-label="Select evaluation run"
-              className="lab-select w-full min-w-0 max-w-full sm:w-auto sm:max-w-xs px-3 py-1.5 font-mono text-xs"
+              className="lab-select lab-select-sm w-full min-w-0 max-w-full sm:w-auto sm:max-w-xs"
             >
               {runs.length === 0 && <option value="">No evaluation runs yet</option>}
               {runs.map((r) => (
@@ -398,12 +392,12 @@ export function EvalLabView({
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <div className="inline-flex rounded-md bg-[var(--bg-1)] border border-[var(--hairline)] p-0.5 font-mono text-[12px]">
+            <div className="inline-flex rounded-[10px] bg-[var(--bg-1)] border border-[var(--hairline)] p-0.5 text-[12px]">
               <button
                 type="button"
                 onClick={() => setStatusFilter("all")}
-                className={`px-2.5 py-1 rounded-md transition ${
-                  statusFilter === "all" ? "bg-[var(--bg-3)] text-[var(--text-primary)]" : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                className={`px-2.5 py-1 rounded-[8px] font-medium transition ${
+                  statusFilter === "all" ? "bg-[var(--bg-2)] text-[var(--text-primary)] shadow-xs" : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 All ({predictions.length})
@@ -411,8 +405,8 @@ export function EvalLabView({
               <button
                 type="button"
                 onClick={() => setStatusFilter("failed")}
-                className={`px-2.5 py-1 rounded-md transition ${
-                  statusFilter === "failed" ? "bg-[var(--red)]/20 text-[var(--red-text)]" : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                className={`px-2.5 py-1 rounded-[8px] font-medium transition ${
+                  statusFilter === "failed" ? "bg-[var(--red)]/15 text-[var(--red-text)]" : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 Failed Only ({failCount})
@@ -420,8 +414,8 @@ export function EvalLabView({
               <button
                 type="button"
                 onClick={() => setStatusFilter("passed")}
-                className={`px-2.5 py-1 rounded-md transition ${
-                  statusFilter === "passed" ? "bg-[var(--green)]/20 text-[var(--green-text)]" : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                className={`px-2.5 py-1 rounded-[8px] font-medium transition ${
+                  statusFilter === "passed" ? "bg-[var(--green)]/15 text-[var(--green-text)]" : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 Passed ({passCount})
@@ -433,7 +427,7 @@ export function EvalLabView({
                 value={errorCatFilter}
                 onChange={(e) => setErrorCatFilter(e.target.value)}
                 aria-label="Filter by error category"
-                className="lab-select px-2.5 py-1.5 font-mono text-[12px]"
+                className="lab-select lab-select-sm"
               >
                 <option value="">All Error Types</option>
                 {errorTypes.map((et) => (
@@ -464,10 +458,10 @@ export function EvalLabView({
             {visiblePreds.map((p) => (
               <article
                 key={p.task_id}
-                className="rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-1)] p-4 flex flex-col gap-3"
+                className="rounded-[16px] border border-[var(--hairline)] bg-[var(--bg-1)]/75 p-4 flex flex-col gap-3"
               >
-                <header className="flex items-center justify-between gap-2 font-mono text-[12px]">
-                  <span className="text-[var(--text-secondary)] truncate">
+                <header className="flex items-center justify-between gap-2 text-[12px]">
+                  <span className="font-medium text-[var(--text-secondary)] truncate">
                     {p.category.replaceAll("_", " ")} • {p.difficulty.toUpperCase()}
                   </span>
                   <div className="flex items-center gap-2 shrink-0">
@@ -486,15 +480,15 @@ export function EvalLabView({
                   lightboxTitle={`${p.task_id} — ${p.is_correct ? "Pass" : p.error_category}`}
                 />
 
-                <p className="text-xs text-[var(--text-primary)] leading-relaxed">{p.question}</p>
+                <p className="text-[13px] text-[var(--text-primary)] leading-relaxed">{p.question}</p>
 
-                <div className="grid grid-cols-2 gap-2.5 font-mono text-xs">
-                  <div className="rounded-md border border-[var(--hairline)] bg-[var(--bg-2)] p-2.5">
-                    <span className="block text-[11px] text-[var(--text-muted)]">Reference</span>
+                <div className="grid grid-cols-2 gap-2.5 text-xs">
+                  <div className="rounded-[12px] border border-[var(--hairline)] bg-[var(--bg-2)] p-3">
+                    <span className="block text-[11px] font-medium text-[var(--text-muted)]">Reference</span>
                     <span className="text-[var(--green-text)] font-semibold">{String(p.reference_answer)}</span>
                   </div>
-                  <div className="rounded-md border border-[var(--hairline)] bg-[var(--bg-2)] p-2.5">
-                    <span className="block text-[11px] text-[var(--text-muted)]">Model prediction</span>
+                  <div className="rounded-[12px] border border-[var(--hairline)] bg-[var(--bg-2)] p-3">
+                    <span className="block text-[11px] font-medium text-[var(--text-muted)]">Model prediction</span>
                     <span className={p.is_correct ? "text-[var(--blue)] font-semibold" : "text-[var(--red-text)] font-semibold"}>
                       {String(p.parsed_answer ?? "N/A")}
                     </span>
@@ -502,7 +496,7 @@ export function EvalLabView({
                 </div>
 
                 {p.api_error && (
-                  <p className="rounded-md border border-[var(--red)]/30 bg-[var(--red)]/10 p-2 font-mono text-[11px] text-[var(--red-text)] line-clamp-2">
+                  <p className="rounded-[10px] border border-[var(--red)]/30 bg-[var(--red)]/10 p-2.5 font-mono text-[11px] text-[var(--red-text)] line-clamp-2">
                     {p.api_error}
                   </p>
                 )}

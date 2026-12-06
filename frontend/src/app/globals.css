@@ -18,13 +18,24 @@
   --bg-1: #efece4;            /* wells inside cards */
   --bg-2: #fffdf8;            /* cards */
   --bg-3: #e7e3d9;            /* raised controls, hover */
-  --ink: #111113;             /* sidebar, hero blocks */
-  --ink-2: #1c1c20;
-  --glass: rgba(244, 242, 236, 0.8);
+  --ink: #141518;             /* sidebar, hero blocks */
+  --ink-2: #1f2026;
+  --glass: rgba(244, 242, 236, 0.84);
   --fill: rgba(17, 17, 19, 0.045);
   --fill-strong: rgba(17, 17, 19, 0.085);
-  --hairline: rgba(17, 17, 19, 0.09);
-  --hairline-strong: rgba(17, 17, 19, 0.16);
+  --hairline: rgba(17, 17, 19, 0.08);
+  --hairline-strong: rgba(17, 17, 19, 0.15);
+
+  /* Soft tinted bento surfaces (mixed in oklab to keep hues clean) */
+  --surface-lime-from: color-mix(in oklab, #c6ff3d 22%, #fffdf8);
+  --surface-lime-to: color-mix(in oklab, #c6ff3d 38%, #f4f2ec);
+  --border-lime: color-mix(in oklab, #7da814 26%, transparent);
+  --surface-pink-from: color-mix(in oklab, #ff2e88 8%, #fffdf8);
+  --surface-pink-to: color-mix(in oklab, #ff2e88 16%, #fffdf8);
+  --border-pink: color-mix(in oklab, #ff2e88 22%, transparent);
+  --surface-blue-from: color-mix(in oklab, #5b3df5 6%, #fffdf8);
+  --surface-blue-to: color-mix(in oklab, #5b3df5 12%, #fffdf8);
+  --border-blue: color-mix(in oklab, #5b3df5 18%, transparent);
 
   /* Text */
   --text-primary: #111113;
@@ -73,6 +84,7 @@ body {
   color: var(--text-primary);
   font-family: var(--font-sans-ui), -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   letter-spacing: -0.005em;
+  accent-color: var(--blue);
 }
 
 h1, h2, h3, .font-display {
@@ -111,13 +123,15 @@ pre {
 /* Cards and wells */
 .lab-surface {
   background-color: var(--bg-2);
-  border-radius: 18px;
+  border-radius: 20px;
+  border: 1px solid var(--hairline);
   box-shadow: var(--shadow-card);
 }
 
 .lab-well {
   background-color: var(--bg-1);
   border: 1px solid var(--hairline);
+  border-radius: 12px;
 }
 
 /* Frosted glass, as in macOS toolbars and sidebars */
@@ -172,21 +186,55 @@ pre {
   background-color: rgba(0, 0, 0, 0.28);
 }
 
-/* Form controls */
+/* Form controls — unified height, radius, and typography across inputs & selects */
 .lab-input,
 .lab-select {
+  height: 40px;
   background-color: var(--bg-2);
   border: 1px solid var(--hairline-strong);
   color: var(--text-primary);
+  border-radius: 12px;
+  font-family: var(--font-sans-ui), -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.25;
+  padding-inline: 12px;
+  transition: border-color 150ms ease-out, box-shadow 150ms ease-out, background-color 150ms ease-out;
+}
+
+.lab-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-inline-end: 34px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235f5e66' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 11px center;
+  background-size: 14px;
+}
+
+.lab-input-sm,
+.lab-select-sm {
+  height: 34px;
   border-radius: 10px;
-  transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
+  font-size: 12px;
+  padding-inline: 10px;
+}
+
+.lab-select-sm {
+  padding-inline-end: 30px;
+  background-position: right 9px center;
+}
+
+.lab-input:hover,
+.lab-select:hover {
+  border-color: rgba(17, 17, 19, 0.25);
 }
 
 .lab-input:focus,
 .lab-select:focus {
   outline: none;
   border-color: var(--blue);
-  box-shadow: 0 0 0 4px rgba(91, 61, 245, 0.18);
+  box-shadow: 0 0 0 4px rgba(91, 61, 245, 0.16);
 }
 
 :focus-visible {

@@ -1,0 +1,8 @@
+{
+  "_note": "One-click sample photos for the Image Inspector. Add your own (openly licensed or self-taken) photos to this folder and list them here.",
+  "samples": [
+    { "file": "warehouse-forklift.png", "label": "Forklift lane", "kind": "synthetic" },
+    { "file": "ppe-lookalikes.png", "label": "PPE look-alikes", "kind": "synthetic" },
+    { "file": "dense-occlusion.png", "label": "Dense & occluded", "kind": "synthetic" }
+  ]
+}

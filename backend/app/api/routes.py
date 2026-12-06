@@ -31,10 +31,13 @@ from app.schemas.evaluation import EvalRunSummary, TaskPredictionRecord
 from app.schemas.scene import DifficultyLevel, EnvironmentType, LightingCondition, SceneRepresentation
 from app.schemas.task import TaskCategory, TaskQualityReport
 from app.services.dataset_factory import export_dataset_zip
+from app.services.human_baseline import sample_tasks_for_humans, score_human_run
+from app.services.real_validation import export_validation_set, save_labels, validation_summary
 from app.services.jobs import (
     count_active_jobs,
     enqueue_dataset_build,
     enqueue_evaluation,
+    enqueue_inspection,
     get_job,
     list_jobs,
 )
@@ -61,6 +64,37 @@ class ScenePreviewRequest(BaseModel):
     difficulty: DifficultyLevel = DifficultyLevel.MEDIUM
     environment: EnvironmentType = EnvironmentType.WAREHOUSE
     lighting: LightingCondition = LightingCondition.NORMAL
+
+
+class ImageInspectRequest(BaseModel):
+    image_base64: str = Field(min_length=16, max_length=14_500_000)  # ~10 MB file as base64
+    provider: str = Field(default="gemini", pattern=_PROVIDER_PATTERN)
+    model_name: str | None = Field(default=None, max_length=128)
+    robustness_test: bool = False  # also inspect a CCTV-degraded copy and compare answers
+    occlusion_test: bool = False  # hide confidently judged heads and check the model abstains
+
+
+class WorkerTruth(BaseModel):
+    id: str = Field(max_length=12)
+    is_worker: bool = True
+    helmet: str = Field(default="unclear", pattern=r"^(yes|no|unclear)$")
+    vest: str = Field(default="unclear", pattern=r"^(yes|no|unclear)$")
+
+
+class RealLabelsRequest(BaseModel):
+    true_counts: dict[str, int | None] = Field(default_factory=dict)
+    workers: list[WorkerTruth] = Field(default_factory=list, max_length=100)
+
+
+class HumanAnswer(BaseModel):
+    task_id: str = Field(max_length=200)
+    answer: str = Field(max_length=200)
+
+
+class HumanRunRequest(BaseModel):
+    dataset_id: str = Field(pattern=_ID_PATTERN)
+    annotator: str = Field(min_length=1, max_length=40)
+    answers: list[HumanAnswer] = Field(min_length=1, max_length=500)
 
 
 class EvalRunRequest(BaseModel):
@@ -330,6 +364,55 @@ def list_evaluations(include_mock: bool = True) -> list[dict[str, Any]]:
 def trigger_evaluation(req: EvalRunRequest) -> dict[str, Any]:
     """Queue a blinded evaluation run and return a job handle for polling."""
     return enqueue_evaluation(req.model_dump())
+
+
+@router.post(
+    "/inspect/image",
+    status_code=202,
+    dependencies=[Depends(require_write_access), Depends(enforce_rate_limit)],
+)
+def inspect_uploaded_image(req: ImageInspectRequest) -> dict[str, Any]:
+    """Queue the benchmark's eight safety checks on a user-uploaded photo (no ground truth).
+
+    Returns a job handle; poll ``GET /api/jobs/{job_id}`` and read the report from ``result``.
+    """
+    return enqueue_inspection(req.image_base64, req.model_dump(exclude={"image_base64"}))
+
+
+@router.post(
+    "/validation/real/{inspection_id}/labels",
+    dependencies=[Depends(require_write_access), Depends(enforce_rate_limit)],
+)
+def label_real_photo(inspection_id: str, req: RealLabelsRequest) -> dict[str, Any]:
+    """Store a person's true answers for an inspected photo and score the model against them."""
+    return save_labels(inspection_id, req.model_dump())
+
+
+@router.get("/validation/real")
+def get_real_validation() -> dict[str, Any]:
+    """Per-category model accuracy on labeled real photos vs the same model on the synthetic benchmark."""
+    return validation_summary()
+
+
+@router.get("/validation/real/export")
+def export_real_validation() -> list[dict[str, Any]]:
+    return export_validation_set()
+
+
+@router.get("/human/tasks")
+def get_human_tasks(dataset_id: str = Query(pattern=_ID_PATTERN), n: int = Query(default=30, ge=5, le=200)) -> dict[str, Any]:
+    """A blind, stratified sample of benchmark tasks for a person to answer (no reference answers)."""
+    return {"dataset_id": dataset_id, "items": sample_tasks_for_humans(dataset_id, n=n)}
+
+
+@router.post(
+    "/human/runs",
+    dependencies=[Depends(require_write_access), Depends(enforce_rate_limit)],
+)
+def submit_human_run(req: HumanRunRequest) -> dict[str, Any]:
+    """Score a person's answers exactly like a model run and save it for the comparison pages."""
+    summary = score_human_run(req.dataset_id, req.annotator, [a.model_dump() for a in req.answers])
+    return summary.model_dump()
 
 
 @router.get("/evaluations/{run_id}")

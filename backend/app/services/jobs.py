@@ -285,3 +285,30 @@ def enqueue_evaluation(payload: dict[str, Any]) -> dict[str, Any]:
         return {"run_id": run_id, "summary": summary.model_dump()}
 
     return submit_job(job, work)
+
+
+def enqueue_inspection(image_base64: str, options: dict[str, Any]) -> dict[str, Any]:
+    """Queue an Image Inspector run.
+
+    Real inspections (especially with the CCTV and occlusion tests) can outlast a
+    hosting proxy's request timeout, so they run as jobs the browser polls. The image
+    is checked up front so a bad upload still fails fast with a clear 400, and it is
+    passed to the worker directly instead of being stored in the job's params.
+    """
+    from app.services.image_inspector import _decode_image, inspect_image
+
+    _decode_image(image_base64)  # raises ValueError -> HTTP 400 for unreadable uploads
+    job = create_job("inspection", params=options)
+
+    def work(progress: ProgressCallback) -> dict[str, Any]:
+        extras = [name for key, name in (("robustness_test", "CCTV"), ("occlusion_test", "occlusion")) if options.get(key)]
+        progress(0.05, "Asking the model to inspect the photo" + (f" (+ {', '.join(extras)} test)" if extras else "") + "…")
+        return inspect_image(
+            image_base64,
+            provider=str(options.get("provider", "gemini")),
+            model_name=options.get("model_name"),
+            robustness_test=bool(options.get("robustness_test")),
+            occlusion_test=bool(options.get("occlusion_test")),
+        )
+
+    return submit_job(job, work)

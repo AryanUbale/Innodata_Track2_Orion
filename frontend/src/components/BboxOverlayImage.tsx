@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Maximize2 } from "lucide-react";
+import { ImageIcon, Maximize2 } from "lucide-react";
 import { LightboxModal } from "@/components/ui";
 import { assetUrl } from "@/services/api";
 
@@ -10,6 +10,8 @@ interface Props {
   alt: string;
   bboxes?: number[][];
   boxLabels?: string[];
+  /** Optional per-box stroke colour; defaults to the lab violet. */
+  boxColors?: string[];
   showBoxes?: boolean;
   label?: string;
   expandable?: boolean;
@@ -23,6 +25,7 @@ export function BboxOverlayImage({
   alt,
   bboxes = [],
   boxLabels,
+  boxColors,
   showBoxes = true,
   label,
   expandable = true,
@@ -40,8 +43,16 @@ export function BboxOverlayImage({
 
   if (!src) {
     return (
-      <div className="aspect-video w-full rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-1)] flex items-center justify-center text-xs font-mono text-[var(--text-muted)]">
-        No scene image rendered yet
+      <div className="aspect-video w-full rounded-[14px] border border-dashed border-[var(--hairline-strong)] bg-[var(--bg-1)]/75 flex flex-col items-center justify-center gap-2.5 p-6 text-center">
+        <div className="h-10 w-10 rounded-xl bg-[var(--bg-2)] border border-[var(--hairline)] shadow-xs flex items-center justify-center text-[var(--text-muted)]">
+          <ImageIcon className="h-4.5 w-4.5" />
+        </div>
+        <div>
+          <p className="text-[13px] font-medium text-[var(--text-secondary)]">No scene image rendered yet</p>
+          <p className="text-[12px] text-[var(--text-muted)] mt-0.5">
+            Synthesize a preview above to inspect pixels and occlusion boxes
+          </p>
+        </div>
       </div>
     );
   }
@@ -62,6 +73,7 @@ export function BboxOverlayImage({
           const tagW = Math.max(54, tagText.length * 8 + 16);
           const tagY = y1 >= 26 ? y1 - 22 : y1 + 4;
           const isHot = highlightedIndex === idx;
+          const color = boxColors?.[idx] ?? "#5B3DF5";
 
           return (
             <g
@@ -76,8 +88,9 @@ export function BboxOverlayImage({
                 width={bw}
                 height={bh}
                 rx={4}
-                fill={isHot ? "rgba(91, 61, 245, 0.18)" : "rgba(91, 61, 245, 0.08)"}
-                stroke="#5B3DF5"
+                fill={color}
+                fillOpacity={isHot ? 0.18 : 0.08}
+                stroke={color}
                 strokeWidth={isHot ? 3.5 : 2.5}
                 strokeDasharray={isHot ? undefined : "8 5"}
               />
@@ -88,14 +101,14 @@ export function BboxOverlayImage({
                 height={20}
                 rx={3}
                 fill="#FFFFFF"
-                stroke="#5B3DF5"
+                stroke={color}
                 strokeWidth={1.2}
               />
               <text
                 x={x1 + tagW / 2}
                 y={tagY + 14}
                 textAnchor="middle"
-                fill="#5B3DF5"
+                fill={color}
                 fontSize="12"
                 fontFamily="-apple-system, BlinkMacSystemFont, Instrument Sans, sans-serif"
                 fontWeight="600"
@@ -111,7 +124,7 @@ export function BboxOverlayImage({
 
   return (
     <>
-      <div className="relative w-full aspect-video overflow-hidden rounded-[10px] border border-[var(--hairline)] bg-[var(--bg-0)] group">
+      <div className="relative w-full aspect-video overflow-hidden rounded-[14px] border border-[var(--hairline)] bg-[var(--bg-0)] group">
         <img
           src={assetUrl(src)}
           alt={alt}

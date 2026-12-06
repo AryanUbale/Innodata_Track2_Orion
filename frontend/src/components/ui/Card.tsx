@@ -18,7 +18,7 @@ const PAD_MAP = {
 export function LabCard({ children, className = "", padding = "md" }: LabCardProps) {
   return (
     <div
-      className={`rounded-[22px] bg-[var(--bg-2)] shadow-[var(--shadow-card)] ring-1 ring-black/[0.03] transition-shadow duration-300 ${PAD_MAP[padding]} ${className}`}
+      className={`rounded-[22px] bg-[var(--bg-2)] border border-[var(--hairline)] shadow-[var(--shadow-card)] transition-shadow duration-300 ${PAD_MAP[padding]} ${className}`}
     >
       {children}
     </div>
@@ -28,15 +28,17 @@ export function LabCard({ children, className = "", padding = "md" }: LabCardPro
 interface SectionHeaderProps {
   title: string;
   subtitle?: string;
+  eyebrow?: string;
   action?: React.ReactNode;
   className?: string;
 }
 
-export function SectionHeader({ title, subtitle, action, className = "" }: SectionHeaderProps) {
+export function SectionHeader({ title, subtitle, eyebrow, action, className = "" }: SectionHeaderProps) {
   return (
     <div className={`flex flex-wrap items-center justify-between gap-3 ${className}`}>
-      <div>
-        <h2 className="text-[20px] font-bold text-[var(--text-primary)]">{title}</h2>
+      <div className="min-w-0">
+        {eyebrow && <div className="eyebrow text-[var(--text-muted)] mb-1">{eyebrow}</div>}
+        <h2 className="font-display text-[19px] leading-snug font-bold text-[var(--text-primary)]">{title}</h2>
         {subtitle && <p className="mt-0.5 text-[13px] text-[var(--text-secondary)]">{subtitle}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}

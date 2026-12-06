@@ -2,12 +2,17 @@ import type {
   BenchmarkTask,
   DatasetSummary,
   EvalRunSummary,
+  HumanTask,
+  ImageInspection,
   InsightsData,
   Job,
   JobListResponse,
   OverviewData,
   PredictionRecord,
   QualityReport,
+  RealLabels,
+  RealLabelScore,
+  RealValidationSummary,
   SettingsStatus,
 } from "@/types/siteguard";
 
@@ -191,6 +196,54 @@ export const api = {
   insights: (includeMock = false) =>
     request<InsightsData>(`/api/analytics/insights?include_mock=${includeMock}`),
   settings: () => request<SettingsStatus>("/api/settings/status"),
+  inspectImage: async (payload: {
+    image_base64: string;
+    provider: string;
+    model_name?: string;
+    robustness_test?: boolean;
+    occlusion_test?: boolean;
+  }) => {
+    try {
+      // Returns a job handle; poll it with waitForJob and read the report from job.result.
+      return await request<Job>("/api/inspect/image", { method: "POST", body: JSON.stringify(payload) }, 90_000);
+    } catch (error) {
+      // A bare 404 here means the backend predates this feature (frontend deployed, backend not).
+      if (error instanceof ApiError && error.status === 404) {
+        throw new ApiError(
+          "The backend does not have the Image Inspector endpoint yet. Redeploy the backend " +
+            "(e.g. the Railway service) from the latest main branch, then try again.",
+          404
+        );
+      }
+      if (error instanceof ApiError && (error.status === 413 || error.status === 502)) {
+        throw new ApiError(
+          "The upload was rejected before it reached the server, usually because the image is too large. " +
+            "Try a smaller photo or a screenshot of it.",
+          error.status
+        );
+      }
+      throw error;
+    }
+  },
+};
+
+export const validationApi = {
+  saveLabels: (inspectionId: string, labels: RealLabels) =>
+    request<RealLabelScore>(`/api/validation/real/${encodeURIComponent(inspectionId)}/labels`, {
+      method: "POST",
+      body: JSON.stringify(labels),
+    }),
+  summary: () => request<RealValidationSummary>("/api/validation/real"),
+  exportSet: () => request<unknown[]>("/api/validation/real/export"),
+};
+
+export const humanApi = {
+  tasks: (datasetId: string, n: number) =>
+    request<{ dataset_id: string; items: HumanTask[] }>(
+      `/api/human/tasks?dataset_id=${encodeURIComponent(datasetId)}&n=${n}`
+    ),
+  submit: (payload: { dataset_id: string; annotator: string; answers: { task_id: string; answer: string }[] }) =>
+    request<EvalRunSummary>("/api/human/runs", { method: "POST", body: JSON.stringify(payload) }, 120_000),
 };
 
 export type { QualityReport };

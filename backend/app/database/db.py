@@ -118,6 +118,18 @@ CREATE TABLE IF NOT EXISTS jobs (
 );
 CREATE INDEX IF NOT EXISTS idx_jobs_created ON jobs(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_jobs_status ON jobs(status);
+
+-- Real-photo validation: a person's true answers for an Image Inspector result.
+CREATE TABLE IF NOT EXISTS real_labels (
+    inspection_id TEXT PRIMARY KEY,
+    provider TEXT NOT NULL,
+    model_name TEXT NOT NULL,
+    image_url TEXT,
+    labels_json TEXT NOT NULL,
+    report_json TEXT NOT NULL,
+    score_json TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
 """
 
 
